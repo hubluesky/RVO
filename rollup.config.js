@@ -35,5 +35,21 @@ export default [{
         tsconfig: "tsconfig.json",
         tsconfigOverride: { include: ["./Example.ts"] }
     })]
+}, {
+    input: "./TestSpatialIndex.ts",
+    output: {
+        file: `./dist/TestSpatialIndex.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./TestSpatialIndex.ts", "./src/**/*", "./packages/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
 }
 ];

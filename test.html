@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Spatial Index Framework - Test Suite</title>
+    <style>
+        body {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 {
+            color: #4ec9b0;
+            border-bottom: 2px solid #4ec9b0;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #569cd6;
+            margin-top: 30px;
+        }
+        .test-controls {
+            background: #252526;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        button:active {
+            background: #0d5a8f;
+        }
+        button.success {
+            background: #107c10;
+        }
+        button.warning {
+            background: #ca5010;
+        }
+        #output {
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+            padding: 15px;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .log-line {
+            margin: 2px 0;
+        }
+        .log-header {
+            color: #4ec9b0;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+            border-bottom: 1px solid #4ec9b0;
+        }
+        .log-error {
+            color: #f48771;
+            font-weight: bold;
+        }
+        .log-success {
+            color: #6a9955;
+        }
+        .log-info {
+            color: #9cdcfe;
+        }
+        .log-warn {
+            color: #dcdcaa;
+        }
+        .log-time {
+            color: #808080;
+        }
+        .stats-table {
+            background: #252526;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .stats-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .stats-table th {
+            text-align: left;
+            color: #569cd6;
+            padding: 5px 10px;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        .stats-table td {
+            padding: 5px 10px;
+            color: #d4d4d4;
+        }
+        .visualization-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .canvas-container {
+            flex: 1;
+            background: #2d2d30;
+            padding: 10px;
+            border-radius: 4px;
+            display: block;
+        }
+        canvas {
+            border: 1px solid #3c3c3c;
+            background: #1e1e1e;
+            display: block;
+            width: 100%;
+            max-width: 800px;
+        }
+        .code-container {
+            flex: 1;
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #3c3c3c;
+            max-height: 680px;
+            overflow-y: auto;
+        }
+        .code-container h3 {
+            color: #4ec9b0;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        .code-content {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #d4d4d4;
+        }
+        .code-content .comment {
+            color: #6a9955;
+        }
+        .code-content .keyword {
+            color: #569cd6;
+        }
+        .code-content .string {
+            color: #ce9178;
+        }
+        .code-content .number {
+            color: #b5cea8;
+        }
+        .code-content .function {
+            color: #dcdcaa;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Universal Spatial Index Framework - Test Suite</h1>
+
+    <div class="test-controls">
+        <h2>Visualization Examples</h2>
+        <button onclick="runCircleExample()">🔵 Circle Example</button>
+        <button onclick="runBlockExample()">🟦 Block Example</button>
+        <button onclick="runCircleObstacleExample()">⭕ Circle Obstacle</button>
+        <button onclick="runBlockObstacleExample()">🟫 Block Obstacle</button>
+        <button onclick="runAvoidenceWeightExample()">⚖️ Avoidance Weight</button>
+        <button onclick="runLayerExample()">🎯 Layer Example</button>
+        <button onclick="runQueryNearAgentExample()">🔍 Query Near Agent</button>
+
+        <h2 style="margin-top: 20px;">Performance Tests</h2>
+        <button onclick="runAllTests()">▶ Run All Tests (Console Only)</button>
+        <button onclick="runTest2()">Test 2: Generic Game Engine</button>
+        <button onclick="runTest3()">Test 3: Point Index</button>
+        <button onclick="runTest4()">Test 4: Performance Benchmark</button>
+        <button onclick="runTest5()">Test 5: Dynamic Updates</button>
+        <button onclick="clearOutput()" class="warning">Clear Output</button>
+    </div>
+
+    <div class="visualization-container">
+        <div class="canvas-container" id="canvasContainer">
+            <h2>Visualization</h2>
+            <canvas id="testCanvas" width="800" height="600"></canvas>
+            <div style="margin-top: 10px; color: #9cdcfe;">
+                <span id="frameInfo">Frame: 0 | FPS: 0 | Agents: 0</span>
+            </div>
+        </div>
+
+        <div class="code-container" id="codeContainer">
+            <h3 id="codeTitle">Example Code</h3>
+            <div class="code-content" id="codeContent">
+                点击左侧的示例按钮查看对应的代码...
+            </div>
+        </div>
+    </div>
+
+    <h2>Test Output</h2>
+    <div id="output"></div>
+
+    <script type="module">
+        import { runAllTests } from './dist/TestSpatialIndex.js';
+        import { Simulator, Vector2 } from './dist/rvo.js';
+
+        // Override console methods to capture output
+        const outputDiv = document.getElementById('output');
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            time: console.time,
+            timeEnd: console.timeEnd
+        };
+
+        const timers = {};
+
+        function addLogLine(message, className = '') {
+            const line = document.createElement('div');
+            line.className = `log-line ${className}`;
+
+            // Parse special formatting
+            if (message.includes('===')) {
+                line.className = 'log-header';
+            } else if (message.includes('✓') || message.includes('成功') || message.includes('Found')) {
+                line.className = 'log-success';
+            } else if (message.includes('❌') || message.includes('Error') || message.includes('error')) {
+                line.className = 'log-error';
+            } else if (message.includes('Stats') || message.includes('统计')) {
+                line.className = 'log-info';
+            }
+
+            line.textContent = message;
+            outputDiv.appendChild(line);
+            outputDiv.scrollTop = outputDiv.scrollHeight;
+        }
+
+        console.log = function(...args) {
+            const message = args.map(arg =>
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            addLogLine(message);
+            originalConsole.log.apply(console, args);
+        };
+
+        console.error = function(...args) {
+            const message = args.map(arg =>
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            addLogLine(message, 'log-error');
+            originalConsole.error.apply(console, args);
+        };
+
+        console.time = function(label) {
+            timers[label] = performance.now();
+            originalConsole.time(label);
+        };
+
+        console.timeEnd = function(label) {
+            if (timers[label]) {
+                const elapsed = performance.now() - timers[label];
+                addLogLine(`⏱ ${label}: ${elapsed.toFixed(2)}ms`, 'log-time');
+                delete timers[label];
+            }
+            originalConsole.timeEnd(label);
+        };
+
+        function clearOutput() {
+            outputDiv.innerHTML = '';
+        }
+
+        // ==================== Visualization Code ====================
+        const canvas = document.getElementById('testCanvas');
+        const ctx = canvas.getContext('2d');
+        const center = new Vector2(canvas.width / 2, canvas.height / 2);
+        const frameInfo = document.getElementById('frameInfo');
+
+        let animationId = null;
+        let visualizationState = null;
+        let frameCount = 0;
+        let lastFpsTime = Date.now();
+        let fps = 0;
+
+        function drawCircle(context, x, y, radius, color = "#ffff00") {
+            context.beginPath();
+            context.arc(x, y, radius, 0, Math.PI * 2, false);
+            context.strokeStyle = color;
+            context.stroke();
+        }
+
+        function drawPath(context, path, offset, color = "#ffff00") {
+            context.strokeStyle = color;
+            context.beginPath();
+            context.moveTo(path[0].x + offset.x, path[0].y + offset.y);
+            for (let i = 0; i < path.length; i++) {
+                context.lineTo(path[i].x + offset.x, path[i].y + offset.y);
+            }
+            context.closePath();
+            context.stroke();
+        }
+
+        function renderAgents(context, center, simulator, agentRender, obstacleRender, sightRender) {
+            // Draw sight ranges first (background)
+            if (sightRender) {
+                for (const render of sightRender) {
+                    drawCircle(context, render.position.x + center.x, render.position.y + center.y, render.radius, render.color);
+                }
+            }
+
+            // Draw obstacles
+            if (obstacleRender) {
+                for (const obstacle of obstacleRender) {
+                    drawPath(context, obstacle, center, "#883300");
+                }
+            }
+
+            // Draw agents
+            for (const render of agentRender) {
+                const position = simulator.getAgentPosition(render.id);
+                const radius = simulator.getAgentRadius(render.id);
+                drawCircle(context, position.x + center.x, position.y + center.y, radius, render.color);
+            }
+        }
+
+        const collisionAgentIds = [];
+        function renderSightAgent(simulator, agentRender, sightRender) {
+            if (!sightRender) return;
+
+            // Reset previously highlighted agents
+            for (const agentNo of collisionAgentIds) {
+                if (agentRender[agentNo]) {
+                    agentRender[agentNo].color = agentRender[agentNo].oldColor || "#eeeeee";
+                }
+            }
+
+            collisionAgentIds.length = 0;
+            for (const render of sightRender) {
+                simulator.queryNearAgent(render.position, render.radius, (agentId) => {
+                    collisionAgentIds.push(agentId);
+                });
+            }
+
+            for (const agentNo of collisionAgentIds) {
+                if (agentRender[agentNo]) {
+                    if (!agentRender[agentNo].oldColor) {
+                        agentRender[agentNo].oldColor = agentRender[agentNo].color;
+                    }
+                    agentRender[agentNo].color = "#00ff00";
+                }
+            }
+        }
+
+        function setPreferredVelocities(simulator, goals) {
+            simulator.forEachAgent((agentNo) => {
+                if (goals[agentNo] == null) return;
+                const position = simulator.getAgentPosition(agentNo);
+                let goalVector = Vector2.subtract(goals[agentNo], position);
+                simulator.setAgentPrefVelocity(agentNo, goalVector);
+            });
+        }
+
+        function reachedGoal(simulator, goals, agentRender, deltaTime) {
+            const vec2Temp = new Vector2();
+            let result = true;
+            simulator.forEachAgent((agentNo) => {
+                const goalPosition = goals[agentNo];
+                if (goalPosition == null) return;
+                const position = simulator.getAgentPosition(agentNo);
+                const radius = simulator.getAgentRadius(agentNo);
+                const direction = Vector2.subtract(position, goalPosition, vec2Temp);
+                const moveOffset = deltaTime * simulator.getAgentMaxSpeed(agentNo);
+                if (direction.lengthSq() > moveOffset * moveOffset) {
+                    result = false;
+                } else {
+                    simulator.setAgentPosition(agentNo, goalPosition);
+                    simulator.freezeAgent(agentNo);
+                    agentRender[agentNo].color = "#ff0000";
+                }
+            });
+            return result;
+        }
+
+        function stopVisualization() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            visualizationState = null;
+            frameCount = 0;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animationLoop() {
+            if (!visualizationState) return;
+
+            const { simulator, goals, agentRender, obstacleRender, sightRender, startTime } = visualizationState;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const curTime = Date.now();
+            const deltaTime = Math.min(0.1, (curTime - visualizationState.lastTime) / 1000);
+            visualizationState.lastTime = curTime;
+
+            setPreferredVelocities(simulator, goals);
+            simulator.doStep(deltaTime);
+
+            // Update sight agent highlighting
+            renderSightAgent(simulator, agentRender, sightRender);
+
+            const isFinished = reachedGoal(simulator, goals, agentRender, deltaTime);
+
+            renderAgents(ctx, center, simulator, agentRender, obstacleRender, sightRender);
+
+            // Update frame counter and FPS
+            frameCount++;
+            if (curTime - lastFpsTime >= 1000) {
+                fps = Math.round(frameCount / ((curTime - lastFpsTime) / 1000));
+                frameCount = 0;
+                lastFpsTime = curTime;
+            }
+
+            const agentCount = agentRender.length;
+            const elapsedTime = ((curTime - startTime) / 1000).toFixed(1);
+            frameInfo.textContent = `Time: ${elapsedTime}s | FPS: ${fps} | Agents: ${agentCount}`;
+
+            if (!isFinished) {
+                animationId = requestAnimationFrame(animationLoop);
+            } else {
+                console.log(`✓ Visualization completed in ${elapsedTime}s`);
+                frameInfo.textContent = `Completed in ${elapsedTime}s | Final FPS: ${fps} | Agents: ${agentCount}`;
+            }
+        }
+
+        const Layer = {
+            Layer1: 0,
+            Layer2: 1,
+            Layer3: 2,
+            Layer4: 3
+        };
+
+        function initSimulator() {
+            const simulator = new Simulator();
+            simulator.initLayerMatrix([
+                [Layer.Layer1, Layer.Layer3],
+                [Layer.Layer2, Layer.Layer3],
+                [Layer.Layer3, Layer.Layer2, Layer.Layer1],
+                [],
+            ]);
+            return simulator;
+        }
+
+        function startVisualization(exampleName, setupFunc) {
+            stopVisualization();
+            console.log(`\n=== Starting ${exampleName} ===`);
+
+            const simulator = initSimulator();
+            const { goals, agentRender, obstacleRender, sightRender } = setupFunc(simulator);
+
+            if (obstacleRender && obstacleRender.length > 0) {
+                simulator.processObstacles();
+            }
+
+            visualizationState = {
+                simulator,
+                goals,
+                agentRender,
+                obstacleRender: obstacleRender || null,
+                sightRender: sightRender || null,
+                lastTime: Date.now(),
+                startTime: Date.now()
+            };
+
+            console.log(`✓ Created ${agentRender.length} agents`);
+            if (obstacleRender && obstacleRender.length > 0) {
+                console.log(`✓ Created ${obstacleRender.length} obstacles`);
+            }
+            console.log('▶ Starting animation loop...');
+
+            animationId = requestAnimationFrame(animationLoop);
+        }
+
+        // Example 1: Circle Example
+        function setupCircleExample(simulator) {
+            const goals = [];
+            const radius = 5;
+            const agentRender = [];
+            const speed = 50.0;
+            const agentCount = 85;
+            const distance = 280;
+
+            for (let i = 0; i < agentCount; ++i) {
+                const position = new Vector2(
+                    Math.cos(i * 2 * Math.PI / agentCount),
+                    Math.sin(i * 2 * Math.PI / agentCount)
+                );
+                const render = { id: i, color: "#ffff00" };
+                agentRender.push(render);
+
+                let layer;
+                if (i % 5 === 0) {
+                    goals.push(position.clone().multiply(+100));
+                    render.color = "#00ffff";
+                    layer = Layer.Layer1;
+                } else {
+                    render.color = "#ffff00";
+                    goals.push(position.clone().multiply(-distance));
+                    layer = Layer.Layer2;
+                }
+
+                const offset = new Vector2(Math.random(), Math.random());
+                position.multiply(distance).add(offset);
+                simulator.addAgent(layer, position, radius, speed, 1, 0, 10);
+            }
+
+            return { goals, agentRender };
+        }
+
+        // Example 2: Block Example
+        function setupBlockExample(simulator) {
+            const goals = [];
+            const radius = 5;
+            const agentRender = [];
+            const obstacleRender = [];
+            const speed = 100;
+            const scale = 25;
+            const distance = 170;
+
+            const addAgent = function (layer, position) {
+                return simulator.addAgent(layer, position, radius, speed, 1, 0.1, 10);
+            };
+
+            const count = 5;
+            for (let i = 0; i < count; ++i) {
+                for (let j = 0; j < count; ++j) {
+                    const position1 = new Vector2(distance + i * scale, distance + j * scale);
+                    const id1 = addAgent(Layer.Layer1, position1);
+
+                    const position2 = new Vector2(-distance - i * scale, distance + j * scale);
+                    const id2 = addAgent(Layer.Layer1, position2);
+
+                    const position3 = new Vector2(distance + i * scale, -distance - j * scale);
+                    const id3 = addAgent(Layer.Layer1, position3);
+
+                    const position4 = new Vector2(-distance - i * scale, -distance - j * scale);
+                    const id4 = addAgent(Layer.Layer1, position4);
+
+                    goals[id1] = position4;
+                    goals[id2] = position3;
+                    goals[id3] = position2;
+                    goals[id4] = position1;
+
+                    agentRender[id1] = { id: id1, color: "#eeee00" };
+                    agentRender[id2] = { id: id2, color: "#00eeee" };
+                    agentRender[id3] = { id: id3, color: "#ffff00" };
+                    agentRender[id4] = { id: id4, color: "#00e00e" };
+                }
+            }
+
+            const ow = 50, oh = 50;
+            const obstacles = [
+                { ox: 80, oy: 80 },
+                { ox: -80, oy: 80 },
+                { ox: -80, oy: -80 },
+                { ox: 80, oy: -80 }
+            ];
+
+            obstacles.forEach(({ ox, oy }) => {
+                const obstacle = [];
+                obstacle.push(new Vector2(-ow + ox, -oh + oy));
+                obstacle.push(new Vector2(+ow + ox, -oh + oy));
+                obstacle.push(new Vector2(+ow + ox, +oh + oy));
+                obstacle.push(new Vector2(-ow + ox, +oh + oy));
+                simulator.addObstacle(Layer.Layer3, obstacle);
+                obstacleRender.push(obstacle);
+            });
+
+            return { goals, agentRender, obstacleRender };
+        }
+
+        // Example 3: Circle Obstacle Example
+        function setupCircleObstacleExample(simulator) {
+            const goals = [];
+            const radius = 10;
+            const agentRender = [];
+            const obstacleRender = [];
+            const speed = 50.0;
+            const agentCount = 20;
+            const distance = 280;
+
+            for (let i = 0; i < agentCount; ++i) {
+                const position = new Vector2(
+                    Math.cos(i * 2 * Math.PI / agentCount),
+                    Math.sin(i * 2 * Math.PI / agentCount)
+                );
+                goals.push(position.clone().multiply(-distance));
+                const offset = new Vector2(Math.random(), Math.random());
+                position.multiply(distance).add(offset);
+                const agentId = simulator.addAgent(Layer.Layer1, position, radius, speed + Math.random() * 8);
+                agentRender.push({ id: agentId, color: "#ffff00" });
+            }
+
+            const vertices = Simulator.createCircleObstacleVertices(new Vector2(30, 0), 200, 100);
+            simulator.addObstacle(Layer.Layer1, vertices);
+            obstacleRender.push(vertices);
+
+            return { goals, agentRender, obstacleRender };
+        }
+
+        // Example 4: Block Obstacle Example
+        function setupBlockObstacleExample(simulator) {
+            const goals = [];
+            const radius = 10;
+            const agentRender = [];
+            const obstacleRender = [];
+            const speed = 50.0;
+            const agentCount = 2;
+            const distance = 280;
+
+            for (let i = 0; i < agentCount; ++i) {
+                const position = new Vector2(
+                    Math.cos(i * 2 * Math.PI / agentCount),
+                    Math.sin(i * 2 * Math.PI / agentCount)
+                );
+                goals.push(position.clone().multiply(-distance));
+                const offset = new Vector2(Math.random(), Math.random());
+                position.multiply(distance).add(offset);
+                const agentId = simulator.addAgent(Layer.Layer1, position, radius, speed + Math.random() * 8);
+                agentRender.push({ id: agentId, color: "#ffff00" });
+            }
+
+            const ow = 50, oh = 50, ox = 0, oy = 0;
+            const obstacle1 = [];
+            obstacle1.push(new Vector2(-ow + ox, -oh + oy));
+            obstacle1.push(new Vector2(+ow + ox, -oh + oy));
+            obstacle1.push(new Vector2(+ow + ox, +oh + oy));
+            obstacle1.push(new Vector2(-ow + ox, +oh + oy));
+            simulator.addObstacle(Layer.Layer1, obstacle1);
+            obstacleRender.push(obstacle1);
+
+            return { goals, agentRender, obstacleRender };
+        }
+
+        // Example 5: Avoidance Weight Example
+        function setupAvoidenceWeightExample(simulator) {
+            const goals = [];
+            const radius = 20;
+            const agentRender = [];
+            const obstacleRender = [];
+            const speed = 50.0;
+            const agentCount = 3;
+            const distance = 280;
+            const heightOffset = 100;
+
+            for (let i = 0; i < agentCount; ++i) {
+                const position1 = new Vector2(distance + i, heightOffset * i);
+                const id1 = simulator.addAgent(Layer.Layer1, position1, radius, speed);
+                simulator.setAgentAvoidenceWeight(id1, 1.0);
+                agentRender.push({ id: id1, color: "#ffff00" });
+
+                const position2 = new Vector2(-distance - i, heightOffset * i);
+                const id2 = simulator.addAgent(Layer.Layer1, position2, radius, speed);
+                simulator.setAgentAvoidenceWeight(id2, 0.0);
+                agentRender.push({ id: id2, color: "#00ffff" });
+
+                goals[id1] = position2;
+                goals[id2] = position1;
+                obstacleRender.push([position1, position2]);
+            }
+
+            return { goals, agentRender, obstacleRender };
+        }
+
+        // Example 6: Layer Example
+        function setupLayerExample(simulator) {
+            const goals = [];
+            const radius = 20;
+            const agentRender = [];
+            const obstacleRender = [];
+            const speed = 500.0;
+            const distance = 280;
+
+            const position1 = new Vector2(distance, 0);
+            const id1 = simulator.addAgent(Layer.Layer1, position1, radius, speed);
+            simulator.setAgentAvoidenceWeight(id1, 1.0);
+            agentRender.push({ id: id1, color: "#ffff00" });
+
+            goals[id1] = new Vector2(-distance, 0);
+
+            const ow = 50, oh = 50, ox = 0, oy = 0;
+            const obstacle1 = [];
+            obstacle1.push(new Vector2(-ow + ox, -oh + oy));
+            obstacle1.push(new Vector2(+ow + ox, -oh + oy));
+            obstacle1.push(new Vector2(+ow + ox, +oh + oy));
+            obstacle1.push(new Vector2(-ow + ox, +oh + oy));
+            simulator.addObstacle(Layer.Layer4, obstacle1);
+            obstacleRender.push(obstacle1);
+
+            return { goals, agentRender, obstacleRender };
+        }
+
+        // Example 7: Query Near Agent Example
+        function setupQueryNearAgentExample(simulator) {
+            const goals = [];
+            const radius = 8;
+            const agentRender = [];
+            const obstacleRender = [];
+            const sightRender = [];
+            const speed = 20.0;
+            const scale = 40;
+            const distance = 170;
+
+            const addAgent = function (layer, position, r = radius) {
+                return simulator.addAgent(layer, position, r, speed);
+            };
+
+            const count = 5;
+            for (let i = 0; i < count; ++i) {
+                for (let j = 0; j < count; ++j) {
+                    const position1 = new Vector2(distance + i * scale, j * scale);
+                    const id1 = addAgent(Layer.Layer1, position1);
+
+                    const position2 = new Vector2(-distance - i * scale, j * scale);
+                    const id2 = addAgent(Layer.Layer1, position2);
+
+                    goals[id1] = position2;
+                    goals[id2] = position1;
+
+                    agentRender[id1] = { id: id1, color: "#eeeeee" };
+                    agentRender[id2] = { id: id2, color: "#eeeeee" };
+                }
+            }
+
+            sightRender.push({ position: new Vector2(0, 0), radius: 80, color: "#eeee00" });
+            sightRender.push({ position: new Vector2(20, 130), radius: 50, color: "#eeee00" });
+
+            return { goals, agentRender, obstacleRender, sightRender };
+        }
+
+        // Code display functionality
+        const exampleCodeMap = {
+            'CircleExample': './examples/CircleExample.ts',
+            'BlockExample': './examples/BlockExample.ts',
+            'CircleObstacleExample': './examples/CircleObstacleExample.ts',
+            'BlockObstacleExample': './examples/BlockObstacleExample.ts',
+            'AvoidanceWeightExample': './examples/AvoidanceWeightExample.ts',
+            'LayerExample': './examples/LayerExample.ts',
+            'QueryNearAgentExample': './examples/QueryNearAgentExample.ts'
+        };
+
+        async function loadAndDisplayCode(exampleName, displayTitle) {
+            const codeTitle = document.getElementById('codeTitle');
+            const codeContent = document.getElementById('codeContent');
+
+            codeTitle.textContent = displayTitle;
+            codeContent.textContent = 'Loading...';
+
+            try {
+                const filePath = exampleCodeMap[exampleName];
+                const response = await fetch(filePath);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const code = await response.text();
+
+                // Display code as plain text (no syntax highlighting to avoid issues)
+                codeContent.textContent = code;
+            } catch (error) {
+                codeContent.textContent = `Error loading code: ${error.message}`;
+                console.error('Error loading example code:', error);
+            }
+        }
+
+        // Make functions available globally
+        window.runAllTests = runAllTests;
+        window.clearOutput = clearOutput;
+
+        // Visualization examples
+        window.runCircleExample = () => {
+            startVisualization('Circle Example', setupCircleExample);
+            loadAndDisplayCode('CircleExample', '🔵 Circle Example');
+        };
+        window.runBlockExample = () => {
+            startVisualization('Block Example', setupBlockExample);
+            loadAndDisplayCode('BlockExample', '🟦 Block Example');
+        };
+        window.runCircleObstacleExample = () => {
+            startVisualization('Circle Obstacle Example', setupCircleObstacleExample);
+            loadAndDisplayCode('CircleObstacleExample', '⭕ Circle Obstacle Example');
+        };
+        window.runBlockObstacleExample = () => {
+            startVisualization('Block Obstacle Example', setupBlockObstacleExample);
+            loadAndDisplayCode('BlockObstacleExample', '🟫 Block Obstacle Example');
+        };
+        window.runAvoidenceWeightExample = () => {
+            startVisualization('Avoidance Weight Example', setupAvoidenceWeightExample);
+            loadAndDisplayCode('AvoidanceWeightExample', '⚖️ Avoidance Weight Example');
+        };
+        window.runLayerExample = () => {
+            startVisualization('Layer Example', setupLayerExample);
+            loadAndDisplayCode('LayerExample', '🎯 Layer Example');
+        };
+        window.runQueryNearAgentExample = () => {
+            startVisualization('Query Near Agent Example', setupQueryNearAgentExample);
+            loadAndDisplayCode('QueryNearAgentExample', '🔍 Query Near Agent Example');
+        };
+
+        // Performance test functions
+        window.runTest2 = () => {
+            console.log('\n=== Running Test 2: Generic Game Engine ===');
+            console.log('Please use "Run All Tests" for complete test suite');
+        };
+        window.runTest3 = () => {
+            console.log('\n=== Running Test 3: Point Index ===');
+            console.log('Please use "Run All Tests" for complete test suite');
+        };
+        window.runTest4 = () => {
+            console.log('\n=== Running Test 4: Performance Benchmark ===');
+            console.log('Please use "Run All Tests" for complete test suite');
+        };
+        window.runTest5 = () => {
+            console.log('\n=== Running Test 5: Dynamic Updates ===');
+            console.log('Please use "Run All Tests" for complete test suite');
+        };
+
+        // Auto-display welcome message
+        console.log('╔════════════════════════════════════════════════════════════╗');
+        console.log('║   Universal Spatial Index Framework - Test Suite          ║');
+        console.log('╚════════════════════════════════════════════════════════════╝');
+        console.log('\n✅ Test environment initialized');
+        console.log('📦 TestSpatialIndex.js loaded successfully');
+        console.log('\n👆 Click "Run All Tests" to begin testing\n');
+    </script>
+</body>
+</html>
