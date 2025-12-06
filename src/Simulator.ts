@@ -1,8 +1,9 @@
 import { Agent } from "./Agent";
-import { AgentKdTree, ObstacleKdTree } from "./KdTree";
+import { ObstacleKdTree } from "./KdTree";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { IVector2, Vector2 } from "./Vector2";
+import { RVOSpatialIndexAdapter } from "./adapters/RVOSpatialIndexAdapter";
 
 /*
  * Copyright 2008 University of North Carolina at Chapel Hill
@@ -40,7 +41,7 @@ export class Simulator {
     private readonly agents: Array<Agent> = [];
     private readonly obstacles: Array<Obstacle> = [];
     private obstrcleTree: ObstacleKdTree;
-    private agentTree: AgentKdTree;
+    private agentSpatialIndex: RVOSpatialIndexAdapter;
 
     private _agentCount: number = 0;
     public get agentCount(): number { return this._agentCount; }
@@ -121,7 +122,7 @@ export class Simulator {
     public delAgent(agentNo: number): void {
         const agent = this.agents[agentNo];
         if (agent == null) return;
-        this.agentTree.delAgent(agent);
+        this.agentSpatialIndex.delAgent(agent);
         delete this.agents[agentNo];
         this._agentCount--;
     }
@@ -214,7 +215,7 @@ export class Simulator {
      */
     public clear(): void {
         this.agents.length = 0;
-        this.agentTree = new AgentKdTree(this);
+        this.agentSpatialIndex = new RVOSpatialIndexAdapter(this);
         this.obstrcleTree = new ObstacleKdTree();
         this.obstacles.length = 0;
     }
@@ -224,12 +225,12 @@ export class Simulator {
      * @param timeStep The time step of the simulation. Must be positive.
      */
     public doStep(timeStep: number): void {
-        this.agentTree.buildAgentTree();
+        this.agentSpatialIndex.buildAgentTree();
 
         this.forEachAgent((agentNo) => {
             const agent = this.agents[agentNo];
             if (agent.isFreeze) return;
-            agent.computeNeighbors(this.agentTree, this.obstrcleTree);
+            agent.computeNeighbors(this.agentSpatialIndex, this.obstrcleTree);
             agent.computeNewVelocity(timeStep);
         });
 
@@ -443,7 +444,7 @@ export class Simulator {
 
     public queryNearAgent(point: IVector2, radius: number, callback: (angntId: number) => void): void {
         if (this.agentCount == 0) return;
-        return this.agentTree.queryNearAgent(point, radius, callback);
+        return this.agentSpatialIndex.queryNearAgent(point, radius, callback);
     }
 
     public setAgentAvoidenceWeight(agentNo: number, weight: number): void {

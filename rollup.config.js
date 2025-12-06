@@ -26,16 +26,6 @@ export default [{
     },
     plugins: [dts()]
 }, {
-    input: "./Example.ts",
-    output: {
-        file: `./dist/Example.js`,
-        format: "es",
-    },
-    plugins: [typescript({
-        tsconfig: "tsconfig.json",
-        tsconfigOverride: { include: ["./Example.ts"] }
-    })]
-}, {
     input: "./TestSpatialIndex.ts",
     output: {
         file: `./dist/TestSpatialIndex.js`,
@@ -45,6 +35,118 @@ export default [{
         tsconfig: "tsconfig.json",
         tsconfigOverride: {
             include: ["./TestSpatialIndex.ts", "./src/**/*", "./packages/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/CircleExample.ts",
+    output: {
+        file: `./dist/examples/CircleExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/CircleExample.ts", "./src/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/BlockExample.ts",
+    output: {
+        file: `./dist/examples/BlockExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/BlockExample.ts", "./src/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/CircleObstacleExample.ts",
+    output: {
+        file: `./dist/examples/CircleObstacleExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/CircleObstacleExample.ts", "./src/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/BlockObstacleExample.ts",
+    output: {
+        file: `./dist/examples/BlockObstacleExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/BlockObstacleExample.ts", "./src/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/AvoidanceWeightExample.ts",
+    output: {
+        file: `./dist/examples/AvoidanceWeightExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/AvoidanceWeightExample.ts", "./src/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/LayerExample.ts",
+    output: {
+        file: `./dist/examples/LayerExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/LayerExample.ts", "./src/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
+    input: "./examples/QueryNearAgentExample.ts",
+    output: {
+        file: `./dist/examples/QueryNearAgentExample.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./examples/QueryNearAgentExample.ts", "./src/**/*"],
             compilerOptions: {
                 declaration: false,
                 paths: {}

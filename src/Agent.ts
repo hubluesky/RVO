@@ -1,9 +1,10 @@
-import { AgentKdTree, ObstacleKdTree } from "./KdTree";
+import { ObstacleKdTree } from "./KdTree";
 import { Line } from "./Line";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { Simulator } from "./Simulator";
 import { Vector2 } from "./Vector2";
+import { RVOSpatialIndexAdapter } from "./adapters/RVOSpatialIndexAdapter";
 
 const __vecTemp1 = new Vector2();
 const __vecTemp2 = new Vector2();
@@ -42,7 +43,7 @@ export class Agent {
     /**
      * Computes the neighbors of this agent.
      */
-    public computeNeighbors(kdTree: AgentKdTree, obstrcleTree: ObstacleKdTree): void {
+    public computeNeighbors(spatialIndex: RVOSpatialIndexAdapter, obstrcleTree: ObstacleKdTree): void {
         this.obstacleNeighbors.length = 0;
         let rangeSq = RVOMath.sqr(this.timeHorizonObst * this.maxSpeed + this.radius);
         obstrcleTree.computeObstacleNeighbors(this, rangeSq);
@@ -50,7 +51,7 @@ export class Agent {
         this.agentNeighbors.length = 0;
         if (this.maxNeighbors > 0) {
             rangeSq = RVOMath.sqr(this.timeHorizon * this.maxSpeed + this.radius);
-            kdTree.computeAgentNeighbors(this, rangeSq);
+            spatialIndex.computeAgentNeighbors(this, rangeSq);
         }
     }
 
