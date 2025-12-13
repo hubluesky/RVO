@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(claude mcp add:*)",
-      "Bash(claude mcp list:*)"
+      "Bash(claude mcp list:*)",
+      "Bash(if not exist \"d:\\Workspace\\RVO\\packages\\2d\\src\\algorithms\\hashgrid\" mkdir \"d:\\Workspace\\RVO\\packages\\2d\\src\\algorithms\\hashgrid\")"
     ],
     "deny": [],
     "ask": []

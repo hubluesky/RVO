@@ -1,41 +1,41 @@
 /**
- * Binary Min-Heap (Priority Queue)
+ * 二叉最小堆（优先队列）
  *
- * Used for k-nearest neighbor queries to efficiently maintain the k closest elements.
+ * 用于 k 最近邻查询以高效维护 k 个最近的元素。
  *
- * Generic heap implementation with custom comparator support.
+ * 支持自定义比较器的通用堆实现。
  *
- * @template T - Element type
+ * @template T - 元素类型
  */
 export class BinaryMinHeap<T> {
   private heap: T[] = [];
 
   /**
-   * Creates a new binary min-heap
-   * @param compareFn - Comparison function (a, b) => negative if a < b, positive if a > b, 0 if equal
-   *                   Default: max heap (higher priority values are removed first)
+   * 创建一个新的二叉最小堆
+   * @param compareFn - 比较函数 (a, b) => 如果 a < b 返回负数，如果 a > b 返回正数，相等返回 0
+   *                   默认值：最大堆（优先级较高的值先被移除）
    */
   constructor(
     private readonly compareFn: (a: T, b: T) => number = (a: any, b: any) => b - a
   ) {}
 
   /**
-   * Gets the number of elements in the heap
+   * 获取堆中元素的数量
    */
   size(): number {
     return this.heap.length;
   }
 
   /**
-   * Checks if the heap is empty
+   * 检查堆是否为空
    */
   isEmpty(): boolean {
     return this.heap.length === 0;
   }
 
   /**
-   * Adds an element to the heap
-   * @param element - Element to add
+   * 向堆中添加一个元素
+   * @param element - 要添加的元素
    */
   push(element: T): void {
     this.heap.push(element);
@@ -43,8 +43,8 @@ export class BinaryMinHeap<T> {
   }
 
   /**
-   * Removes and returns the top element (min/max depending on compareFn)
-   * @returns Top element, or undefined if heap is empty
+   * 移除并返回顶部元素（根据 compareFn 决定是最小值还是最大值）
+   * @returns 顶部元素，如果堆为空则返回 undefined
    */
   pop(): T | undefined {
     if (this.heap.length === 0) {
@@ -62,31 +62,31 @@ export class BinaryMinHeap<T> {
   }
 
   /**
-   * Returns the top element without removing it
-   * @returns Top element, or undefined if heap is empty
+   * 返回顶部元素但不移除它
+   * @returns 顶部元素，如果堆为空则返回 undefined
    */
   peek(): T | undefined {
     return this.heap[0];
   }
 
   /**
-   * Clears all elements from the heap
+   * 清除堆中的所有元素
    */
   clear(): void {
     this.heap = [];
   }
 
   /**
-   * Returns all elements as an array (not ordered)
-   * @returns Array of all elements
+   * 将所有元素作为数组返回（未排序）
+   * @returns 所有元素的数组
    */
   toArray(): T[] {
     return [...this.heap];
   }
 
   /**
-   * Bubbles an element up the heap
-   * @param index - Index of element to bubble up
+   * 在堆中向上冒泡一个元素
+   * @param index - 要向上冒泡的元素索引
    */
   private bubbleUp(index: number): void {
     const element = this.heap[index];
@@ -95,12 +95,12 @@ export class BinaryMinHeap<T> {
       const parentIndex = Math.floor((index - 1) / 2);
       const parent = this.heap[parentIndex];
 
-      // If element >= parent, we're done (min-heap property satisfied)
+      // 如果元素 >= 父节点，完成（满足最小堆属性）
       if (this.compareFn(element, parent) >= 0) {
         break;
       }
 
-      // Swap with parent
+      // 与父节点交换
       this.heap[index] = parent;
       index = parentIndex;
     }
@@ -109,8 +109,8 @@ export class BinaryMinHeap<T> {
   }
 
   /**
-   * Bubbles an element down the heap
-   * @param index - Index of element to bubble down
+   * 在堆中向下冒泡一个元素
+   * @param index - 要向下冒泡的元素索引
    */
   private bubbleDown(index: number): void {
     const length = this.heap.length;
@@ -121,7 +121,7 @@ export class BinaryMinHeap<T> {
       const rightChildIndex = 2 * index + 2;
       let swapIndex = -1;
 
-      // Find the smallest child
+      // 找到最小的子节点
       if (leftChildIndex < length) {
         const leftChild = this.heap[leftChildIndex];
         if (this.compareFn(leftChild, element) < 0) {
@@ -137,12 +137,12 @@ export class BinaryMinHeap<T> {
         }
       }
 
-      // If no swap needed, we're done
+      // 如果不需要交换，完成
       if (swapIndex === -1) {
         break;
       }
 
-      // Swap with smallest child
+      // 与最小的子节点交换
       this.heap[index] = this.heap[swapIndex];
       index = swapIndex;
     }

@@ -1,7 +1,7 @@
 import { Vector2 } from "./Vector2";
 
 /**
- * Defines a directed line.
+ * 定义有向直线。
  */
 export class Line {
     public constructor(private _point: Vector2 = new Vector2, private _direction: Vector2 = new Vector2) { }

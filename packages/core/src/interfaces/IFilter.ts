@@ -1,29 +1,29 @@
 /**
- * Filter Interface
+ * 过滤器接口
  *
- * Enables selective filtering of spatial query results.
- * Inspired by Unity's LayerMask system.
+ * 启用空间查询结果的选择性过滤。
+ * 灵感来自Unity的LayerMask系统。
  *
- * @template TElement - The type of element being filtered
+ * @template TElement - 被过滤的元素类型
  *
  * @example
  * ```typescript
- * // Filter by predicate
+ * // 按谓词过滤
  * const enemyFilter = new PredicateFilter<Agent>(agent => agent.isEnemy);
  *
- * // Filter by layer (Unity-style)
+ * // 按层过滤（Unity风格）
  * const layerFilter = new LayerMaskFilter(myLayer, layerMasks);
  *
- * // Combine filters
+ * // 组合过滤器
  * const combined = new CompositeFilter([enemyFilter, distanceFilter]);
  * ```
  */
 export interface IFilter<TElement> {
   /**
-   * Tests whether an element should be included in query results
+   * 测试元素是否应包含在查询结果中
    *
-   * @param element - The element to test
-   * @returns True if element should be included, false to exclude
+   * @param element - 要测试的元素
+   * @returns 如果元素应被包含返回true，排除返回false
    */
   test(element: TElement): boolean;
 }

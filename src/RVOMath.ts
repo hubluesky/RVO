@@ -4,29 +4,29 @@ const __vec_temp1 = new Vector2();
 const __vec_temp2 = new Vector2();
 
 /**
- * Contains functions and constants used in multiple classes.
+ * 包含在多个类中使用的函数和常量。
  */
 export class RVOMath {
     /**
-     * A sufficiently small positive number.
+     * 一个足够小的正数。
      */
     public static readonly RVO_EPSILON = 0.00001;
 
     /**
-     * Computes the square of a float.
-     * @param scalar The float to be squared.
-     * @returns The square of the float.
+     * 计算浮点数的平方。
+     * @param scalar 要计算平方的浮点数。
+     * @returns 浮点数的平方。
      */
     public static sqr(scalar: number): number {
         return scalar * scalar;
     }
 
     /**
-     * Computes the squared distance from a line segment with the specified endpoints to a specified point.
-     * @param vector1 The first endpoint of the line segment.
-     * @param vector2 The second endpoint of the line segment.
-     * @param vector3 The point to which the squared distance is to be calculated.
-     * @returns The squared distance from the line segment to the point.
+     * 计算从具有指定端点的线段到指定点的平方距离。
+     * @param vector1 线段的第一个端点。
+     * @param vector2 线段的第二个端点。
+     * @param vector3 要计算平方距离的点。
+     * @returns 从线段到点的平方距离。
      */
     public static distSqPointLineSegment(vector1: IVector2, vector2: IVector2, vector3: IVector2): number {
         const vt1 = Vector2.subtract(vector3, vector1, __vec_temp1);
@@ -40,11 +40,11 @@ export class RVOMath {
     }
 
     /**
-     * Computes the signed distance from a line connecting the specified points to a specified point.
-     * @param a The first point on the line.
-     * @param b The second point on the line.
-     * @param c The point to which the signed distance is to be calculated.
-     * @returns Positive when the point c lies to the left of the line ab.
+     * 计算从连接指定点的线到指定点的有符号距离。
+     * @param a 线上的第一个点。
+     * @param b 线上的第二个点。
+     * @param c 要计算有符号距离的点。
+     * @returns 当点c位于线ab左侧时为正值。
      */
     public static leftOf(a: IVector2, b: IVector2, c: IVector2): number {
         return Vector2.cross(Vector2.subtract(a, c, __vec_temp1), Vector2.subtract(b, a, __vec_temp2));

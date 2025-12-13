@@ -7,51 +7,51 @@ const __vecTemp1 = new Vector2();
 const __vecTemp2 = new Vector2();
 
 /**
- * Defines a pair of scalar values.
+ * 定义一对标量值。
  */
 class FloatPair {
     /**
-     * Constructs and initializes a pair of scalar values.
-     * @param a The first scalar value.
-     * @param b The second scalar value.
+     * 构造并初始化一对标量值。
+     * @param a 第一个标量值。
+     * @param b 第二个标量值。
      */
     public constructor(private a: number, private b: number) { }
 
     /**
-     * Returns true if the first pair of scalar values is less than the second pair of scalar values.
-     * @param pair1 The first pair of scalar values.
-     * @param pair2 The second pair of scalar values.
-     * @returns True if the first pair of scalar values is less than the second pair of scalar values.
+     * 如果第一对标量值小于第二对标量值则返回true。
+     * @param pair1 第一对标量值。
+     * @param pair2 第二对标量值。
+     * @returns 如果第一对标量值小于第二对标量值则返回true。
      */
     public static lessThan(pair1: FloatPair, pair2: FloatPair): boolean {
         return pair1.a < pair2.a || !(pair2.a < pair1.a) && pair1.b < pair2.b;
     }
 
     /**
-     * Returns true if the first pair of scalar values is less than or equal to the second pair of scalar values.
-     * @param pair1 The first pair of scalar values.
-     * @param pair2 The second pair of scalar values.
-     * @returns True if the first pair of scalar values is less than or equal to the second pair of scalar values.
+     * 如果第一对标量值小于或等于第二对标量值则返回true。
+     * @param pair1 第一对标量值。
+     * @param pair2 第二对标量值。
+     * @returns 如果第一对标量值小于或等于第二对标量值则返回true。
      */
     public static lessThanEq(pair1: FloatPair, pair2: FloatPair): boolean {
         return (pair1.a == pair2.a && pair1.b == pair2.b) || FloatPair.lessThan(pair1, pair2);
     }
 
     /**
-     * Returns true if the first pair of scalar values is greater than the second pair of scalar values.
-     * @param pair1 The first pair of scalar values.
-     * @param pair2 The second pair of scalar values.
-     * @returns True if the first pair of scalar values is greater than the second pair of scalar values.
+     * 如果第一对标量值大于第二对标量值则返回true。
+     * @param pair1 第一对标量值。
+     * @param pair2 第二对标量值。
+     * @returns 如果第一对标量值大于第二对标量值则返回true。
      */
     public static greaterThan(pair1: FloatPair, pair2: FloatPair): boolean {
         return !FloatPair.lessThanEq(pair1, pair2);
     }
 
     /**
-     * Returns true if the first pair of scalar values is greater than or equal to the second pair of scalar values.
-     * @param pair1 The first pair of scalar values.
-     * @param pair2 The second pair of scalar values.
-     * @returns True if the first pair of scalar values is greater than or equal to the second pair of scalar values.
+     * 如果第一对标量值大于或等于第二对标量值则返回true。
+     * @param pair1 第一对标量值。
+     * @param pair2 第二对标量值。
+     * @returns 如果第一对标量值大于或等于第二对标量值则返回true。
      */
     public static greaterThanEq(pair1: FloatPair, pair2: FloatPair): boolean {
         return !FloatPair.lessThan(pair1, pair2);
@@ -59,7 +59,7 @@ class FloatPair {
 }
 
 /**
- * Defines a node of an obstacle k-D tree.
+ * 定义障碍物k-D树的节点。
  */
 class ObstacleTreeNode {
     obstacle: Obstacle;
@@ -71,7 +71,7 @@ export class ObstacleKdTree {
     private obstacleTree: ObstacleTreeNode;
 
     /**
-     * Builds an obstacle k-D tree.
+     * 构建障碍物k-D树。
      */
     buildObstacleTree(obstacles: Obstacle[]) {
         // this.obstacleTree = new ObstacleTreeNode();
@@ -79,9 +79,9 @@ export class ObstacleKdTree {
     }
 
     /**
-     * Recursive method for building an obstacle k-D tree.
-     * @param obstacles A list of obstacles.
-     * @returns An obstacle k-D tree node.
+     * 构建障碍物k-D树的递归方法。
+     * @param obstacles 障碍物列表。
+     * @returns 障碍物k-D树节点。
      */
     buildObstacleTreeRecursive(obstacles: readonly Obstacle[], sourceObstacles: Obstacle[]): ObstacleTreeNode {
         if (obstacles.length == 0)
@@ -100,7 +100,7 @@ export class ObstacleKdTree {
             const obstacleI1 = obstacles[i];
             const obstacleI2 = obstacleI1.next;
 
-            /* Compute optimal split node. */
+            /* 计算最优分割节点。 */
             for (let j = 0; j < obstacles.length; ++j) {
                 if (i == j)
                     continue;
@@ -135,7 +135,7 @@ export class ObstacleKdTree {
         }
 
         {
-            /* Build split node. */
+            /* 构建分割节点。 */
             const leftObstacles = new Array<Obstacle>(minLeft);
             const rightObstacles = new Array<Obstacle>(minRight);
 
@@ -161,7 +161,7 @@ export class ObstacleKdTree {
                 } else if (j1LeftOfI <= RVOMath.RVO_EPSILON && j2LeftOfI <= RVOMath.RVO_EPSILON) {
                     rightObstacles[rightCounter++] = obstacles[j];
                 } else {
-                    /* Split obstacle j. */
+                    /* 分割障碍物j。 */
                     const i2si1 = Vector2.subtract(obstacleI2.point, obstacleI1.point, __vecTemp1);
                     const t: number = Vector2.cross(i2si1, Vector2.subtract(obstacleJ1.point, obstacleI1.point, __vecTemp2)) / Vector2.cross(i2si1, Vector2.subtract(obstacleJ1.point, obstacleJ2.point, __vecTemp2));
 
@@ -198,19 +198,19 @@ export class ObstacleKdTree {
     }
 
     /**
-     * Computes the obstacle neighbors of the specified agent.
-     * @param agent The agent for which obstacle neighbors are to be computed.
-     * @param rangeSq The squared range around the agent.
+     * 计算指定代理的障碍物邻居。
+     * @param agent 要计算障碍物邻居的代理。
+     * @param rangeSq 代理周围的平方范围。
      */
     computeObstacleNeighbors(agent: Agent, rangeSq: number): void {
         this.queryObstacleTreeRecursive(agent, rangeSq, this.obstacleTree);
     }
     /**
-     * Queries the visibility between two points within a specified radius.
-     * @param q1 The first point between which visibility is to be tested.
-     * @param q2 The second point between which visibility is to be tested.
-     * @param radius The radius within which visibility is to be tested.
-     * @returns True if q1 and q2 are mutually visible within the radius; false otherwise.
+     * 查询在指定半径内两点之间的可见性。
+     * @param q1 要测试可见性的第一个点。
+     * @param q2 要测试可见性的第二个点。
+     * @param radius 要测试可见性的半径。
+     * @returns 如果q1和q2在半径内相互可见则返回true；否则返回false。
      */
     queryVisibility(q1: IVector2, q2: IVector2, radius: number): boolean {
         return this.queryVisibilityRecursive(q1, q2, radius, this.obstacleTree);
@@ -218,10 +218,10 @@ export class ObstacleKdTree {
 
 
     /**
-     * Recursive method for computing the obstacle neighbors of the specified agent.
-     * @param agent The agent for which obstacle neighbors are to be computed.
-     * @param rangeSq The squared range around the agent.
-     * @param node The current obstacle k-D node.
+     * 计算指定代理障碍物邻居的递归方法。
+     * @param agent 要计算障碍物邻居的代理。
+     * @param rangeSq 代理周围的平方范围。
+     * @param node 当前障碍物k-D节点。
      */
     queryObstacleTreeRecursive(agent: Agent, rangeSq: number, node: ObstacleTreeNode): void {
         if (node == null) return;
@@ -237,24 +237,24 @@ export class ObstacleKdTree {
         if (distSqLine < rangeSq) {
             if (agentLeftOfLine < 0.0) {
                 /*
-                 * Try obstacle at this node only if agent is on right side of
-                 * obstacle (and can see obstacle).
+                 * 仅当代理在障碍物右侧（并且可以看到障碍物）时，
+                 * 才尝试此节点的障碍物。
                  */
                 agent.insertObstacleNeighbor(node.obstacle, rangeSq);
             }
 
-            /* Try other side of line. */
+            /* 尝试线的另一侧。 */
             this.queryObstacleTreeRecursive(agent, rangeSq, agentLeftOfLine >= 0.0 ? node.right : node.left);
         }
     }
 
     /**
-     * Recursive method for querying the visibility between two points within a specified radius.
-     * @param q1 The first point between which visibility is to be tested.
-     * @param q2 The second point between which visibility is to be tested.
-     * @param radius The radius within which visibility is to be tested.
-     * @param node The current obstacle k-D node.
-     * @returns True if q1 and q2 are mutually visible within the radius; false otherwise.
+     * 查询在指定半径内两点之间可见性的递归方法。
+     * @param q1 要测试可见性的第一个点。
+     * @param q2 要测试可见性的第二个点。
+     * @param radius 要测试可见性的半径。
+     * @param node 当前障碍物k-D节点。
+     * @returns 如果q1和q2在半径内相互可见则返回true；否则返回false。
      */
     queryVisibilityRecursive(q1: IVector2, q2: IVector2, radius: number, node: ObstacleTreeNode): boolean {
         if (node == null) return true;
@@ -277,7 +277,7 @@ export class ObstacleKdTree {
         }
 
         if (q1LeftOfI >= 0.0 && q2LeftOfI <= 0.0) {
-            /* One can see through obstacle from left to right. */
+            /* 可以从左到右穿过障碍物看到。 */
             return this.queryVisibilityRecursive(q1, q2, radius, node.left) && this.queryVisibilityRecursive(q1, q2, radius, node.right);
         }
 

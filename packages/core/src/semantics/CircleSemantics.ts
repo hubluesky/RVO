@@ -3,17 +3,17 @@ import { AABB2D } from '../primitives/AABB2D';
 import { IElementSemantics } from '../interfaces/IElementSemantics';
 
 /**
- * Circle Semantics
+ * 圆形语义
  *
- * Extracts spatial information from elements that have position and radius properties.
+ * 从具有 position 和 radius 属性的元素中提取空间信息
  *
- * **Perfect for:**
- * - RVO2 Agents
- * - Particles
- * - Simple game objects (enemies, pickups, etc.)
- * - Circular entities in 2D games
+ * **适用场景：**
+ * - RVO2 代理
+ * - 粒子
+ * - 简单游戏对象（敌人、拾取物等）
+ * - 2D 游戏中的圆形实体
  *
- * @template TElement - Element type with position: IVector2 and radius: number
+ * @template TElement - 具有 position: IVector2 和 radius: number 的元素类型
  *
  * @example
  * ```typescript
@@ -30,18 +30,18 @@ export class CircleSemantics<TElement extends { position: IVector2; radius: numb
   implements IElementSemantics<TElement, AABB2D> {
 
   /**
-   * Extracts AABB bounds from a circular element
-   * @param element - Element with position and radius
-   * @returns AABB enclosing the circle
+   * 从圆形元素提取 AABB 边界
+   * @param element - 具有 position 和 radius 的元素
+   * @returns 包围圆形的 AABB
    */
   getBounds(element: TElement): AABB2D {
     return AABB2D.fromCircle(element.position, element.radius);
   }
 
   /**
-   * Extracts position from a circular element
-   * @param element - Element with position
-   * @returns Element's position
+   * 从圆形元素提取位置
+   * @param element - 具有 position 的元素
+   * @returns 元素的位置
    */
   getPosition(element: TElement): IVector2 {
     return element.position;

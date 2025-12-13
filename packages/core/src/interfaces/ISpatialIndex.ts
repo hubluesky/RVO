@@ -4,38 +4,38 @@ import { Ray2D } from '../primitives/Ray2D';
 import { IFilter } from './IFilter';
 
 /**
- * Spatial Handle
+ * 空间句柄
  *
- * Opaque identifier for tracking inserted elements in the spatial index.
- * Similar to Godot's BroadPhase ID system.
+ * 用于跟踪空间索引中已插入元素的不透明标识符。
+ * 类似于Godot的BroadPhase ID系统。
  *
- * Use handles to efficiently update or remove elements without searching.
+ * 使用句柄可以高效地更新或删除元素，无需搜索。
  */
 export type SpatialHandle = number;
 
 /**
- * Query Result Callback
+ * 查询结果回调
  *
- * Called for each element found during a spatial query.
+ * 在空间查询期间为每个找到的元素调用。
  *
- * @param element - The found element
- * @param distanceSq - Optional squared distance to query point (for distance-based queries)
- * @returns Return false to stop the query early, or void/true to continue
+ * @param element - 找到的元素
+ * @param distanceSq - 到查询点的平方距离（可选，用于基于距离的查询）
+ * @returns 返回false以提前停止查询，返回void/true继续
  *
  * @example
  * ```typescript
- * // Collect all results
+ * // 收集所有结果
  * const results: Agent[] = [];
  * index.querySphere(center, radius, (agent) => {
  *   results.push(agent);
  * });
  *
- * // Find first match and stop
+ * // 找到第一个匹配项并停止
  * let found: Agent | null = null;
  * index.querySphere(center, radius, (agent) => {
  *   if (agent.isEnemy) {
  *     found = agent;
- *     return false; // Stop searching
+ *     return false; // 停止搜索
  *   }
  * });
  * ```
@@ -46,75 +46,75 @@ export type QueryCallback<TElement> = (
 ) => void | boolean;
 
 /**
- * Spatial Index Statistics
+ * 空间索引统计信息
  *
- * Provides insight into the internal structure for debugging and optimization.
+ * 提供用于调试和优化的内部结构洞察。
  */
 export interface SpatialIndexStats {
-  /** Total number of elements in the index */
+  /** 索引中的元素总数 */
   elementCount: number;
 
-  /** Number of internal nodes (if applicable) */
+  /** 内部节点数量（如适用） */
   nodeCount?: number;
 
-  /** Maximum tree depth (if applicable) */
+  /** 最大树深度（如适用） */
   maxDepth?: number;
 
-  /** Average elements per leaf node (if applicable) */
+  /** 每个叶节点的平均元素数（如适用） */
   averageElementsPerLeaf?: number;
 
-  /** Approximate memory usage in bytes (if available) */
+  /** 大约内存使用量（字节，如可用） */
   memoryUsage?: number;
 }
 
 /**
- * Generic 2D Spatial Index Interface
+ * 通用2D空间索引接口
  *
- * **Core abstraction** for all spatial indexing algorithms.
+ * 所有空间索引算法的**核心抽象**。
  *
- * Inspired by:
- * - Unity Physics: Clean API, callback pattern, NonAlloc variants
- * - Godot BroadPhase: Handle-based element tracking
- * - Unreal Octree: Generic element type with semantics
+ * 灵感来自：
+ * - Unity Physics：简洁的API，回调模式，NonAlloc变体
+ * - Godot BroadPhase：基于句柄的元素跟踪
+ * - Unreal Octree：带语义的泛型元素类型
  *
- * Implementations:
- * - KdTree2D: Static/semi-static scenes, excellent for k-NN queries
- * - QuadTree2D: Dynamic scenes, spatial partitioning
- * - HashGrid2D: Very dynamic scenes (particles), O(1) updates
- * - BVH2D: Balanced hierarchies, good for raycast-heavy scenes
- * - SweepAndPrune2D: Simple axis-sweep for small sets
+ * 实现：
+ * - KdTree2D：静态/半静态场景，k-NN查询优秀
+ * - QuadTree2D：动态场景，空间分区
+ * - HashGrid2D：高动态场景（粒子），O(1)更新
+ * - BVH2D：平衡层级结构，适合射线检测密集场景
+ * - SweepAndPrune2D：简单轴扫描，适合小数据集
  *
- * @template TElement - The type of element being indexed (completely arbitrary)
+ * @template TElement - 被索引的元素类型（完全任意）
  *
  * @example
  * ```typescript
- * // Create index with semantics
+ * // 创建带语义的索引
  * const semantics = new CircleSemantics<Agent>();
  * const index = new KdTree2D(semantics);
  *
- * // Insert elements
+ * // 插入元素
  * const handle = index.insert(agent);
  *
- * // Query nearby elements
+ * // 查询附近元素
  * index.querySphere(position, radius, (agent) => {
  *   console.log('Found:', agent.id);
  * });
  *
- * // Update element
+ * // 更新元素
  * index.update(handle, agent);
  *
- * // Remove element
+ * // 删除元素
  * index.remove(handle);
  * ```
  */
 export interface ISpatialIndex2D<TElement> {
-  // === Element Management ===
+  // === 元素管理 ===
 
   /**
-   * Inserts an element into the spatial index
+   * 向空间索引中插入元素
    *
-   * @param element - Element to insert
-   * @returns Handle for later update/removal
+   * @param element - 要插入的元素
+   * @returns 用于后续更新/删除的句柄
    *
    * @example
    * ```typescript
@@ -125,27 +125,26 @@ export interface ISpatialIndex2D<TElement> {
   insert(element: TElement): SpatialHandle;
 
   /**
-   * Batch inserts multiple elements
+   * 批量插入多个元素
    *
-   * **OPTIONAL** - Implementations may provide this for better performance
-   * when inserting many elements at once.
+   * **可选** - 实现可以提供此方法以在一次插入多个元素时获得更好的性能。
    *
-   * @param elements - Elements to insert
-   * @returns Handles for inserted elements (same order as input)
+   * @param elements - 要插入的元素
+   * @returns 已插入元素的句柄（与输入顺序相同）
    */
   insertBatch?(elements: readonly TElement[]): SpatialHandle[];
 
   /**
-   * Updates an element's spatial information
+   * 更新元素的空间信息
    *
-   * More efficient than remove + insert for dynamic elements that move.
+   * 对于移动的动态元素，比删除+插入更高效。
    *
-   * @param handle - Handle returned from insert()
-   * @param element - Updated element (may be same object with changed properties)
+   * @param handle - insert()返回的句柄
+   * @param element - 更新后的元素（可能是属性已更改的同一对象）
    *
    * @example
    * ```typescript
-   * // Agent moved
+   * // 代理移动了
    * agent.position = newPosition;
    * index.update(handle, agent);
    * ```
@@ -153,57 +152,57 @@ export interface ISpatialIndex2D<TElement> {
   update(handle: SpatialHandle, element: TElement): void;
 
   /**
-   * Removes an element from the spatial index
+   * 从空间索引中删除元素
    *
-   * @param handle - Handle returned from insert()
-   * @returns True if element was found and removed, false if handle was invalid
+   * @param handle - insert()返回的句柄
+   * @returns 如果找到并删除了元素返回true，句柄无效返回false
    */
   remove(handle: SpatialHandle): boolean;
 
   /**
-   * Batch removes multiple elements
+   * 批量删除多个元素
    *
-   * **OPTIONAL** - Implementations may provide this for better performance.
+   * **可选** - 实现可以提供此方法以获得更好的性能。
    *
-   * @param handles - Handles to remove
-   * @returns Number of elements successfully removed
+   * @param handles - 要删除的句柄
+   * @returns 成功删除的元素数量
    */
   removeBatch?(handles: readonly SpatialHandle[]): number;
 
   /**
-   * Clears all elements from the index
+   * 清除索引中的所有元素
    */
   clear(): void;
 
   /**
-   * Rebuilds the spatial index
+   * 重建空间索引
    *
-   * **Behavior varies by implementation:**
-   * - Static structures (KdTree): **REQUIRED** - Must call after inserts/removes
-   * - Dynamic structures (HashGrid, BVH): May be no-op or optimization hint
+   * **行为因实现而异：**
+   * - 静态结构（KdTree）：**必需** - 插入/删除后必须调用
+   * - 动态结构（HashGrid, BVH）：可能是空操作或优化提示
    *
    * @example
    * ```typescript
-   * // KdTree: rebuild required
+   * // KdTree：需要重建
    * agents.forEach(a => kdTree.insert(a));
-   * kdTree.rebuild(); // MUST call!
+   * kdTree.rebuild(); // 必须调用！
    *
-   * // HashGrid: rebuild is no-op
+   * // HashGrid：重建是空操作
    * agents.forEach(a => hashGrid.insert(a));
-   * hashGrid.rebuild(); // Optional, does nothing
+   * hashGrid.rebuild(); // 可选，不做任何事
    * ```
    */
   rebuild(): void;
 
-  // === Spatial Queries ===
+  // === 空间查询 ===
 
   /**
-   * Queries all elements within an AABB
+   * 查询AABB内的所有元素
    *
-   * @param bounds - Query bounding box
-   * @param callback - Called for each found element
-   * @param filter - Optional filter to exclude elements
-   * @returns Number of elements found
+   * @param bounds - 查询边界框
+   * @param callback - 对每个找到的元素调用
+   * @param filter - 可选的过滤器用于排除元素
+   * @returns 找到的元素数量
    *
    * @example
    * ```typescript
@@ -220,19 +219,19 @@ export interface ISpatialIndex2D<TElement> {
   ): number;
 
   /**
-   * Queries all elements within a circular region
+   * 查询圆形区域内的所有元素
    *
-   * Unity-style: Physics.OverlapSphere()
+   * Unity风格：Physics.OverlapSphere()
    *
-   * @param center - Circle center
-   * @param radius - Circle radius
-   * @param callback - Called for each found element
-   * @param filter - Optional filter to exclude elements
-   * @returns Number of elements found
+   * @param center - 圆心
+   * @param radius - 圆半径
+   * @param callback - 对每个找到的元素调用
+   * @param filter - 可选的过滤器用于排除元素
+   * @returns 找到的元素数量
    *
    * @example
    * ```typescript
-   * // Find all agents within 10 units
+   * // 查找10单位内的所有代理
    * index.querySphere(position, 10, (agent, distSq) => {
    *   const dist = Math.sqrt(distSq!);
    *   console.log(`Agent ${agent.id} at distance ${dist}`);
@@ -247,21 +246,21 @@ export interface ISpatialIndex2D<TElement> {
   ): number;
 
   /**
-   * Queries K nearest neighbors to a point
+   * 查询到某点的K个最近邻居
    *
-   * Callback is invoked with elements sorted by distance (nearest first).
-   * The distanceSq parameter is provided to avoid redundant sqrt() calls.
+   * 回调按距离排序调用元素（最近的优先）。
+   * 提供distanceSq参数以避免冗余的sqrt()调用。
    *
-   * @param point - Query point
-   * @param k - Number of neighbors to find
-   * @param maxDistance - Maximum search distance
-   * @param callback - Called for each neighbor (nearest to farthest)
-   * @param filter - Optional filter to exclude elements
-   * @returns Number of neighbors found (may be less than k)
+   * @param point - 查询点
+   * @param k - 要查找的邻居数量
+   * @param maxDistance - 最大搜索距离
+   * @param callback - 对每个邻居调用（从近到远）
+   * @param filter - 可选的过滤器用于排除元素
+   * @returns 找到的邻居数量（可能少于k）
    *
    * @example
    * ```typescript
-   * // Find 5 nearest agents
+   * // 查找5个最近的代理
    * index.queryKNearest(position, 5, 100, (agent, distSq) => {
    *   console.log(`Neighbor: ${agent.id}, distance: ${Math.sqrt(distSq!)}`);
    * });
@@ -276,25 +275,25 @@ export interface ISpatialIndex2D<TElement> {
   ): number;
 
   /**
-   * Raycasts through the spatial index
+   * 通过空间索引进行射线检测
    *
-   * Unity-style: Physics.RaycastAll()
+   * Unity风格：Physics.RaycastAll()
    *
-   * Callback is invoked in order of hit distance (nearest to farthest).
-   * Return false from callback to stop raycast early.
+   * 回调按命中距离顺序调用（从近到远）。
+   * 从回调返回false可提前停止射线检测。
    *
-   * @param ray - Ray to cast
-   * @param maxDistance - Maximum ray distance
-   * @param callback - Called for each hit element
-   * @param filter - Optional filter to exclude elements
-   * @returns Number of elements hit
+   * @param ray - 要投射的射线
+   * @param maxDistance - 最大射线距离
+   * @param callback - 对每个命中的元素调用
+   * @param filter - 可选的过滤器用于排除元素
+   * @returns 命中的元素数量
    *
    * @example
    * ```typescript
    * const ray = new Ray2D(origin, direction);
    * index.raycast(ray, 100, (agent, distSq) => {
    *   console.log(`Hit: ${agent.id} at ${Math.sqrt(distSq!)}`);
-   *   return true; // Continue to next hit
+   *   return true; // 继续到下一个命中
    * });
    * ```
    */
@@ -305,14 +304,14 @@ export interface ISpatialIndex2D<TElement> {
     filter?: IFilter<TElement>
   ): number;
 
-  // === Introspection ===
+  // === 内省 ===
 
   /**
-   * Gets statistics about the spatial index
+   * 获取空间索引的统计信息
    *
-   * Useful for debugging and performance tuning.
+   * 用于调试和性能调优。
    *
-   * @returns Statistics object
+   * @returns 统计对象
    */
   getStats(): SpatialIndexStats;
 }

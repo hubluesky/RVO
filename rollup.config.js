@@ -42,6 +42,22 @@ export default [{
         }
     })]
 }, {
+    input: "./TestHashGrid.ts",
+    output: {
+        file: `./dist/TestHashGrid.js`,
+        format: "es",
+    },
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./TestHashGrid.ts", "./src/**/*", "./packages/**/*"],
+            compilerOptions: {
+                declaration: false,
+                paths: {}
+            }
+        }
+    })]
+}, {
     input: "./examples/CircleExample.ts",
     output: {
         file: `./dist/examples/CircleExample.js`,

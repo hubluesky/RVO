@@ -1,19 +1,19 @@
 import { IElementSemantics } from '../interfaces/IElementSemantics';
 
 /**
- * Property Semantics
+ * 属性语义
  *
- * Extracts spatial information from elements that have a bounds property.
+ * 从具有 bounds 属性的元素中提取空间信息
  *
- * Simple pass-through semantics for elements that already provide their bounds.
+ * 适用于已提供边界的元素的简单直通语义
  *
- * **Perfect for:**
- * - Elements with pre-computed bounds
- * - Complex shapes with custom bounding volumes
- * - Cached spatial information
+ * **适用场景：**
+ * - 具有预计算边界的元素
+ * - 具有自定义边界体的复杂形状
+ * - 缓存的空间信息
  *
- * @template TElement - Element type with bounds property
- * @template TBounds - Type of bounding volume
+ * @template TElement - 具有 bounds 属性的元素类型
+ * @template TBounds - 边界体的类型
  *
  * @example
  * ```typescript
@@ -30,9 +30,9 @@ export class PropertySemantics<TElement extends { bounds: TBounds }, TBounds>
   implements IElementSemantics<TElement, TBounds> {
 
   /**
-   * Extracts bounds from an element's bounds property
-   * @param element - Element with bounds property
-   * @returns Element's bounds
+   * 从元素的 bounds 属性提取边界
+   * @param element - 具有 bounds 属性的元素
+   * @returns 元素的边界
    */
   getBounds(element: TElement): TBounds {
     return element.bounds;

@@ -7,174 +7,368 @@
     <style>
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         :root {
+            /* Sidebar Colors */
+            --sidebar-bg: #1a1a1a;
+            --sidebar-bg-end: #141414;
+            --sidebar-border: #2a2a2a;
+            --sidebar-section-border: #2a2a2a;
+
+            /* Main Content Colors */
             --bg-primary: #1e1e1e;
             --bg-secondary: #252526;
             --bg-tertiary: #2d2d30;
             --border-color: #3c3c3c;
+
+            /* Text Colors */
             --text-primary: #d4d4d4;
             --text-secondary: #9cdcfe;
+            --text-muted: #888;
+
+            /* Accent Colors */
             --accent-primary: #4ec9b0;
             --accent-secondary: #569cd6;
             --accent-warn: #dcdcaa;
             --accent-error: #f48771;
             --accent-success: #6a9955;
-            --btn-primary: #0e639c;
-            --btn-primary-hover: #1177bb;
-            --btn-primary-active: #0d5a8f;
+
+            /* Button Colors */
+            --btn-default-bg: #252525;
+            --btn-default-hover: #2d2d2d;
+            --btn-default-active: #0e639c;
+            --btn-default-border: #2a2a2a;
+            --btn-hover-border: #3a3a3a;
+            --btn-active-bg: #0e639c;
+            --btn-active-border: #1177bb;
             --btn-success: #107c10;
             --btn-warning: #ca5010;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Consolas', 'Monaco', monospace;
             background: var(--bg-primary);
             color: var(--text-primary);
-            margin: 0;
-            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* ==================== App Container ==================== */
+        .app-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
             min-height: 100vh;
         }
 
-        .container {
-            max-width: 1920px;
-            margin: 0 auto;
+        /* ==================== Sidebar ==================== */
+        .sidebar {
+            background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-end) 100%);
+            border-right: 1px solid var(--sidebar-border);
+            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
             padding: 20px;
+            border-bottom: 1px solid var(--sidebar-section-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
-            padding: 24px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        }
-
-        h1 {
+        .sidebar-header h1 {
             color: var(--accent-primary);
-            margin: 0;
-            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-size: 1.25rem;
             font-weight: 700;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--sidebar-border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--btn-default-hover);
+            border-color: var(--btn-hover-border);
+        }
+
+        .sidebar-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--sidebar-section-border);
+        }
+
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-section h2 {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .button-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-btn {
             display: flex;
             align-items: center;
             gap: 12px;
+            padding: 10px 14px;
+            background: var(--btn-default-bg);
+            border: 1px solid var(--btn-default-border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            width: 100%;
+            font-size: 13px;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
         }
 
-        .subtitle {
+        .sidebar-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--accent-primary);
+            transform: scaleY(0);
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-btn:hover {
+            background: var(--btn-default-hover);
+            border-color: var(--btn-hover-border);
+            transform: translateX(4px);
+        }
+
+        .sidebar-btn.active {
+            background: var(--btn-active-bg);
+            border-color: var(--btn-active-border);
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar-btn.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-btn .icon {
+            font-size: 16px;
+            min-width: 18px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-btn .label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-btn.warning {
+            background: var(--btn-warning);
+            border-color: var(--btn-warning);
+            color: white;
+        }
+
+        .sidebar-btn.warning:hover {
+            opacity: 0.9;
+            transform: translateX(4px);
+        }
+
+        .sidebar-btn.success {
+            background: var(--btn-success);
+            border-color: var(--btn-success);
+            color: white;
+        }
+
+        .sidebar-btn.success:hover {
+            opacity: 0.9;
+            transform: translateX(4px);
+        }
+
+        /* Performance Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .stat-item {
+            background: var(--bg-tertiary);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--sidebar-border);
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 16px;
+            color: var(--accent-primary);
+            font-weight: 700;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* ==================== Main Content ==================== */
+        .main-content {
+            background: var(--bg-primary);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-header h1 {
+            color: var(--accent-primary);
+            font-size: clamp(1.75rem, 3vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .main-header .subtitle {
             color: var(--text-secondary);
-            font-size: clamp(0.875rem, 2vw, 1rem);
-            margin-top: 8px;
+            font-size: clamp(0.875rem, 1.5vw, 1rem);
             opacity: 0.9;
         }
 
-        /* Control Panel */
-        .test-controls {
-            background: var(--bg-secondary);
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
             padding: 24px;
+        }
+
+        /* Section Styles */
+        .section {
+            background: var(--bg-secondary);
             border-radius: 12px;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        .controls-section {
-            margin-bottom: 20px;
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 2px solid var(--border-color);
+            background: var(--bg-tertiary);
         }
 
-        .controls-section:last-child {
-            margin-bottom: 0;
-        }
-
-        h2 {
+        .section-header h2 {
             color: var(--accent-secondary);
-            margin: 0 0 16px 0;
-            font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+            font-size: 1.125rem;
             font-weight: 600;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        .button-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
+        .section-actions {
+            display: flex;
+            gap: 8px;
         }
 
-        button {
-            background: var(--btn-primary);
-            color: white;
-            border: none;
-            padding: 12px 20px;
+        .icon-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
             border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
-            font-weight: 600;
             transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        button:hover {
-            background: var(--btn-primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        .icon-btn:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
         }
 
-        button:active {
-            background: var(--btn-primary-active);
-            transform: translateY(0);
+        /* Canvas Section */
+        .canvas-section {
+            /* Removed grid-column span to allow side-by-side layout */
         }
 
-        button.success {
-            background: var(--btn-success);
-        }
-
-        button.warning {
-            background: var(--btn-warning);
-        }
-
-        /* Main Content Grid */
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 24px;
-            margin-bottom: 24px;
-        }
-
-        @media (min-width: 1200px) {
-            .main-content {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        /* Canvas Container */
-        .canvas-container {
-            background: var(--bg-secondary);
+        .canvas-content {
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            flex: 1;
             display: flex;
             flex-direction: column;
-        }
-
-        .canvas-container h2 {
-            margin-top: 0;
-            margin-bottom: 16px;
         }
 
         .canvas-wrapper {
             position: relative;
             width: 100%;
-            padding-bottom: 75%; /* 4:3 aspect ratio */
-            background: var(--bg-primary);
+            padding-bottom: 75%; /* 4:3 aspect ratio to match canvas */
+            background: #0a0a0a;
             border-radius: 8px;
             overflow: hidden;
             border: 2px solid var(--border-color);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
         }
 
         canvas {
@@ -186,93 +380,76 @@
             display: block;
         }
 
-        .frame-info {
+        .canvas-info {
             margin-top: 16px;
             padding: 12px;
             background: var(--bg-tertiary);
             border-radius: 6px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .canvas-info span {
             color: var(--text-secondary);
             font-family: 'Consolas', 'Monaco', monospace;
             font-size: 13px;
-            text-align: center;
-            border: 1px solid var(--border-color);
+            font-weight: 500;
         }
 
-        /* Code Container */
-        .code-container {
-            background: var(--bg-secondary);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        /* Code Section */
+        .code-content {
+            padding: 0;
+            flex: 1;
             display: flex;
             flex-direction: column;
-            max-height: 600px;
+            max-height: 900px;
         }
 
-        .code-container h3 {
-            color: var(--accent-primary);
-            margin: 0 0 16px 0;
-            padding-bottom: 12px;
-            border-bottom: 2px solid var(--border-color);
-            font-size: 1.125rem;
-            font-weight: 600;
-        }
-
-        .code-content {
+        .code-wrapper {
             flex: 1;
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 16px;
+            overflow: auto;
+            background: #0a0a0a;
+            padding: 20px;
+        }
+
+        .code-wrapper pre {
+            margin: 0;
+        }
+
+        .code-wrapper code {
             font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
             font-size: 12px;
             line-height: 1.6;
-            white-space: pre-wrap;
-            overflow-y: auto;
             color: var(--text-primary);
+            display: block;
         }
-
-        .code-content .comment { color: var(--accent-success); }
-        .code-content .keyword { color: var(--accent-secondary); }
-        .code-content .string { color: #ce9178; }
-        .code-content .number { color: #b5cea8; }
-        .code-content .function { color: var(--accent-warn); }
 
         /* Output Section */
         .output-section {
-            background: var(--bg-secondary);
+            grid-column: 1 / -1;
+            margin: 0 24px 24px 24px;
+        }
+
+        .output-content {
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .output-section h2 {
-            margin-top: 0;
-            margin-bottom: 16px;
-        }
-
-        #output {
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 16px;
-            min-height: 300px;
-            max-height: 500px;
+            flex: 1;
+            max-height: 400px;
             overflow-y: auto;
-            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-            font-size: 13px;
-            line-height: 1.6;
+            background: #0a0a0a;
         }
 
         .log-line {
             margin: 4px 0;
             padding: 2px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
         .log-header {
             color: var(--accent-primary);
             font-weight: bold;
-            font-size: 15px;
+            font-size: 14px;
             margin-top: 12px;
             padding-bottom: 4px;
             border-bottom: 1px solid var(--accent-primary);
@@ -304,163 +481,273 @@
             background: #555;
         }
 
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .container {
-                padding: 12px;
-            }
-
-            .header, .test-controls, .canvas-container,
-            .code-container, .output-section {
-                padding: 16px;
-                margin-bottom: 16px;
-            }
-
-            .button-grid {
+        /* ==================== Responsive Design ==================== */
+        @media (max-width: 1400px) {
+            .content-grid {
                 grid-template-columns: 1fr;
             }
 
-            button {
-                padding: 14px 16px;
-                font-size: 15px;
+            .code-section {
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 280px 1fr;
+            }
+
+            .canvas-wrapper {
+                padding-bottom: 75%; /* 4:3 on tablets */
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--sidebar-border);
+            }
+
+            .main-header {
+                padding: 20px 24px;
+            }
+
+            .content-grid {
+                padding: 16px;
+                gap: 16px;
             }
 
             .canvas-wrapper {
                 padding-bottom: 100%; /* Square on mobile */
             }
 
-            .code-container {
-                max-height: 400px;
+            .sidebar-btn:hover {
+                transform: none;
             }
 
-            #output {
-                max-height: 400px;
+            .output-section {
+                margin: 0 16px 16px 16px;
             }
         }
 
         @media (max-width: 480px) {
-            .container {
-                padding: 8px;
+            .main-header {
+                padding: 16px;
             }
 
-            h1 {
+            .main-header h1 {
                 font-size: 1.5rem;
             }
 
-            h2 {
-                font-size: 1.125rem;
+            .content-grid {
+                padding: 12px;
+            }
+
+            .section-header {
+                padding: 12px 16px;
+            }
+
+            .section-header h2 {
+                font-size: 1rem;
+            }
+
+            .canvas-content,
+            .code-content {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
             }
         }
 
-        /* Loading State */
-        .loading {
-            display: inline-block;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-
+        /* Loading Animation */
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
         }
 
-        /* Stats Table */
-        .stats-table {
-            background: var(--bg-tertiary);
-            border-radius: 6px;
-            padding: 12px;
-            margin: 12px 0;
-            overflow-x: auto;
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
         }
 
-        .stats-table table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 300px;
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
         }
 
-        .stats-table th {
-            text-align: left;
-            color: var(--accent-secondary);
-            padding: 8px 12px;
-            border-bottom: 2px solid var(--border-color);
-            font-weight: 600;
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
         }
 
-        .stats-table td {
-            padding: 8px 12px;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .stats-table tr:last-child td {
-            border-bottom: none;
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header Section -->
-        <header class="header">
-            <h1>
-                <span>🚀</span>
-                <span>Universal Spatial Index Framework</span>
-            </h1>
-            <div class="subtitle">Interactive Test Suite & Visualization Dashboard</div>
-        </header>
-
-        <!-- Control Panel -->
-        <div class="test-controls">
-            <div class="controls-section">
-                <h2>📊 Visualization Examples</h2>
-                <div class="button-grid">
-                    <button onclick="runCircleExample()">🔵 Circle Example</button>
-                    <button onclick="runBlockExample()">🟦 Block Example</button>
-                    <button onclick="runCircleObstacleExample()">⭕ Circle Obstacle</button>
-                    <button onclick="runBlockObstacleExample()">🟫 Block Obstacle</button>
-                    <button onclick="runAvoidenceWeightExample()">⚖️ Avoidance Weight</button>
-                    <button onclick="runLayerExample()">🎯 Layer Example</button>
-                    <button onclick="runQueryNearAgentExample()">🔍 Query Near Agent</button>
-                </div>
+    <div class="app-container">
+        <!-- ==================== Sidebar ==================== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><span>🚀</span><span>RVO Framework</span></h1>
+                <button class="theme-toggle" title="Toggle Theme">🌙</button>
             </div>
 
-            <div class="controls-section">
-                <h2>⚡ Performance Tests</h2>
-                <div class="button-grid">
-                    <button onclick="runAllTests()" class="success">▶ Run All Tests</button>
-                    <button onclick="runTest2()">Generic Game Engine</button>
-                    <button onclick="runTest3()">Point Index Test</button>
-                    <button onclick="runTest4()">Performance Benchmark</button>
-                    <button onclick="runTest5()">Dynamic Updates</button>
-                    <button onclick="clearOutput()" class="warning">🗑️ Clear Output</button>
-                </div>
-            </div>
-        </div>
+            <!-- Visualization Examples -->
+            <section class="sidebar-section">
+                <h2><span>📊</span><span>可视化示例</span></h2>
+                <nav class="button-list">
+                    <button class="sidebar-btn" onclick="runCircleExample(event)">
+                        <span class="icon">🔵</span>
+                        <span class="label">Circle Example</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runBlockExample(event)">
+                        <span class="icon">🟦</span>
+                        <span class="label">Block Example</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runCircleObstacleExample(event)">
+                        <span class="icon">⭕</span>
+                        <span class="label">Circle Obstacle</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runBlockObstacleExample(event)">
+                        <span class="icon">🟫</span>
+                        <span class="label">Block Obstacle</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runAvoidenceWeightExample(event)">
+                        <span class="icon">⚖️</span>
+                        <span class="label">Avoidance Weight</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runLayerExample(event)">
+                        <span class="icon">🎯</span>
+                        <span class="label">Layer Example</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runQueryNearAgentExample(event)">
+                        <span class="icon">🔍</span>
+                        <span class="label">Query Near Agent</span>
+                    </button>
+                </nav>
+            </section>
 
-        <!-- Main Content Grid -->
-        <div class="main-content">
-            <!-- Canvas Visualization -->
-            <div class="canvas-container">
-                <h2>🎨 Live Visualization</h2>
-                <div class="canvas-wrapper">
-                    <canvas id="testCanvas" width="800" height="600"></canvas>
+            <!-- Performance Tests -->
+            <section class="sidebar-section">
+                <h2><span>⚡</span><span>性能测试</span></h2>
+                <nav class="button-list">
+                    <button class="sidebar-btn success" onclick="runAllTests()">
+                        <span class="icon">▶</span>
+                        <span class="label">Run All Tests</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runTest2()">
+                        <span class="icon">🎮</span>
+                        <span class="label">Generic Engine</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runTest3()">
+                        <span class="icon">📍</span>
+                        <span class="label">Point Index</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runTest4()">
+                        <span class="icon">⚡</span>
+                        <span class="label">Performance</span>
+                    </button>
+                    <button class="sidebar-btn" onclick="runTest5()">
+                        <span class="icon">🔄</span>
+                        <span class="label">Dynamic Updates</span>
+                    </button>
+                </nav>
+            </section>
+
+            <!-- Actions -->
+            <section class="sidebar-section">
+                <h2><span>🛠️</span><span>操作</span></h2>
+                <nav class="button-list">
+                    <button class="sidebar-btn warning" onclick="clearOutput()">
+                        <span class="icon">🗑️</span>
+                        <span class="label">Clear Output</span>
+                    </button>
+                </nav>
+            </section>
+
+            <!-- Performance Monitor -->
+            <section class="sidebar-section">
+                <h2><span>📈</span><span>性能监控</span></h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Memory</span>
+                        <span class="stat-value" id="memoryUsage">0 MB</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Frame</span>
+                        <span class="stat-value" id="frameTime">0 ms</span>
+                    </div>
                 </div>
-                <div class="frame-info">
-                    <span id="frameInfo">Ready | Click an example to start</span>
-                </div>
+            </section>
+        </aside>
+
+        <!-- ==================== Main Content ==================== -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <h1>Universal Spatial Index Framework</h1>
+                <p class="subtitle">Interactive Test Suite & Visualization Dashboard</p>
+            </header>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- Canvas Visualization -->
+                <section class="section canvas-section">
+                    <div class="section-header">
+                        <h2><span>🎨</span><span>Live Visualization</span></h2>
+                        <div class="section-actions">
+                            <button class="icon-btn" title="Fullscreen" onclick="toggleFullscreen()">⛶</button>
+                            <button class="icon-btn" title="Screenshot" onclick="takeScreenshot()">📷</button>
+                        </div>
+                    </div>
+                    <div class="canvas-content">
+                        <div class="canvas-wrapper">
+                            <canvas id="testCanvas" width="800" height="600"></canvas>
+                        </div>
+                        <div class="canvas-info">
+                            <span id="frameInfo">Ready | Click an example to start</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Code Display -->
+                <section class="section code-section">
+                    <div class="section-header">
+                        <h2 id="codeTitle"><span>💻</span><span>Example Code</span></h2>
+                        <div class="section-actions">
+                            <button class="icon-btn" title="Copy Code" onclick="copyCode()">📋</button>
+                            <button class="icon-btn" title="Download" onclick="downloadCode()">💾</button>
+                        </div>
+                    </div>
+                    <div class="code-content">
+                        <div class="code-wrapper">
+                            <pre><code id="codeContent">点击左侧的示例按钮查看对应的代码...</code></pre>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <!-- Code Display -->
-            <div class="code-container">
-                <h3 id="codeTitle">💻 Example Code</h3>
-                <div class="code-content" id="codeContent">点击左侧的示例按钮查看对应的代码...</div>
-            </div>
-        </div>
-
-        <!-- Test Output Section -->
-        <div class="output-section">
-            <h2>📝 Test Output</h2>
-            <div id="output"></div>
-        </div>
+            <!-- Test Output -->
+            <section class="section output-section">
+                <div class="section-header">
+                    <h2><span>📝</span><span>Test Output</span></h2>
+                    <div class="section-actions">
+                        <button class="icon-btn" title="Clear" onclick="clearOutput()">🗑️</button>
+                        <button class="icon-btn" title="Export" onclick="exportOutput()">💾</button>
+                    </div>
+                </div>
+                <div class="output-content" id="output"></div>
+            </section>
+        </main>
     </div>
 
     <script type="module">
@@ -474,7 +761,7 @@
         import { setupLayerExample } from './dist/examples/LayerExample.js';
         import { setupQueryNearAgentExample } from './dist/examples/QueryNearAgentExample.js';
 
-        // Override console methods to capture output
+        // ==================== Console Output Capture ====================
         const outputDiv = document.getElementById('output');
         const originalConsole = {
             log: console.log,
@@ -489,7 +776,6 @@
             const line = document.createElement('div');
             line.className = `log-line ${className}`;
 
-            // Parse special formatting
             if (message.includes('===')) {
                 line.className = 'log-header';
             } else if (message.includes('✓') || message.includes('成功') || message.includes('Found')) {
@@ -570,21 +856,18 @@
         }
 
         function renderAgents(context, center, simulator, agentRender, obstacleRender, sightRender) {
-            // Draw sight ranges first (background)
             if (sightRender) {
                 for (const render of sightRender) {
                     drawCircle(context, render.position.x + center.x, render.position.y + center.y, render.radius, render.color);
                 }
             }
 
-            // Draw obstacles
             if (obstacleRender) {
                 for (const obstacle of obstacleRender) {
                     drawPath(context, obstacle, center, "#883300");
                 }
             }
 
-            // Draw agents
             for (const render of agentRender) {
                 const position = simulator.getAgentPosition(render.id);
                 const radius = simulator.getAgentRadius(render.id);
@@ -596,7 +879,6 @@
         function renderSightAgent(simulator, agentRender, sightRender) {
             if (!sightRender) return;
 
-            // Reset previously highlighted agents
             for (const agentNo of collisionAgentIds) {
                 if (agentRender[agentNo]) {
                     agentRender[agentNo].color = agentRender[agentNo].oldColor || "#eeeeee";
@@ -674,14 +956,12 @@
             setPreferredVelocities(simulator, goals);
             simulator.doStep(deltaTime);
 
-            // Update sight agent highlighting
             renderSightAgent(simulator, agentRender, sightRender);
 
             const isFinished = reachedGoal(simulator, goals, agentRender, deltaTime);
 
             renderAgents(ctx, center, simulator, agentRender, obstacleRender, sightRender);
 
-            // Update frame counter and FPS
             frameCount++;
             if (curTime - lastFpsTime >= 1000) {
                 fps = Math.round(frameCount / ((curTime - lastFpsTime) / 1000));
@@ -749,7 +1029,7 @@
             animationId = requestAnimationFrame(animationLoop);
         }
 
-        // Code display functionality
+        // ==================== Code Display ====================
         const exampleCodeMap = {
             'CircleExample': './examples/CircleExample.ts',
             'BlockExample': './examples/BlockExample.ts',
@@ -760,11 +1040,13 @@
             'QueryNearAgentExample': './examples/QueryNearAgentExample.ts'
         };
 
+        let currentCodeContent = '';
+
         async function loadAndDisplayCode(exampleName, displayTitle) {
             const codeTitle = document.getElementById('codeTitle');
             const codeContent = document.getElementById('codeContent');
 
-            codeTitle.textContent = displayTitle;
+            codeTitle.innerHTML = `<span>💻</span><span>${displayTitle}</span>`;
             codeContent.textContent = 'Loading...';
 
             try {
@@ -774,47 +1056,155 @@
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 const code = await response.text();
-
-                // Display code as plain text (no syntax highlighting to avoid issues)
+                currentCodeContent = code;
                 codeContent.textContent = code;
             } catch (error) {
+                currentCodeContent = '';
                 codeContent.textContent = `Error loading code: ${error.message}`;
                 console.error('Error loading example code:', error);
             }
         }
 
-        // Make functions available globally
+        // ==================== Button Active State Management ====================
+        function setActiveButton(button) {
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                if (!btn.classList.contains('success') && !btn.classList.contains('warning')) {
+                    btn.classList.remove('active');
+                }
+            });
+            if (button && !button.classList.contains('success') && !button.classList.contains('warning')) {
+                button.classList.add('active');
+            }
+        }
+
+        // ==================== New Features ====================
+
+        // Copy code to clipboard
+        window.copyCode = async function() {
+            if (!currentCodeContent) {
+                console.log('⚠ No code to copy');
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(currentCodeContent);
+                console.log('✓ Code copied to clipboard');
+            } catch (error) {
+                console.error('❌ Failed to copy code:', error);
+            }
+        };
+
+        // Download code
+        window.downloadCode = function() {
+            if (!currentCodeContent) {
+                console.log('⚠ No code to download');
+                return;
+            }
+            const blob = new Blob([currentCodeContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'example-code.ts';
+            a.click();
+            URL.revokeObjectURL(url);
+            console.log('✓ Code downloaded');
+        };
+
+        // Take screenshot
+        window.takeScreenshot = function() {
+            const link = document.createElement('a');
+            link.download = `rvo-screenshot-${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            console.log('✓ Screenshot saved');
+        };
+
+        // Toggle fullscreen
+        window.toggleFullscreen = function() {
+            const wrapper = canvas.parentElement;
+            if (!document.fullscreenElement) {
+                wrapper.requestFullscreen().catch(err => {
+                    console.error('❌ Error attempting fullscreen:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        };
+
+        // Export output
+        window.exportOutput = function() {
+            const text = outputDiv.textContent;
+            if (!text) {
+                console.log('⚠ No output to export');
+                return;
+            }
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `test-output-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            console.log('✓ Output exported');
+        };
+
+        // Performance monitoring
+        function updatePerformanceStats() {
+            if (performance.memory) {
+                const memory = (performance.memory.usedJSHeapSize / 1048576).toFixed(1);
+                document.getElementById('memoryUsage').textContent = `${memory} MB`;
+            }
+
+            const frameTime = fps > 0 ? (1000 / fps).toFixed(1) : '0.0';
+            document.getElementById('frameTime').textContent = `${frameTime} ms`;
+        }
+
+        setInterval(updatePerformanceStats, 1000);
+
+        // ==================== Global Functions ====================
         window.runAllTests = runAllTests;
         window.clearOutput = clearOutput;
 
-        // Visualization examples
-        window.runCircleExample = () => {
+        // Visualization examples with active state
+        window.runCircleExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Circle Example', setupCircleExample);
-            loadAndDisplayCode('CircleExample', '🔵 Circle Example');
+            loadAndDisplayCode('CircleExample', 'Circle Example');
         };
-        window.runBlockExample = () => {
+
+        window.runBlockExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Block Example', setupBlockExample);
-            loadAndDisplayCode('BlockExample', '🟦 Block Example');
+            loadAndDisplayCode('BlockExample', 'Block Example');
         };
-        window.runCircleObstacleExample = () => {
+
+        window.runCircleObstacleExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Circle Obstacle Example', setupCircleObstacleExample);
-            loadAndDisplayCode('CircleObstacleExample', '⭕ Circle Obstacle Example');
+            loadAndDisplayCode('CircleObstacleExample', 'Circle Obstacle Example');
         };
-        window.runBlockObstacleExample = () => {
+
+        window.runBlockObstacleExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Block Obstacle Example', setupBlockObstacleExample);
-            loadAndDisplayCode('BlockObstacleExample', '🟫 Block Obstacle Example');
+            loadAndDisplayCode('BlockObstacleExample', 'Block Obstacle Example');
         };
-        window.runAvoidenceWeightExample = () => {
+
+        window.runAvoidenceWeightExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Avoidance Weight Example', setupAvoidenceWeightExample);
-            loadAndDisplayCode('AvoidanceWeightExample', '⚖️ Avoidance Weight Example');
+            loadAndDisplayCode('AvoidanceWeightExample', 'Avoidance Weight Example');
         };
-        window.runLayerExample = () => {
+
+        window.runLayerExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Layer Example', setupLayerExample);
-            loadAndDisplayCode('LayerExample', '🎯 Layer Example');
+            loadAndDisplayCode('LayerExample', 'Layer Example');
         };
-        window.runQueryNearAgentExample = () => {
+
+        window.runQueryNearAgentExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
             startVisualization('Query Near Agent Example', setupQueryNearAgentExample);
-            loadAndDisplayCode('QueryNearAgentExample', '🔍 Query Near Agent Example');
+            loadAndDisplayCode('QueryNearAgentExample', 'Query Near Agent Example');
         };
 
         // Performance test functions
@@ -822,26 +1212,29 @@
             console.log('\n=== Running Test 2: Generic Game Engine ===');
             console.log('Please use "Run All Tests" for complete test suite');
         };
+
         window.runTest3 = () => {
             console.log('\n=== Running Test 3: Point Index ===');
             console.log('Please use "Run All Tests" for complete test suite');
         };
+
         window.runTest4 = () => {
             console.log('\n=== Running Test 4: Performance Benchmark ===');
             console.log('Please use "Run All Tests" for complete test suite');
         };
+
         window.runTest5 = () => {
             console.log('\n=== Running Test 5: Dynamic Updates ===');
             console.log('Please use "Run All Tests" for complete test suite');
         };
 
-        // Auto-display welcome message
+        // Welcome message
         console.log('╔════════════════════════════════════════════════════════════╗');
         console.log('║   Universal Spatial Index Framework - Test Suite          ║');
         console.log('╚════════════════════════════════════════════════════════════╝');
         console.log('\n✅ Test environment initialized');
         console.log('📦 TestSpatialIndex.js loaded successfully');
-        console.log('\n👆 Click "Run All Tests" to begin testing\n');
+        console.log('\n👆 Click an example or run tests to begin\n');
     </script>
 </body>
 </html>

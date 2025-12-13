@@ -12,85 +12,85 @@ import { IFilter } from '../../../../core/src/interfaces/IFilter';
 import { BinaryMinHeap } from './BinaryMinHeap';
 
 /**
- * KdTree Node
+ * KdTree 节点
  *
- * Internal node structure for the KdTree.
- * Stores AABB and range of elements in the leaf or child node indices.
+ * KdTree 的内部节点结构。
+ * 存储 AABB 和叶子节点中的元素范围或子节点索引。
  */
 class KdTreeNode {
-  /** Start index in elements array */
+  /** 元素数组中的起始索引 */
   begin: number = 0;
 
-  /** End index in elements array (exclusive) */
+  /** 元素数组中的结束索引（不包含） */
   end: number = 0;
 
-  /** Left child node index */
+  /** 左子节点索引 */
   left: number = -1;
 
-  /** Right child node index */
+  /** 右子节点索引 */
   right: number = -1;
 
-  /** Minimum X coordinate of AABB */
+  /** AABB 的最小 X 坐标 */
   minX: number = 0;
 
-  /** Minimum Y coordinate of AABB */
+  /** AABB 的最小 Y 坐标 */
   minY: number = 0;
 
-  /** Maximum X coordinate of AABB */
+  /** AABB 的最大 X 坐标 */
   maxX: number = 0;
 
-  /** Maximum Y coordinate of AABB */
+  /** AABB 的最大 Y 坐标 */
   maxY: number = 0;
 }
 
 /**
- * KdTree2D Configuration
+ * KdTree2D 配置
  */
 export interface KdTree2DConfig {
   /**
-   * Maximum number of elements in a leaf node before splitting
-   * Default: 10
+   * 叶子节点分裂前的最大元素数量
+   * 默认值：10
    *
-   * Lower values: Deeper tree, faster queries, slower build
-   * Higher values: Shallower tree, slower queries, faster build
+   * 较低的值：更深的树，更快的查询，更慢的构建
+   * 较高的值：更浅的树，更慢的查询，更快的构建
    */
   maxLeafSize?: number;
 }
 
 /**
- * Generic 2D K-d Tree Implementation
+ * 通用 2D K-d 树实现
  *
- * **Performance characteristics:**
- * - Build: O(n log n)
- * - Query (sphere/bounds): O(log n + k) where k = results
- * - Query (k-NN): O(log n + k)
- * - Memory: O(n)
+ * **性能特性：**
+ * - 构建：O(n log n)
+ * - 查询（球体/边界）：O(log n + k)，其中 k = 结果数量
+ * - 查询（k-NN）：O(log n + k)
+ * - 内存：O(n)
  *
- * **Best for:**
- * - Static or semi-static scenes (rebuild infrequently)
- * - K-nearest neighbor queries
- * - Range queries with reasonable result counts
- * - RVO2-style neighbor finding
+ * **最适合：**
+ * - 静态或半静态场景（不频繁重建）
+ * - K 最近邻查询
+ * - 结果数量合理的范围查询
+ * - RVO2 风格的邻居查找
  *
- * **Avoid when:**
- * - Elements move every frame (use HashGrid2D instead)
- * - Very large result sets (quadtree may be better)
- * - Elements inserted/removed frequently
+ * **避免使用：**
+ * - 元素每帧都移动（改用 HashGrid2D）
+ * - 非常大的结果集（四叉树可能更好）
+ * - 元素频繁插入/删除
  *
- * @template TElement - Element type (completely arbitrary)
+ * @template TElement - 元素类型（完全任意）
  *
  * @example
  * ```typescript
  * const semantics = new CircleSemantics<Agent>();
  * const kdTree = new KdTree2D(semantics, { maxLeafSize: 10 });
  *
- * // Insert elements
+ * // 插入元素
  * agents.forEach(agent => kdTree.insert(agent));
  *
- * // MUST rebuild after inserts (static structure)
+ * // 插入后必须重建（静态结构）
  * kdTree.rebuild();
  *
- * // Query
+ * // 查询
  * kdTree.querySphere(position, radius, (agent) => {
  *   console.log('Found:', agent.id);
  * });
@@ -107,16 +107,16 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   private needsRebuild = false;
 
   /**
-   * Creates a new KdTree2D
-   * @param semantics - Element semantics for extracting spatial information
-   * @param config - Optional configuration
+   * 创建一个新的 KdTree2D
+   * @param semantics - 用于提取空间信息的元素语义
+   * @param config - 可选配置
    */
   constructor(
     private readonly semantics: IElementSemantics<TElement, AABB2D>,
     private readonly config: KdTree2DConfig = {}
   ) {}
 
-  // === ISpatialIndex2D Implementation ===
+  // === ISpatialIndex2D 实现 ===
 
   insert(element: TElement): SpatialHandle {
     const handle = this.handleCounter++;
@@ -141,7 +141,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   update(handle: SpatialHandle, element: TElement): void {
-    // KdTree is a static structure - updates require rebuild
+    // KdTree 是静态结构 - 更新需要重建
     const index = this.handleToIndex.get(handle);
     if (index !== undefined) {
       this.elements[index] = element;
@@ -157,13 +157,13 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
 
     const element = this.elements[index];
 
-    // Remove by swapping with last element
+    // 通过与最后一个元素交换来删除
     const lastIndex = this.elements.length - 1;
     if (index !== lastIndex) {
       const lastElement = this.elements[lastIndex];
       this.elements[index] = lastElement;
 
-      // Update handle mapping for swapped element
+      // 更新交换元素的句柄映射
       const lastHandle = this.elementToHandle.get(lastElement)!;
       this.handleToIndex.set(lastHandle, index);
     }
@@ -201,14 +201,14 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       return;
     }
 
-    // Pre-allocate node array (worst case: 2n nodes)
+    // 预分配节点数组（最坏情况：2n 个节点）
     const maxNodes = 2 * this.elements.length;
     this.nodes = new Array(maxNodes);
     for (let i = 0; i < maxNodes; i++) {
       this.nodes[i] = new KdTreeNode();
     }
 
-    // Rebuild tree recursively
+    // 递归重建树
     const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
     this.buildRecursive(0, this.elements.length, 0, maxLeafSize);
     this.needsRebuild = false;
@@ -225,17 +225,17 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     let count = 0;
 
     this.queryBoundsRecursive(0, bounds, (element) => {
-      // Apply filter
+      // 应用过滤器
       if (filter && !filter.test(element)) {
         return;
       }
 
-      // Apply validation
+      // 应用验证
       if (this.semantics.isValid && !this.semantics.isValid(element)) {
         return;
       }
 
-      // Check if element's bounds actually intersect query bounds
+      // 检查元素的边界是否真的与查询边界相交
       const elementBounds = this.semantics.getBounds(element);
       if (!bounds.intersects(elementBounds)) {
         return;
@@ -244,7 +244,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       count++;
       const result = callback(element);
       if (result === false) {
-        return false; // Early termination
+        return false; // 提前终止
       }
     });
 
@@ -264,17 +264,17 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     let count = 0;
 
     this.querySphereRecursive(0, center, radiusSq, (element) => {
-      // Apply filter
+      // 应用过滤器
       if (filter && !filter.test(element)) {
         return;
       }
 
-      // Apply validation
+      // 应用验证
       if (this.semantics.isValid && !this.semantics.isValid(element)) {
         return;
       }
 
-      // Compute precise distance
+      // 计算精确距离
       const position = this.semantics.getPosition?.(element)
         ?? this.getBoundsCenter(element);
       const distSq = Vector2.distanceSq(center, position);
@@ -283,7 +283,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
         count++;
         const result = callback(element, distSq);
         if (result === false) {
-          return false; // Early termination
+          return false; // 提前终止
         }
       }
     });
@@ -301,21 +301,21 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     if (this.needsRebuild) this.rebuild();
     if (this.elements.length === 0 || k <= 0) return 0;
 
-    // Use max-heap to maintain k nearest elements
+    // 使用最大堆维护 k 个最近的元素
     const heap = new BinaryMinHeap<{ element: TElement; distSq: number }>(
-      (a, b) => b.distSq - a.distSq // Max-heap (largest distance on top)
+      (a, b) => b.distSq - a.distSq // 最大堆（最大距离在顶部）
     );
 
     let currentMaxDistSq = maxDistance * maxDistance;
 
     this.querySphereRecursive(0, point, currentMaxDistSq, (element) => {
-      // Apply filter
+      // 应用过滤器
       if (filter && !filter.test(element)) return;
 
-      // Apply validation
+      // 应用验证
       if (this.semantics.isValid && !this.semantics.isValid(element)) return;
 
-      // Compute distance
+      // 计算距离
       const position = this.semantics.getPosition?.(element)
         ?? this.getBoundsCenter(element);
       const distSq = Vector2.distanceSq(point, position);
@@ -332,10 +332,10 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       }
     });
 
-    // Extract results and sort by distance (nearest first)
+    // 提取结果并按距离排序（最近的优先）
     const results = heap.toArray().sort((a, b) => a.distSq - b.distSq);
 
-    // Call callback for each result
+    // 对每个结果调用回调
     results.forEach(({ element, distSq }) => callback(element, distSq));
 
     return results.length;
@@ -350,20 +350,20 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     if (this.needsRebuild) this.rebuild();
     if (this.elements.length === 0) return 0;
 
-    // Create bounding box for ray
+    // 为射线创建边界框
     const rayEnd = ray.getPoint(maxDistance);
     const rayBounds = AABB2D.fromPoints([ray.origin, rayEnd]);
 
     let count = 0;
 
     this.queryBoundsRecursive(0, rayBounds, (element) => {
-      // Apply filter
+      // 应用过滤器
       if (filter && !filter.test(element)) return;
 
-      // Apply validation
+      // 应用验证
       if (this.semantics.isValid && !this.semantics.isValid(element)) return;
 
-      // Get element bounds and check ray intersection
+      // 获取元素边界并检查射线相交
       const elementBounds = this.semantics.getBounds(element);
       const hit = ray.intersectAABB(elementBounds);
 
@@ -371,7 +371,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
         count++;
         const result = callback(element, hit.distance * hit.distance);
         if (result === false) {
-          return false; // Early termination
+          return false; // 提前终止
         }
       }
     });
@@ -388,14 +388,14 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     };
   }
 
-  // === Private Methods ===
+  // === 私有方法 ===
 
   /**
-   * Recursively builds the KdTree
-   * @param begin - Start index in elements array
-   * @param end - End index in elements array (exclusive)
-   * @param nodeIndex - Current node index
-   * @param maxLeafSize - Maximum leaf size
+   * 递归构建 KdTree
+   * @param begin - 元素数组中的起始索引
+   * @param end - 元素数组中的结束索引（不包含）
+   * @param nodeIndex - 当前节点索引
+   * @param maxLeafSize - 最大叶子大小
    */
   private buildRecursive(
     begin: number,
@@ -407,21 +407,21 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     node.begin = begin;
     node.end = end;
 
-    // Compute node AABB
+    // 计算节点 AABB
     this.computeNodeBounds(node, begin, end);
 
-    // Leaf node check
+    // 叶子节点检查
     if (end - begin <= maxLeafSize) {
       return;
     }
 
-    // Choose split axis (largest extent)
+    // 选择分割轴（最大范围）
     const isVertical = (node.maxX - node.minX) > (node.maxY - node.minY);
     const splitValue = isVertical
       ? (node.maxX + node.minX) * 0.5
       : (node.maxY + node.minY) * 0.5;
 
-    // Partition elements by split value (3-way partitioning)
+    // 按分割值划分元素（三路划分）
     let left = begin;
     let right = end;
 
@@ -445,12 +445,12 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       }
 
       if (left < right) {
-        // Swap elements
+        // 交换元素
         const temp = this.elements[left];
         this.elements[left] = this.elements[right - 1];
         this.elements[right - 1] = temp;
 
-        // Update handle mappings
+        // 更新句柄映射
         const handleLeft = this.elementToHandle.get(this.elements[left])!;
         const handleRight = this.elementToHandle.get(this.elements[right - 1])!;
         this.handleToIndex.set(handleLeft, left);
@@ -461,7 +461,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       }
     }
 
-    // Handle degenerate case (all elements on one side)
+    // 处理退化情况（所有元素在一侧）
     let leftSize = left - begin;
     if (leftSize === 0) {
       leftSize = 1;
@@ -469,7 +469,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       right++;
     }
 
-    // Recursively build child nodes
+    // 递归构建子节点
     node.left = nodeIndex + 1;
     node.right = nodeIndex + 2 * leftSize;
 
@@ -478,7 +478,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Recursively queries bounds
+   * 递归查询边界
    */
   private queryBoundsRecursive(
     nodeIndex: number,
@@ -488,13 +488,13 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     const node = this.nodes[nodeIndex];
     const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
 
-    // Check if node AABB intersects query bounds
+    // 检查节点 AABB 是否与查询边界相交
     if (!this.nodeIntersectsBounds(node, bounds)) {
       return;
     }
 
     if (node.end - node.begin <= maxLeafSize) {
-      // Leaf node - test all elements
+      // 叶子节点 - 测试所有元素
       for (let i = node.begin; i < node.end; i++) {
         const result = callback(this.elements[i]);
         if (result === false) return false;
@@ -502,7 +502,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       return;
     }
 
-    // Internal node - recurse
+    // 内部节点 - 递归
     const resultLeft = this.queryBoundsRecursive(node.left, bounds, callback);
     if (resultLeft === false) return false;
 
@@ -510,7 +510,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Recursively queries sphere
+   * 递归查询球体
    */
   private querySphereRecursive(
     nodeIndex: number,
@@ -521,14 +521,14 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     const node = this.nodes[nodeIndex];
     const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
 
-    // Compute AABB distance to sphere center
+    // 计算 AABB 到球心的距离
     const distSq = this.computeAABBDistanceSq(node, center);
     if (distSq > radiusSq) {
-      return; // Node AABB too far from sphere
+      return; // 节点 AABB 距离球体太远
     }
 
     if (node.end - node.begin <= maxLeafSize) {
-      // Leaf node - test all elements
+      // 叶子节点 - 测试所有元素
       for (let i = node.begin; i < node.end; i++) {
         const result = callback(this.elements[i]);
         if (result === false) return false;
@@ -536,7 +536,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       return;
     }
 
-    // Internal node - visit closer child first for better pruning
+    // 内部节点 - 优先访问更近的子节点以获得更好的剪枝
     const leftNode = this.nodes[node.left];
     const rightNode = this.nodes[node.right];
 
@@ -563,7 +563,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Computes AABB bounds for a node
+   * 计算节点的 AABB 边界
    */
   private computeNodeBounds(node: KdTreeNode, begin: number, end: number): void {
     const firstBounds = this.semantics.getBounds(this.elements[begin]);
@@ -582,8 +582,8 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Computes squared distance from point to AABB
-   * Returns 0 if point is inside AABB
+   * 计算点到 AABB 的平方距离
+   * 如果点在 AABB 内则返回 0
    */
   private computeAABBDistanceSq(node: KdTreeNode, point: IVector2): number {
     const dx = Math.max(0, Math.max(node.minX - point.x, point.x - node.maxX));
@@ -592,7 +592,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Checks if node AABB intersects query bounds
+   * 检查节点 AABB 是否与查询边界相交
    */
   private nodeIntersectsBounds(node: KdTreeNode, bounds: AABB2D): boolean {
     return node.minX <= bounds.maxX &&
@@ -602,7 +602,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Gets center of element bounds
+   * 获取元素边界的中心
    */
   private getBoundsCenter(element: TElement): Vector2 {
     const bounds = this.semantics.getBounds(element);
@@ -613,7 +613,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Computes maximum tree depth
+   * 计算树的最大深度
    */
   private computeMaxDepth(nodeIndex: number): number {
     const node = this.nodes[nodeIndex];
@@ -629,7 +629,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   /**
-   * Computes average elements per leaf node
+   * 计算每个叶子节点的平均元素数量
    */
   private computeAverageElementsPerLeaf(): number {
     if (this.elements.length === 0) return 0;

@@ -1,36 +1,36 @@
 import { IFilter } from '../interfaces/IFilter';
 
 /**
- * Exclude Filter
+ * 排除过滤器
  *
- * Excludes a specific element from query results.
+ * 从查询结果中排除特定元素
  *
- * **Perfect for:**
- * - Neighbor queries (exclude self)
- * - "All except X" queries
+ * **适用场景：**
+ * - 邻居查询（排除自己）
+ * - "除 X 外的所有"查询
  *
- * @template TElement - Element type
+ * @template TElement - 元素类型
  *
  * @example
  * ```typescript
- * // Find neighbors excluding self
+ * // 查找邻居，排除自己
  * const excludeSelf = new ExcludeFilter(myAgent);
  * index.querySphere(myAgent.position, radius, callback, excludeSelf);
  * ```
  */
 export class ExcludeFilter<TElement> implements IFilter<TElement> {
   /**
-   * Creates an exclude filter
-   * @param excluded - Element to exclude from results
+   * 创建排除过滤器
+   * @param excluded - 要从结果中排除的元素
    */
   constructor(
     private readonly excluded: TElement
   ) {}
 
   /**
-   * Tests if element should be included (not the excluded element)
-   * @param element - Element to test
-   * @returns False if element is the excluded element, true otherwise
+   * 测试元素是否应包含（不是被排除的元素）
+   * @param element - 要测试的元素
+   * @returns 如果元素是被排除的元素则返回 false，否则返回 true
    */
   test(element: TElement): boolean {
     return element !== this.excluded;

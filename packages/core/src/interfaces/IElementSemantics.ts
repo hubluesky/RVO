@@ -1,23 +1,23 @@
 import { IVector2 } from '../primitives/Vector2';
 
 /**
- * Element Semantics Interface
+ * 元素语义接口
  *
- * **KEY ABSTRACTION** - Enables framework-independent spatial indexing
+ * **关键抽象** - 启用与框架无关的空间索引
  *
- * Defines how to extract spatial information from arbitrary element types.
- * Inspired by Unreal Engine's FOctreeSemantics pattern.
+ * 定义如何从任意元素类型中提取空间信息。
+ * 灵感来自Unreal Engine的FOctreeSemantics模式。
  *
- * This interface completely decouples the spatial index from the element type,
- * allowing the same spatial algorithms to work with agents, game objects,
- * particles, or any other spatially-indexed data.
+ * 此接口将空间索引与元素类型完全解耦，
+ * 允许相同的空间算法与代理、游戏对象、
+ * 粒子或任何其他空间索引数据一起工作。
  *
- * @template TElement - The type of element being indexed (completely arbitrary)
- * @template TBounds - The type of bounding volume (AABB2D, Circle2D, etc.)
+ * @template TElement - 被索引的元素类型（完全任意）
+ * @template TBounds - 边界体积类型（AABB2D, Circle2D等）
  *
  * @example
  * ```typescript
- * // For RVO2 Agents with position and radius
+ * // 对于带位置和半径的RVO2代理
  * class AgentSemantics implements IElementSemantics<Agent, AABB2D> {
  *   getBounds(agent: Agent): AABB2D {
  *     return AABB2D.fromCircle(agent.position, agent.radius);
@@ -27,7 +27,7 @@ import { IVector2 } from '../primitives/Vector2';
  *   }
  * }
  *
- * // For arbitrary game objects
+ * // 对于任意游戏对象
  * class GameObjectSemantics implements IElementSemantics<GameObject, AABB2D> {
  *   getBounds(obj: GameObject): AABB2D {
  *     return obj.bounds;
@@ -37,50 +37,47 @@ import { IVector2 } from '../primitives/Vector2';
  */
 export interface IElementSemantics<TElement, TBounds> {
   /**
-   * Extracts the bounding volume from an element
+   * 从元素中提取边界体积
    *
-   * **PERFORMANCE CRITICAL** - This method is called frequently during
-   * spatial queries and tree building!
+   * **性能关键** - 此方法在空间查询和树构建期间频繁调用！
    *
-   * Recommendations:
-   * - Return pre-computed or cached bounds when possible
-   * - Avoid allocations inside this method
-   * - Keep computation lightweight
+   * 建议：
+   * - 尽可能返回预计算或缓存的边界
+   * - 避免在此方法内分配内存
+   * - 保持计算轻量级
    *
-   * @param element - The element to extract bounds from
-   * @returns The element's bounding volume
+   * @param element - 要提取边界的元素
+   * @returns 元素的边界体积
    */
   getBounds(element: TElement): TBounds;
 
   /**
-   * Extracts the position (center point) from an element
+   * 从元素中提取位置（中心点）
    *
-   * **OPTIONAL** - If not implemented, the spatial index will use the
-   * center of the bounding volume returned by getBounds().
+   * **可选** - 如果未实现，空间索引将使用getBounds()返回的边界体积的中心。
    *
-   * Implement this method if:
-   * - The element has an explicit position property
-   * - Computing position is cheaper than computing bounds center
-   * - You need precise position for k-nearest neighbor queries
+   * 在以下情况实现此方法：
+   * - 元素有明确的位置属性
+   * - 计算位置比计算边界中心更便宜
+   * - 你需要精确的位置用于k最近邻查询
    *
-   * @param element - The element to extract position from
-   * @returns The element's center position, or undefined to use bounds center
+   * @param element - 要提取位置的元素
+   * @returns 元素的中心位置，或undefined以使用边界中心
    */
   getPosition?(element: TElement): IVector2;
 
   /**
-   * Checks if an element is still valid
+   * 检查元素是否仍然有效
    *
-   * **OPTIONAL** - Used to handle deleted or invalidated elements that
-   * are still in the spatial index.
+   * **可选** - 用于处理仍在空间索引中但已删除或失效的元素。
    *
-   * Implement this method if:
-   * - Elements can be marked as deleted without removing from index
-   * - Elements can become invalid during queries
-   * - You have a validation mechanism (e.g., weak references)
+   * 在以下情况实现此方法：
+   * - 元素可以标记为已删除而不从索引中移除
+   * - 元素可能在查询期间变为无效
+   * - 你有验证机制（例如，弱引用）
    *
-   * @param element - The element to validate
-   * @returns True if element is valid, false if it should be skipped
+   * @param element - 要验证的元素
+   * @returns 如果元素有效返回true，应跳过返回false
    */
   isValid?(element: TElement): boolean;
 }

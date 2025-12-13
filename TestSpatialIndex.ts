@@ -1,11 +1,11 @@
 /**
- * Comprehensive Test Examples for Universal Spatial Index Framework
+ * 通用空间索引框架的综合测试示例
  *
- * This file demonstrates:
- * 1. RVO2 integration with the new spatial index adapter
- * 2. Generic usage with arbitrary game objects
- * 3. Performance benchmarks
- * 4. All query types (sphere, kNN, bounds, raycast)
+ * 此文件演示：
+ * 1. RVO2与新空间索引适配器的集成
+ * 2. 任意游戏对象的通用用法
+ * 3. 性能基准测试
+ * 4. 所有查询类型（球形、k最近邻、边界、射线检测）
  */
 
 import { Simulator } from "./src/Simulator";
@@ -22,7 +22,7 @@ import { PredicateFilter } from "./packages/core/src/filters/PredicateFilter";
 import { ExcludeFilter } from "./packages/core/src/filters/ExcludeFilter";
 
 // ============================================================================
-// Example 1: RVO2 Integration Test (CircleExample Pattern)
+// 示例1：RVO2集成测试（CircleExample模式）
 // ============================================================================
 
 enum Layer {
@@ -32,10 +32,10 @@ enum Layer {
 }
 
 /**
- * Tests RVO2 with the new spatial index adapter
+ * 使用新空间索引适配器测试RVO2
  *
- * This example mirrors the circleExample from Example.ts
- * but uses the new RVOSpatialIndexAdapter instead of AgentKdTree
+ * 此示例与Example.ts中的circleExample相同
+ * 但使用新的RVOSpatialIndexAdapter而不是AgentKdTree
  */
 function testRVO2Integration(): void {
     console.log("=== Test 1: RVO2 Integration ===");
@@ -47,7 +47,7 @@ function testRVO2Integration(): void {
         []
     ]);
 
-    // Add 85 agents in a circle (same as circleExample)
+    // 在圆形中添加85个代理（与circleExample相同）
     const agentCount = 85;
     const radius = 5;
     const speed = 50.0;
@@ -68,14 +68,14 @@ function testRVO2Integration(): void {
         goals[agentId] = goalPos;
     }
 
-    // Run simulation steps using the new adapter
+    // 使用新适配器运行模拟步骤
     const steps = 100;
     const deltaTime = 0.1;
 
     console.time("RVO2 with new spatial index");
 
     for (let step = 0; step < steps; step++) {
-        // Set preferred velocities
+        // 设置首选速度
         rvo.forEachAgent((agentNo) => {
             if (goals[agentNo] == null) return;
             const position = rvo.getAgentPosition(agentNo);
@@ -83,13 +83,13 @@ function testRVO2Integration(): void {
             rvo.setAgentPrefVelocity(agentNo, goalVector);
         });
 
-        // Do step (uses RVOSpatialIndexAdapter internally)
+        // 执行步骤（内部使用RVOSpatialIndexAdapter）
         rvo.doStep(deltaTime);
     }
 
     console.timeEnd("RVO2 with new spatial index");
 
-    // Get spatial index stats
+    // 获取空间索引统计信息
     const stats = (rvo as any).agentSpatialIndex?.getStats();
     if (stats) {
         console.log("Spatial Index Stats:", {
@@ -104,11 +104,11 @@ function testRVO2Integration(): void {
 }
 
 // ============================================================================
-// Example 2: Generic Game Engine Usage (QueryNearAgent Pattern)
+// 示例2：通用游戏引擎用法（QueryNearAgent模式）
 // ============================================================================
 
 /**
- * Generic game object - completely independent of RVO2
+ * 通用游戏对象 - 完全独立于RVO2
  */
 interface GameObject {
     id: string;
@@ -118,15 +118,15 @@ interface GameObject {
 }
 
 /**
- * Tests the spatial index with generic game objects
+ * 使用通用游戏对象测试空间索引
  *
- * This demonstrates how any game engine can use the spatial index
- * without depending on RVO2 types.
+ * 这演示了任何游戏引擎如何使用空间索引
+ * 而不依赖RVO2类型。
  */
 function testGenericGameEngine(): void {
     console.log("=== Test 2: Generic Game Engine Usage ===");
 
-    // Create game objects in a grid (similar to queryNearAgentExample)
+    // 在网格中创建游戏对象（类似于queryNearAgentExample）
     const gameObjects: GameObject[] = [];
     const scale = 40;
     const distance = 170;
@@ -135,7 +135,7 @@ function testGenericGameEngine(): void {
     let idCounter = 0;
     for (let i = 0; i < count; i++) {
         for (let j = 0; j < count; j++) {
-            // Right side - enemies
+            // 右侧 - 敌人
             gameObjects.push({
                 id: `enemy-${idCounter++}`,
                 position: new NewVector2(distance + i * scale, j * scale),
@@ -143,7 +143,7 @@ function testGenericGameEngine(): void {
                 type: 'enemy'
             });
 
-            // Left side - friendly
+            // 左侧 - 友方
             gameObjects.push({
                 id: `friendly-${idCounter++}`,
                 position: new NewVector2(-distance - i * scale, j * scale),
@@ -153,21 +153,21 @@ function testGenericGameEngine(): void {
         }
     }
 
-    // Create spatial index with CircleSemantics
+    // 使用CircleSemantics创建空间索引
     const semantics = new CircleSemantics<GameObject>();
     const spatialIndex = new KdTree2D(semantics, { maxLeafSize: 10 });
 
-    // Insert all objects
+    // 插入所有对象
     console.time("Insert game objects");
     gameObjects.forEach(obj => spatialIndex.insert(obj));
     console.timeEnd("Insert game objects");
 
-    // Rebuild (required for KdTree)
+    // 重建（KdTree需要）
     console.time("Rebuild spatial index");
     spatialIndex.rebuild();
     console.timeEnd("Rebuild spatial index");
 
-    // === Query Test 1: Find all enemies in radius ===
+    // === 查询测试1：查找半径内的所有敌人 ===
     const queryCenter = new NewVector2(0, 0);
     const queryRadius = 80;
 
@@ -187,7 +187,7 @@ function testGenericGameEngine(): void {
         console.log(`  - ${obj.id} at distance ${dist.toFixed(2)}`);
     });
 
-    // === Query Test 2: Find 5 nearest objects to a point ===
+    // === 查询测试2：查找到某点最近的5个对象 ===
     const searchPoint = new NewVector2(20, 130);
     const k = 5;
 
@@ -203,12 +203,12 @@ function testGenericGameEngine(): void {
         console.log(`  - ${element.id} (${element.type}) at distance ${distance.toFixed(2)}`);
     });
 
-    // === Query Test 3: Count objects in bounds ===
+    // === 查询测试3：计算边界内的对象数量 ===
     const bounds = new AABB2D(-100, -100, 100, 100);
     const count_in_bounds = SpatialQueries2D.countInBounds(spatialIndex, bounds);
     console.log(`\nObjects in bounds (-100,-100) to (100,100): ${count_in_bounds}`);
 
-    // === Query Test 4: Raycast ===
+    // === 查询测试4：射线检测 ===
     const ray = new Ray2D(
         new NewVector2(-200, 0),
         new NewVector2(1, 0)
@@ -226,7 +226,7 @@ function testGenericGameEngine(): void {
 }
 
 // ============================================================================
-// Example 3: Point-based Spatial Index (Waypoints/Pathfinding)
+// 示例3：基于点的空间索引（路点/寻路）
 // ============================================================================
 
 interface Waypoint {
@@ -235,14 +235,14 @@ interface Waypoint {
 }
 
 /**
- * Tests spatial index with point semantics
+ * 使用点语义测试空间索引
  *
- * Useful for pathfinding nodes, markers, etc.
+ * 适用于寻路节点、标记等。
  */
 function testPointSpatialIndex(): void {
     console.log("=== Test 3: Point-based Spatial Index (Waypoints) ===");
 
-    // Create waypoints in a grid
+    // 在网格中创建路点
     const waypoints: Waypoint[] = [];
     const gridSize = 20;
     const spacing = 50;
@@ -256,7 +256,7 @@ function testPointSpatialIndex(): void {
         }
     }
 
-    // Create spatial index with PointSemantics
+    // 使用PointSemantics创建空间索引
     const semantics = new PointSemantics<Waypoint>();
     const spatialIndex = new KdTree2D(semantics);
 
@@ -268,7 +268,7 @@ function testPointSpatialIndex(): void {
     spatialIndex.rebuild();
     console.timeEnd("Rebuild index");
 
-    // Find nearest waypoint to player position
+    // 查找离玩家位置最近的路点
     const playerPos = new NewVector2(523, 678);
     const nearest = SpatialQueries2D.getNearest(spatialIndex, playerPos);
 
@@ -277,7 +277,7 @@ function testPointSpatialIndex(): void {
         console.log(`  ${nearest.element.name} at distance ${nearest.distance.toFixed(2)}`);
     }
 
-    // Find path waypoints (10 nearest to start position)
+    // 查找路径路点（离起始位置最近的10个）
     const startPos = new NewVector2(0, 0);
     const pathWaypoints = SpatialQueries2D.getKNearest(
         spatialIndex,
@@ -299,11 +299,11 @@ function testPointSpatialIndex(): void {
 }
 
 // ============================================================================
-// Example 4: Performance Benchmark
+// 示例4：性能基准测试
 // ============================================================================
 
 /**
- * Benchmarks the spatial index performance
+ * 对空间索引性能进行基准测试
  */
 function benchmarkPerformance(): void {
     console.log("=== Test 4: Performance Benchmark ===");
@@ -314,7 +314,7 @@ function benchmarkPerformance(): void {
         velocity: IVector2;
     }
 
-    // Create random particles
+    // 创建随机粒子
     const particleCount = 10000;
     const particles: TestParticle[] = [];
     const worldSize = 1000;
@@ -336,13 +336,13 @@ function benchmarkPerformance(): void {
     const semantics = new CircleSemantics<TestParticle>();
     const spatialIndex = new KdTree2D(semantics, { maxLeafSize: 20 });
 
-    // Benchmark: Build
+    // 基准测试：构建
     console.time("Build index");
     particles.forEach(p => spatialIndex.insert(p));
     spatialIndex.rebuild();
     console.timeEnd("Build index");
 
-    // Benchmark: Sphere queries
+    // 基准测试：球形查询
     const queryCount = 1000;
     const queryRadius = 50;
     let totalFound = 0;
@@ -364,7 +364,7 @@ function benchmarkPerformance(): void {
     console.timeEnd(`${queryCount} sphere queries`);
     console.log(`Average results per query: ${(totalFound / queryCount).toFixed(2)}`);
 
-    // Benchmark: K-nearest queries
+    // 基准测试：K最近邻查询
     const knnCount = 1000;
     const k = 10;
     totalFound = 0;
@@ -387,7 +387,7 @@ function benchmarkPerformance(): void {
     console.timeEnd(`${knnCount} k-NN queries (k=${k})`);
     console.log(`Average neighbors found: ${(totalFound / knnCount).toFixed(2)}`);
 
-    // Benchmark: Raycast
+    // 基准测试：射线检测
     const raycastCount = 1000;
     let hitCount = 0;
 
@@ -414,11 +414,11 @@ function benchmarkPerformance(): void {
 }
 
 // ============================================================================
-// Example 5: Dynamic Updates (Particle System)
+// 示例5：动态更新（粒子系统）
 // ============================================================================
 
 /**
- * Tests dynamic updates and handle-based management
+ * 测试动态更新和基于句柄的管理
  */
 function testDynamicUpdates(): void {
     console.log("=== Test 5: Dynamic Updates ===");
@@ -433,7 +433,7 @@ function testDynamicUpdates(): void {
     const particles: Particle[] = [];
     const handles = new Map<number, number>();
 
-    // Create particles
+    // 创建粒子
     for (let i = 0; i < particleCount; i++) {
         particles.push({
             id: i,
@@ -445,7 +445,7 @@ function testDynamicUpdates(): void {
     const semantics = new CircleSemantics<Particle>();
     const spatialIndex = new KdTree2D(semantics);
 
-    // Insert particles
+    // 插入粒子
     particles.forEach(p => {
         const handle = spatialIndex.insert(p);
         handles.set(p.id, handle);
@@ -454,7 +454,7 @@ function testDynamicUpdates(): void {
 
     console.log(`Initial particle count: ${particleCount}`);
 
-    // Simulate updates (particles move)
+    // 模拟更新（粒子移动）
     console.time("Update 500 particles");
     for (let i = 0; i < 500; i++) {
         const particle = particles[i];
@@ -466,10 +466,10 @@ function testDynamicUpdates(): void {
         const handle = handles.get(particle.id)!;
         spatialIndex.update(handle, particle);
     }
-    spatialIndex.rebuild(); // KdTree requires rebuild after updates
+    spatialIndex.rebuild(); // KdTree在更新后需要重建
     console.timeEnd("Update 500 particles");
 
-    // Remove some particles
+    // 删除一些粒子
     console.time("Remove 200 particles");
     for (let i = 0; i < 200; i++) {
         const particle = particles[i];
@@ -484,7 +484,7 @@ function testDynamicUpdates(): void {
 }
 
 // ============================================================================
-// Main Test Runner
+// 主测试运行器
 // ============================================================================
 
 export function runAllTests(): void {
@@ -508,5 +508,5 @@ export function runAllTests(): void {
     }
 }
 
-// Auto-run tests when loaded in browser
+// 在浏览器中加载时自动运行测试
 // runAllTests();

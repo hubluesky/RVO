@@ -2,19 +2,18 @@ import { IVector2 } from '../primitives/Vector2';
 import { IElementSemantics } from '../interfaces/IElementSemantics';
 
 /**
- * Function Semantics
+ * 函数语义
  *
- * Extracts spatial information using custom functions.
+ * 使用自定义函数提取空间信息
  *
- * Most flexible semantics implementation - use when elements don't fit
- * standard patterns or when you need custom logic.
+ * 最灵活的语义实现 - 当元素不符合标准模式或需要自定义逻辑时使用
  *
- * @template TElement - Arbitrary element type
- * @template TBounds - Type of bounding volume
+ * @template TElement - 任意元素类型
+ * @template TBounds - 边界体的类型
  *
  * @example
  * ```typescript
- * // Custom element type
+ * // 自定义元素类型
  * interface Entity {
  *   x: number;
  *   y: number;
@@ -34,9 +33,9 @@ export class FunctionSemantics<TElement, TBounds>
   implements IElementSemantics<TElement, TBounds> {
 
   /**
-   * Creates function-based semantics
-   * @param boundsGetter - Function to extract bounds
-   * @param positionGetter - Optional function to extract position
+   * 创建基于函数的语义
+   * @param boundsGetter - 提取边界的函数
+   * @param positionGetter - 提取位置的可选函数
    */
   constructor(
     private readonly boundsGetter: (element: TElement) => TBounds,
@@ -44,18 +43,18 @@ export class FunctionSemantics<TElement, TBounds>
   ) {}
 
   /**
-   * Extracts bounds using the provided function
-   * @param element - Element to extract bounds from
-   * @returns Bounds from boundsGetter function
+   * 使用提供的函数提取边界
+   * @param element - 要提取边界的元素
+   * @returns 来自 boundsGetter 函数的边界
    */
   getBounds(element: TElement): TBounds {
     return this.boundsGetter(element);
   }
 
   /**
-   * Extracts position using the provided function (if any)
-   * @param element - Element to extract position from
-   * @returns Position from positionGetter function, or undefined
+   * 使用提供的函数提取位置（如果有）
+   * @param element - 要提取位置的元素
+   * @returns 来自 positionGetter 函数的位置，或 undefined
    */
   getPosition(element: TElement): IVector2 | undefined {
     return this.positionGetter?.(element);

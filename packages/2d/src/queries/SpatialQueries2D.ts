@@ -5,59 +5,59 @@ import { ISpatialIndex2D } from '../../../core/src/interfaces/ISpatialIndex';
 import { IFilter } from '../../../core/src/interfaces/IFilter';
 
 /**
- * Query Options
+ * 查询选项
  *
- * Common options for spatial queries
+ * 空间查询的通用选项
  */
 export interface QueryOptions<TElement> {
-  /** Optional filter to exclude elements */
+  /** 可选的过滤器，用于排除元素 */
   filter?: IFilter<TElement>;
 
-  /** Maximum number of results to return */
+  /** 返回结果的最大数量 */
   maxResults?: number;
 
-  /** Maximum search distance */
+  /** 最大搜索距离 */
   maxDistance?: number;
 }
 
 /**
- * Spatial Queries 2D
+ * 空间查询 2D
  *
- * **Unity Physics-style convenience API** for spatial queries.
+ * **Unity Physics 风格的便捷 API** 用于空间查询。
  *
- * Provides high-level query methods that wrap the low-level ISpatialIndex2D
- * callback API with more convenient return types.
+ * 提供高级查询方法，封装了低级 ISpatialIndex2D 回调 API，
+ * 并使用更便捷的返回类型。
  *
- * Inspired by Unity's Physics class:
+ * 灵感来自 Unity 的 Physics 类：
  * - Physics.OverlapSphere() -> SpatialQueries2D.overlapSphere()
  * - Physics.OverlapSphereNonAlloc() -> SpatialQueries2D.overlapSphereNonAlloc()
  * - Physics.Raycast() -> SpatialQueries2D.raycastFirst()
  *
  * @example
  * ```typescript
- * // Find all agents in radius
+ * // 查找半径内的所有代理
  * const nearby = SpatialQueries2D.overlapSphere(index, position, 10);
  *
- * // Find 5 nearest agents
+ * // 查找最近的 5 个代理
  * const nearest = SpatialQueries2D.getKNearest(index, position, 5);
  *
- * // Raycast to find first hit
+ * // 射线投射查找第一个命中
  * const hit = SpatialQueries2D.raycastFirst(index, ray, 100);
  * ```
  */
 export class SpatialQueries2D {
   /**
-   * Finds all elements within a circular region
+   * 查找圆形区域内的所有元素
    *
-   * Unity-style: Physics.OverlapSphere()
+   * Unity 风格：Physics.OverlapSphere()
    *
-   * **Note:** Allocates a new array. For zero-allocation, use overlapSphereNonAlloc()
+   * **注意：** 会分配新数组。如需零分配，请使用 overlapSphereNonAlloc()
    *
-   * @param index - Spatial index to query
-   * @param center - Circle center
-   * @param radius - Circle radius
-   * @param options - Query options
-   * @returns Array of found elements
+   * @param index - 要查询的空间索引
+   * @param center - 圆心
+   * @param radius - 圆半径
+   * @param options - 查询选项
+   * @returns 找到的元素数组
    *
    * @example
    * ```typescript
@@ -78,30 +78,30 @@ export class SpatialQueries2D {
 
     index.querySphere(center, radius, (element) => {
       results.push(element);
-      return results.length < maxResults; // Stop when limit reached
+      return results.length < maxResults; // 达到限制时停止
     }, options?.filter);
 
     return results;
   }
 
   /**
-   * Finds elements within a circular region (zero-allocation version)
+   * 查找圆形区域内的元素（零分配版本）
    *
-   * Unity-style: Physics.OverlapSphereNonAlloc()
+   * Unity 风格：Physics.OverlapSphereNonAlloc()
    *
-   * Fills the provided array with results. Returns the number of elements found.
-   * If more elements are found than the array can hold, only fills the array.
+   * 用结果填充提供的数组。返回找到的元素数量。
+   * 如果找到的元素数量超过数组容量，则仅填充数组。
    *
-   * @param index - Spatial index to query
-   * @param center - Circle center
-   * @param radius - Circle radius
-   * @param results - Pre-allocated array to fill with results
-   * @param options - Query options
-   * @returns Number of elements found
+   * @param index - 要查询的空间索引
+   * @param center - 圆心
+   * @param radius - 圆半径
+   * @param results - 预分配的数组，用于填充结果
+   * @param options - 查询选项
+   * @returns 找到的元素数量
    *
    * @example
    * ```typescript
-   * // Pre-allocate result array (reuse across frames)
+   * // 预分配结果数组（跨帧复用）
    * const resultBuffer = new Array(100);
    * let count = SpatialQueries2D.overlapSphereNonAlloc(
    *   index,
@@ -128,19 +128,19 @@ export class SpatialQueries2D {
         results[count++] = element;
         return true;
       }
-      return false; // Array full, stop
+      return false; // 数组已满，停止
     }, options?.filter);
 
     return count;
   }
 
   /**
-   * Finds all elements within a bounding box
+   * 查找边界框内的所有元素
    *
-   * @param index - Spatial index to query
-   * @param bounds - Query bounding box
-   * @param options - Query options
-   * @returns Array of found elements
+   * @param index - 要查询的空间索引
+   * @param bounds - 查询边界框
+   * @param options - 查询选项
+   * @returns 找到的元素数组
    */
   static overlapBounds<TElement>(
     index: ISpatialIndex2D<TElement>,
@@ -159,15 +159,15 @@ export class SpatialQueries2D {
   }
 
   /**
-   * Finds K nearest neighbors to a point
+   * 查找点的 K 个最近邻居
    *
-   * Returns results sorted by distance (nearest first).
+   * 返回按距离排序的结果（最近的优先）。
    *
-   * @param index - Spatial index to query
-   * @param point - Query point
-   * @param k - Number of neighbors to find
-   * @param options - Query options
-   * @returns Array of { element, distance } objects, sorted by distance
+   * @param index - 要查询的空间索引
+   * @param point - 查询点
+   * @param k - 要查找的邻居数量
+   * @param options - 查询选项
+   * @returns { element, distance } 对象数组，按距离排序
    *
    * @example
    * ```typescript
@@ -206,14 +206,14 @@ export class SpatialQueries2D {
   }
 
   /**
-   * Finds the single nearest neighbor to a point
+   * 查找点的单个最近邻居
    *
-   * Convenience method for k=1 queries.
+   * k=1 查询的便捷方法。
    *
-   * @param index - Spatial index to query
-   * @param point - Query point
-   * @param options - Query options
-   * @returns Nearest element and distance, or null if none found
+   * @param index - 要查询的空间索引
+   * @param point - 查询点
+   * @param options - 查询选项
+   * @returns 最近的元素和距离，如果未找到则返回 null
    */
   static getNearest<TElement>(
     index: ISpatialIndex2D<TElement>,
@@ -225,15 +225,15 @@ export class SpatialQueries2D {
   }
 
   /**
-   * Raycasts through the index and returns the first hit
+   * 通过索引进行射线投射并返回第一个命中
    *
-   * Unity-style: Physics.Raycast()
+   * Unity 风格：Physics.Raycast()
    *
-   * @param index - Spatial index to query
-   * @param ray - Ray to cast
-   * @param maxDistance - Maximum ray distance
-   * @param options - Query options
-   * @returns First hit element and distance, or null if no hits
+   * @param index - 要查询的空间索引
+   * @param ray - 要投射的射线
+   * @param maxDistance - 射线最大距离
+   * @param options - 查询选项
+   * @returns 第一个命中的元素和距离，如果未命中则返回 null
    *
    * @example
    * ```typescript
@@ -263,15 +263,15 @@ export class SpatialQueries2D {
   }
 
   /**
-   * Raycasts through the index and returns all hits
+   * 通过索引进行射线投射并返回所有命中
    *
-   * Unity-style: Physics.RaycastAll()
+   * Unity 风格：Physics.RaycastAll()
    *
-   * @param index - Spatial index to query
-   * @param ray - Ray to cast
-   * @param maxDistance - Maximum ray distance
-   * @param options - Query options
-   * @returns Array of all hit elements and distances, sorted by distance
+   * @param index - 要查询的空间索引
+   * @param ray - 要投射的射线
+   * @param maxDistance - 射线最大距离
+   * @param options - 查询选项
+   * @returns 所有命中的元素和距离数组，按距离排序
    */
   static raycastAll<TElement>(
     index: ISpatialIndex2D<TElement>,
@@ -290,23 +290,23 @@ export class SpatialQueries2D {
       return hits.length < maxResults;
     }, options?.filter);
 
-    // Sort by distance (nearest first)
+    // 按距离排序（最近的优先）
     hits.sort((a, b) => a.distance - b.distance);
 
     return hits;
   }
 
   /**
-   * Counts elements within a circular region (zero-allocation)
+   * 计算圆形区域内的元素数量（零分配）
    *
-   * Useful when you only need to know how many elements are nearby,
-   * not which elements they are.
+   * 当你只需要知道附近有多少元素，
+   * 而不需要知道是哪些元素时很有用。
    *
-   * @param index - Spatial index to query
-   * @param center - Circle center
-   * @param radius - Circle radius
-   * @param options - Query options
-   * @returns Number of elements found
+   * @param index - 要查询的空间索引
+   * @param center - 圆心
+   * @param radius - 圆半径
+   * @param options - 查询选项
+   * @returns 找到的元素数量
    *
    * @example
    * ```typescript
@@ -333,12 +333,12 @@ export class SpatialQueries2D {
   }
 
   /**
-   * Counts elements within a bounding box (zero-allocation)
+   * 计算边界框内的元素数量（零分配）
    *
-   * @param index - Spatial index to query
-   * @param bounds - Query bounding box
-   * @param options - Query options
-   * @returns Number of elements found
+   * @param index - 要查询的空间索引
+   * @param bounds - 查询边界框
+   * @param options - 查询选项
+   * @returns 找到的元素数量
    */
   static countInBounds<TElement>(
     index: ISpatialIndex2D<TElement>,
@@ -353,15 +353,15 @@ export class SpatialQueries2D {
   }
 
   /**
-   * Checks if any element exists within a circular region
+   * 检查圆形区域内是否存在任何元素
    *
-   * Early-terminates on first match for maximum performance.
+   * 在第一次匹配时提前终止以获得最佳性能。
    *
-   * @param index - Spatial index to query
-   * @param center - Circle center
-   * @param radius - Circle radius
-   * @param options - Query options
-   * @returns True if at least one element was found
+   * @param index - 要查询的空间索引
+   * @param center - 圆心
+   * @param radius - 圆半径
+   * @param options - 查询选项
+   * @returns 如果找到至少一个元素则返回 true
    *
    * @example
    * ```typescript
@@ -379,7 +379,7 @@ export class SpatialQueries2D {
     let found = false;
     index.querySphere(center, radius, () => {
       found = true;
-      return false; // Stop immediately
+      return false; // 立即停止
     }, options?.filter);
     return found;
   }

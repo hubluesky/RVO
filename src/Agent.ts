@@ -18,7 +18,7 @@ class KeyValuePair<TKey, TValue> {
 }
 
 /**
- * Defines an agent in the simulation.
+ * 定义模拟中的代理（智能体）。
  */
 export class Agent {
     private readonly agentNeighbors = new Array<KeyValuePair<number, Agent>>();
@@ -41,7 +41,7 @@ export class Agent {
     public constructor(public readonly simulator: Simulator, public readonly id: number, public layer: number) { }
 
     /**
-     * Computes the neighbors of this agent.
+     * 计算此代理的邻居。
      */
     public computeNeighbors(spatialIndex: RVOSpatialIndexAdapter, obstrcleTree: ObstacleKdTree): void {
         this.obstacleNeighbors.length = 0;
@@ -60,14 +60,14 @@ export class Agent {
     }
 
     /**
-     * Computes the new velocity of this agent.
+     * 计算此代理的新速度。
      */
     public computeNewVelocity(timeStep: number): void {
         this.orcaLines.length = 0;
 
         const invTimeHorizonObst = 1.0 / this.timeHorizonObst;
 
-        /* Create obstacle ORCA lines. */
+        /* 创建障碍物ORCA线。 */
         for (let i = 0; i < this.obstacleNeighbors.length; ++i) {
 
             let obstacle1 = this.obstacleNeighbors[i].value;
@@ -77,8 +77,7 @@ export class Agent {
             const relativePosition2 = Vector2.subtract(obstacle2.point, this.position, __vecTemp2);
 
             /*
-             * Check if velocity obstacle of obstacle is already taken care
-             * of by previously constructed obstacle ORCA lines.
+             * 检查障碍物的速度障碍是否已经被之前构建的障碍物ORCA线处理过。
              */
             let alreadyCovered = false;
 
@@ -94,7 +93,7 @@ export class Agent {
             if (alreadyCovered)
                 continue;
 
-            /* Not yet covered. Check for collisions. */
+            /* 尚未被覆盖。检查碰撞。 */
             const distSq1 = relativePosition1.lengthSq();
             const distSq2 = relativePosition2.lengthSq();
 
@@ -107,7 +106,7 @@ export class Agent {
 
             const line: Line = new Line();
             if (s < 0.0 && distSq1 <= radiusSq) {
-                /* Collision with left vertex. Ignore if non-convex. */
+                /* 与左顶点碰撞。如果非凸则忽略。 */
                 if (obstacle1.convex) {
                     line.point.reset();
                     line.direction.reset(-relativePosition1.y, relativePosition1.x).normalize();
@@ -117,8 +116,7 @@ export class Agent {
                 continue;
             } else if (s > 1.0 && distSq2 <= radiusSq) {
                 /*
-                 * Collision with right vertex. Ignore if non-convex or if
-                 * it will be taken care of by neighboring obstacle.
+                 * 与右顶点碰撞。如果非凸或将由相邻障碍物处理则忽略。
                  */
                 if (obstacle2.convex && Vector2.cross(relativePosition2, obstacle2.direction) >= 0.0) {
                     line.point.reset();
@@ -128,7 +126,7 @@ export class Agent {
 
                 continue;
             } else if (s >= 0.0 && s < 1.0 && distSqLine <= radiusSq) {
-                /* Collision with obstacle segment. */
+                /* 与障碍物线段碰撞。 */
                 line.point.reset();
                 line.direction.set(obstacle1.direction).negate();
                 this.orcaLines.push(line);
@@ -136,20 +134,18 @@ export class Agent {
             }
 
             /*
-             * No collision. Compute legs. When obliquely viewed, both legs
-             * can come from a single vertex. Legs extend cut-off line when
-             * non-convex vertex.
+             * 无碰撞。计算腿部。从斜角观察时，两条腿可能来自同一顶点。
+             * 当顶点非凸时，腿部延伸截止线。
              */
 
             const leftLegDirection: Vector2 = __vecTemp3, rightLegDirection: Vector2 = __vecTemp4;
 
             if (s < 0.0 && distSqLine <= radiusSq) {
                 /*
-                 * Obstacle viewed obliquely so that left vertex
-                 * defines velocity obstacle.
+                 * 从斜角观察障碍物，左顶点定义速度障碍。
                  */
                 if (!obstacle1.convex) {
-                    /* Ignore obstacle. */
+                    /* 忽略障碍物。 */
                     continue;
                 }
 
@@ -162,11 +158,10 @@ export class Agent {
                 rightLegDirection.divide(distSq1);
             } else if (s > 1.0 && distSqLine <= radiusSq) {
                 /*
-                 * Obstacle viewed obliquely so that
-                 * right vertex defines velocity obstacle.
+                 * 从斜角观察障碍物，右顶点定义速度障碍。
                  */
                 if (!obstacle2.convex) {
-                    /* Ignore obstacle. */
+                    /* 忽略障碍物。 */
                     continue;
                 }
 
@@ -178,13 +173,13 @@ export class Agent {
                 rightLegDirection.reset(relativePosition2.x * leg2 + relativePosition2.y * this.radius, -relativePosition2.x * this.radius + relativePosition2.y * leg2);
                 rightLegDirection.divide(distSq2);
             } else {
-                /* Usual situation. */
+                /* 通常情况。 */
                 if (obstacle1.convex) {
                     const leg1 = Math.sqrt(distSq1 - radiusSq);
                     leftLegDirection.reset(relativePosition1.x * leg1 - relativePosition1.y * this.radius, relativePosition1.x * this.radius + relativePosition1.y * leg1);
                     leftLegDirection.divide(distSq1);
                 } else {
-                    /* Left vertex non-convex; left leg extends cut-off line. */
+                    /* 左顶点非凸；左腿延伸截止线。 */
                     leftLegDirection.set(obstacle1.direction).negate();
                 }
 
@@ -193,15 +188,15 @@ export class Agent {
                     rightLegDirection.reset(relativePosition2.x * leg2 + relativePosition2.y * this.radius, -relativePosition2.x * this.radius + relativePosition2.y * leg2);
                     rightLegDirection.divide(distSq2);
                 } else {
-                    /* Right vertex non-convex; right leg extends cut-off line. */
+                    /* 右顶点非凸；右腿延伸截止线。 */
                     rightLegDirection.set(obstacle1.direction);
                 }
             }
 
             /*
-             * Legs can never point into neighboring edge when convex
-             * vertex, take cutoff-line of neighboring edge instead. If
-             * velocity projected on "foreign" leg, no constraint is added.
+             * 当顶点为凸时，腿部永远不能指向相邻边，
+             * 而是使用相邻边的截止线。如果速度投影到"外部"腿上，
+             * 则不添加约束。
              */
 
             const leftNeighbor = obstacle1.previous;
@@ -211,32 +206,32 @@ export class Agent {
 
             const leftNeighborNegate = Vector2.negate(leftNeighbor.direction, __vecTemp1);
             if (obstacle1.convex && Vector2.cross(leftLegDirection, leftNeighborNegate) >= 0.0) {
-                /* Left leg points into obstacle. */
+                /* 左腿指向障碍物。 */
                 leftLegDirection.set(leftNeighborNegate);
                 isLeftLegForeign = true;
             }
 
             if (obstacle2.convex && Vector2.cross(rightLegDirection, obstacle2.direction) <= 0.0) {
-                /* Right leg points into obstacle. */
+                /* 右腿指向障碍物。 */
                 rightLegDirection.set(obstacle2.direction);
                 isRightLegForeign = true;
             }
 
-            /* Compute cut-off centers. */
+            /* 计算截止中心。 */
             const leftCutOff = Vector2.subtract(obstacle1.point, this.position, __vecTemp1).multiply(invTimeHorizonObst);
             const rightCutOff = Vector2.subtract(obstacle2.point, this.position, __vecTemp2).multiply(invTimeHorizonObst);
             const cutOffVector = Vector2.subtract(rightCutOff, leftCutOff, __vecTemp5);
 
-            /* Project current velocity on velocity obstacle. */
+            /* 将当前速度投影到速度障碍上。 */
 
-            /* Check if current velocity is projected on cutoff circles. */
+            /* 检查当前速度是否投影在截止圆上。 */
             const vslc = Vector2.subtract(this.velocity, leftCutOff, __vecTemp6);
             const t = obstacle1 == obstacle2 ? 0.5 : Vector2.dot(vslc, cutOffVector) / cutOffVector.lengthSq();
             const tLeft = Vector2.dot(vslc, leftLegDirection);
             const tRight = Vector2.dot(vslc, rightLegDirection);
 
             if ((t < 0.0 && tLeft < 0.0) || (obstacle1 == obstacle2 && tLeft < 0.0 && tRight < 0.0)) {
-                /* Project on left cut-off circle. */
+                /* 投影到左截止圆上。 */
                 const unitW = vslc.normalize();
 
                 line.direction.reset(unitW.y, -unitW.x);
@@ -245,7 +240,7 @@ export class Agent {
 
                 continue;
             } else if (t > 1.0 && tRight < 0.0) {
-                /* Project on right cut-off circle. */
+                /* 投影到右截止圆上。 */
                 const vsrc = Vector2.subtract(this.velocity, rightCutOff, __vecTemp6);
                 const unitW = vsrc.normalize();
 
@@ -257,15 +252,14 @@ export class Agent {
             }
 
             /*
-             * Project on left leg, right leg, or cut-off line, whichever is
-             * closest to velocity.
+             * 投影到左腿、右腿或截止线上，取距离速度最近的。
              */
             const distSqCutoff = (t < 0.0 || t > 1.0 || obstacle1 == obstacle2) ? Number.MAX_VALUE : Vector2.subtract(this.velocity, cutOffVector.multiply(t).add(leftCutOff), __vecTemp5).lengthSq();
             const distSqLeft = tLeft < 0.0 ? Number.MAX_VALUE : Vector2.subtract(this.velocity, Vector2.multiply(leftLegDirection, tLeft, __vecTemp5).add(leftCutOff), __vecTemp5).lengthSq();
             const distSqRight = tRight < 0.0 ? Number.MAX_VALUE : Vector2.subtract(this.velocity, Vector2.multiply(rightLegDirection, tRight, __vecTemp5).add(rightCutOff), __vecTemp5).lengthSq();
 
             if (distSqCutoff <= distSqLeft && distSqCutoff <= distSqRight) {
-                /* Project on cut-off line. */
+                /* 投影到截止线上。 */
                 line.direction.set(obstacle1.direction).negate();
                 line.point.reset(-line.direction.y, line.direction.x).multiply(this.radius * invTimeHorizonObst).add(leftCutOff);
                 this.orcaLines.push(line);
@@ -273,7 +267,7 @@ export class Agent {
             }
 
             if (distSqLeft <= distSqRight) {
-                /* Project on left leg. */
+                /* 投影到左腿上。 */
                 if (isLeftLegForeign)
                     continue;
 
@@ -283,7 +277,7 @@ export class Agent {
                 continue;
             }
 
-            /* Project on right leg. */
+            /* 投影到右腿上。 */
             if (isRightLegForeign)
                 continue;
 
@@ -296,7 +290,7 @@ export class Agent {
         const numObstLines = this.orcaLines.length;
         const invTimeHorizon = 1.0 / this.timeHorizon;
 
-        /* Create agent ORCA lines. */
+        /* 创建代理ORCA线。 */
         for (let i = 0; i < this.agentNeighbors.length; ++i) {
             const other = this.agentNeighbors[i].value;
 
@@ -310,15 +304,15 @@ export class Agent {
             let u: Vector2;
 
             if (distSq > combinedRadiusSq) {
-                /* No collision. */
+                /* 无碰撞。 */
                 const w: Vector2 = Vector2.subtract(relativeVelocity, Vector2.multiply(relativePosition, invTimeHorizon, __vecTemp3), __vecTemp3);
 
-                /* Vector from cutoff center to relative velocity. */
+                /* 从截止中心到相对速度的向量。 */
                 const wLengthSq = w.lengthSq();
                 const dotProduct1 = Vector2.dot(w, relativePosition);
 
                 if (dotProduct1 < 0.0 && RVOMath.sqr(dotProduct1) > combinedRadiusSq * wLengthSq) {
-                    /* Project on cut-off circle. */
+                    /* 投影到截止圆上。 */
                     if (wLengthSq == 0) continue;
                     const wLength = Math.sqrt(wLengthSq);
                     const unitW = w.divide(wLength);
@@ -326,15 +320,15 @@ export class Agent {
                     line.direction.reset(unitW.y, -unitW.x);
                     u = Vector2.multiply(unitW, combinedRadius * invTimeHorizon - wLength, __vecTemp3);
                 } else {
-                    /* Project on legs. */
+                    /* 投影到腿部。 */
                     const leg = Math.sqrt(distSq - combinedRadiusSq);
 
                     if (Vector2.cross(relativePosition, w) > 0.0) {
-                        /* Project on left leg. */
+                        /* 投影到左腿。 */
                         line.direction.reset(relativePosition.x * leg - relativePosition.y * combinedRadius, relativePosition.x * combinedRadius + relativePosition.y * leg);
 
                     } else {
-                        /* Project on right leg. */
+                        /* 投影到右腿。 */
                         line.direction.reset(relativePosition.x * leg + relativePosition.y * combinedRadius, -relativePosition.x * combinedRadius + relativePosition.y * leg).negate();
                     }
 
@@ -344,10 +338,10 @@ export class Agent {
                     u = Vector2.multiply(line.direction, dotProduct2, __vecTemp3).subtract(relativeVelocity);
                 }
             } else {
-                /* Collision. Project on cut-off circle of time timeStep. */
+                /* 发生碰撞。投影到时间步长的截止圆上。 */
                 const invTimeStep = 1.0 / timeStep;
 
-                /* Vector from cutoff center to relative velocity. */
+                /* 从截止中心到相对速度的向量。 */
                 const w = Vector2.subtract(relativeVelocity, Vector2.multiply(relativePosition, invTimeStep, __vecTemp3), __vecTemp3);
                 const wLength = w.length();
                 if (wLength == 0) continue;
@@ -371,9 +365,9 @@ export class Agent {
     }
 
     /**
-     * Inserts an agent neighbor into the set of neighbors of this agent.
-     * @param agent A pointer to the agent to be inserted.
-     * @param rangeSq The squared range around this agent.
+     * 将代理邻居插入到此代理的邻居集合中。
+     * @param agent 要插入的代理指针。
+     * @param rangeSq 此代理周围的平方范围。
      */
     public insertAgentNeighbor(agent: Agent, rangeSq: number): number {
         if (this == agent) return rangeSq;
@@ -403,9 +397,9 @@ export class Agent {
     }
 
     /**
-     * Inserts a static obstacle neighbor into the set of neighbors of this agent.
-     * @param obstacle The number of the static obstacle to be inserted.
-     * @param rangeSq The squared range around this agent.
+     * 将静态障碍物邻居插入到此代理的邻居集合中。
+     * @param obstacle 要插入的静态障碍物编号。
+     * @param rangeSq 此代理周围的平方范围。
      */
     public insertObstacleNeighbor(obstacle: Obstacle, rangeSq: number): number {
         if (!this.simulator.checkLayerMask(this.layer, obstacle.layer)) return rangeSq;
@@ -429,8 +423,8 @@ export class Agent {
     }
 
     /**
-     * Updates the two-dimensional position and two-dimensional velocity of this agent.
-     * @param timeStep The time step of the simulation. Must be positive.
+     * 更新此代理的二维位置和二维速度。
+     * @param timeStep 模拟的时间步长。必须为正数。
      */
     public update(timeStep: number) {
         this.velocity.set(this.newVelocity);
@@ -439,23 +433,22 @@ export class Agent {
     }
 
     /**
-     * Solves a one-dimensional linear program on a specified line
-     * subject to linear constraints defined by lines and a circular
-     * constraint.
-     * @param lines Lines defining the linear constraints.
-     * @param lineNo The specified line constraint.
-     * @param radius The radius of the circular constraint.
-     * @param optVelocity The optimization velocity.
-     * @param directionOpt True if the direction should be optimized.
-     * @param result A reference to the result of the linear program.
-     * @returns velocity if successful.
+     * 在指定直线上求解一维线性规划问题，
+     * 受由直线定义的线性约束和圆形约束限制。
+     * @param lines 定义线性约束的直线。
+     * @param lineNo 指定的直线约束。
+     * @param radius 圆形约束的半径。
+     * @param optVelocity 优化速度。
+     * @param directionOpt 如果为true则优化方向。
+     * @param result 线性规划结果的引用。
+     * @returns 如果成功则返回速度。
      */
     private linearProgram1(lines: Array<Line>, lineNo: number, radius: number, optVelocity: Vector2, directionOpt: boolean): Vector2 {
         const lineNoDirection = lines[lineNo].direction, lineNoPoint = lines[lineNo].point;
         const dotProduct = Vector2.dot(lineNoPoint, lineNoDirection);
         const discriminant = RVOMath.sqr(dotProduct) + RVOMath.sqr(radius) - lineNoPoint.lengthSq();
 
-        /* Max speed circle fully invalidates line lineNo. */
+        /* 最大速度圆完全使直线lineNo失效。 */
         if (discriminant < 0.0)
             return null;
 
@@ -468,7 +461,7 @@ export class Agent {
             const numerator = Vector2.cross(lines[i].direction, Vector2.subtract(lineNoPoint, lines[i].point, __vecTemp1));
 
             if (Math.abs(denominator) <= RVOMath.RVO_EPSILON) {
-                /* Lines lineNo and i are (almost) parallel. */
+                /* 直线lineNo和i（几乎）平行。 */
                 if (numerator < 0.0)
                     return null;
 
@@ -477,10 +470,10 @@ export class Agent {
 
             const t = numerator / denominator;
             if (denominator >= 0.0) {
-                /* Line i bounds line lineNo on the right. */
+                /* 直线i从右侧约束直线lineNo。 */
                 tRight = Math.min(tRight, t);
             } else {
-                /* Line i bounds line lineNo on the left. */
+                /* 直线i从左侧约束直线lineNo。 */
                 tLeft = Math.max(tLeft, t);
             }
 
@@ -490,16 +483,16 @@ export class Agent {
 
         let vector: Vector2;
         if (directionOpt) {
-            /* Optimize direction. */
+            /* 优化方向。 */
             if (Vector2.dot(optVelocity, lineNoDirection) > 0.0) {
-                /* Take right extreme. */
+                /* 取右极值。 */
                 vector = Vector2.multiply(lineNoDirection, tRight, __vecTemp1).add(lineNoPoint);
             } else {
-                /* Take left extreme. */
+                /* 取左极值。 */
                 vector = Vector2.multiply(lineNoDirection, tLeft, __vecTemp1).add(lineNoPoint);
             }
         } else {
-            /* Optimize closest point. */
+            /* 优化最近点。 */
             let t = Vector2.dot(lineNoDirection, Vector2.subtract(optVelocity, lineNoPoint, __vecTemp1));
             // console.assert(tLeft <= 0 && tRight >= 0, tLeft, tRight, t);
             if (t < tLeft) {
@@ -512,7 +505,7 @@ export class Agent {
                 // if (t > tCenter - tMin && t < tCenter + tMin)
                 //     t = Vector2.dot(optVelocity, lineNoDirection) > 0.0 ? tMin : -tMin;
                 // t = t > 0 ? t * Math.abs(tRight) : t * Math.abs(tLeft);
-                // 修复，当t为0时，会导致移动速度为0，角色卡死。
+                // 修复：当t为0时，会导致移动速度为0，角色卡死。
                 if (t == 0) t = RVOMath.RVO_EPSILON;
                 vector = Vector2.multiply(lineNoDirection, t, __vecTemp1).add(lineNoPoint);
             }
@@ -521,35 +514,33 @@ export class Agent {
     }
 
     /**
-     * Solves a two-dimensional linear program subject to linear
-     * constraints defined by lines and a circular constraint.
-     * @param lines Lines defining the linear constraints.
-     * @param radius The radius of the circular constraint.
-     * @param optVelocity The optimization velocity.
-     * @param directionOpt True if the direction should be optimized.
-     * @returns The number of the line it fails on, and the number of lines if successful.
-     * A reference to the result of the linear program.
+     * 求解受由直线定义的线性约束和圆形约束限制的二维线性规划问题。
+     * @param lines 定义线性约束的直线。
+     * @param radius 圆形约束的半径。
+     * @param optVelocity 优化速度。
+     * @param directionOpt 如果为true则优化方向。
+     * @returns 失败时返回失败的直线编号，成功时返回直线总数。
+     * 线性规划结果的引用。
      */
     private linearProgram2(lines: Array<Line>, radius: number, optVelocity: Vector2, directionOpt: boolean): { count: number, result: Vector2 } {
         let result: Vector2;
         if (directionOpt) {
             /*
-             * Optimize direction. Note that the optimization velocity is of
-             * unit length in this case.
+             * 优化方向。注意此时优化速度为单位长度。
              */
             result = Vector2.multiply(optVelocity, radius, __vecTemp5);
         } else if (optVelocity.lengthSq() > RVOMath.sqr(radius)) {
-            /* Optimize closest point and outside circle. */
+            /* 优化最近点且在圆外。 */
             result = Vector2.normalize(optVelocity, __vecTemp5).multiply(radius);
         } else {
-            /* Optimize closest point and inside circle. */
+            /* 优化最近点且在圆内。 */
             result = __vecTemp5.set(optVelocity);
         }
 
         for (let i = 0; i < lines.length; ++i) {
             const lpr = Vector2.subtract(lines[i].point, result, __vecTemp6);
             if (Vector2.cross(lines[i].direction, lpr) > 0.0) {
-                /* Result does not satisfy constraint i. Compute new optimal result. */
+                /* 结果不满足约束i。计算新的最优结果。 */
                 // const tempResult = result;
                 const tempResult = this.linearProgram1(lines, i, radius, optVelocity, directionOpt);
                 if (tempResult == null)
@@ -562,20 +553,19 @@ export class Agent {
     }
 
     /**
-     * Solves a two-dimensional linear program subject to linear
-     * constraints defined by lines and a circular constraint.
-     * @param lines Lines defining the linear constraints.
-     * @param numObstLines Count of obstacle lines.
-     * @param beginLine The line on which the 2-d linear program failed.
-     * @param radius The radius of the circular constraint.
-     * @param result A reference to the result of the linear program.
+     * 求解受由直线定义的线性约束和圆形约束限制的二维线性规划问题。
+     * @param lines 定义线性约束的直线。
+     * @param numObstLines 障碍物直线数量。
+     * @param beginLine 二维线性规划失败的直线。
+     * @param radius 圆形约束的半径。
+     * @param result 线性规划结果的引用。
      */
     private linearProgram3(lines: Array<Line>, numObstLines: number, beginLine: number, radius: number, result: Vector2): Vector2 {
         let distance = 0.0;
 
         for (let i = beginLine; i < lines.length; ++i) {
             if (Vector2.cross(lines[i].direction, Vector2.subtract(lines[i].point, result, __vecTemp4)) > distance) {
-                /* Result does not satisfy constraint of line i. */
+                /* 结果不满足直线i的约束。 */
                 const projLines = new Array<Line>();
                 for (let ii = 0; ii < numObstLines; ++ii) {
                     projLines.push(lines[ii]);
@@ -587,12 +577,12 @@ export class Agent {
                     const determinant = Vector2.cross(lines[i].direction, lines[j].direction);
 
                     if (Math.abs(determinant) <= RVOMath.RVO_EPSILON) {
-                        /* Line i and line j are parallel. */
+                        /* 直线i和直线j平行。 */
                         if (Vector2.dot(lines[i].direction, lines[j].direction) > 0.0) {
-                            /* Line i and line j point in the same direction. */
+                            /* 直线i和直线j指向相同方向。 */
                             continue;
                         } else {
-                            /* Line i and line j point in opposite direction. */
+                            /* 直线i和直线j指向相反方向。 */
                             Vector2.add(lines[i].point, lines[j].point, line.point).multiply(0.5);
                         }
                     } else {
@@ -606,10 +596,9 @@ export class Agent {
                 const results = this.linearProgram2(projLines, radius, __vecTemp4.reset(-lines[i].direction.y, lines[i].direction.x), true);
                 if (results.count >= projLines.length) {
                     /*
-                     * This should in principle not happen. The result is by
-                     * definition already in the feasible region of this
-                     * linear program. If it fails, it is due to small
-                     * floating point error, and the current result is kept.
+                     * 原则上这种情况不应该发生。根据定义，结果已经在此
+                     * 线性规划的可行域内。如果失败，是由于小的浮点误差，
+                     * 保持当前结果。
                      */
                     result.set(results.result);
                 }

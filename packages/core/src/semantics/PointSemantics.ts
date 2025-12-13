@@ -3,19 +3,19 @@ import { AABB2D } from '../primitives/AABB2D';
 import { IElementSemantics } from '../interfaces/IElementSemantics';
 
 /**
- * Point Semantics
+ * 点语义
  *
- * Extracts spatial information from elements that only have a position property.
+ * 从仅具有 position 属性的元素中提取空间信息
  *
- * Creates a tiny AABB around the point for spatial indexing compatibility.
+ * 为点创建一个微小的 AABB 以保证空间索引兼容性
  *
- * **Perfect for:**
- * - Pathfinding nodes
- * - Waypoints
- * - Point clouds
- * - Location markers
+ * **适用场景：**
+ * - 寻路节点
+ * - 路径点
+ * - 点云
+ * - 位置标记
  *
- * @template TElement - Element type with position: IVector2
+ * @template TElement - 具有 position: IVector2 的元素类型
  *
  * @example
  * ```typescript
@@ -31,16 +31,16 @@ import { IElementSemantics } from '../interfaces/IElementSemantics';
 export class PointSemantics<TElement extends { position: IVector2 }>
   implements IElementSemantics<TElement, AABB2D> {
 
-  /** Tiny size for point AABB to ensure numerical stability */
+  /** 点 AABB 的微小尺寸，以确保数值稳定性 */
   private static readonly POINT_SIZE = 0.001;
 
   /**
-   * Extracts AABB bounds from a point element
+   * 从点元素提取 AABB 边界
    *
-   * Creates a tiny AABB centered on the point
+   * 创建以点为中心的微小 AABB
    *
-   * @param element - Element with position
-   * @returns Tiny AABB around the point
+   * @param element - 具有 position 的元素
+   * @returns 点周围的微小 AABB
    */
   getBounds(element: TElement): AABB2D {
     const p = element.position;
@@ -49,9 +49,9 @@ export class PointSemantics<TElement extends { position: IVector2 }>
   }
 
   /**
-   * Extracts position from a point element
-   * @param element - Element with position
-   * @returns Element's position
+   * 从点元素提取位置
+   * @param element - 具有 position 的元素
+   * @returns 元素的位置
    */
   getPosition(element: TElement): IVector2 {
     return element.position;

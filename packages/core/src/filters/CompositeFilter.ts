@@ -1,11 +1,11 @@
 import { IFilter } from '../interfaces/IFilter';
 
 /**
- * Composite Filter
+ * 组合过滤器
  *
- * Combines multiple filters with AND logic (all must pass).
+ * 使用 AND 逻辑组合多个过滤器（所有过滤器都必须通过）
  *
- * @template TElement - Element type
+ * @template TElement - 元素类型
  *
  * @example
  * ```typescript
@@ -13,24 +13,24 @@ import { IFilter } from '../interfaces/IFilter';
  * const excludeSelf = new ExcludeFilter(myAgent);
  * const layerFilter = new LayerMaskFilter(myLayer, masks);
  *
- * // Combine: must be enemy AND not self AND on correct layer
+ * // 组合：必须是敌人 AND 不是自己 AND 在正确的层
  * const combined = new CompositeFilter([enemyFilter, excludeSelf, layerFilter]);
  * index.querySphere(pos, radius, callback, combined);
  * ```
  */
 export class CompositeFilter<TElement> implements IFilter<TElement> {
   /**
-   * Creates a composite filter
-   * @param filters - Array of filters to combine with AND logic
+   * 创建组合过滤器
+   * @param filters - 使用 AND 逻辑组合的过滤器数组
    */
   constructor(
     private readonly filters: readonly IFilter<TElement>[]
   ) {}
 
   /**
-   * Tests if element passes all filters
-   * @param element - Element to test
-   * @returns True if element passes ALL filters
+   * 测试元素是否通过所有过滤器
+   * @param element - 要测试的元素
+   * @returns 如果元素通过所有过滤器则返回 true
    */
   test(element: TElement): boolean {
     return this.filters.every(filter => filter.test(element));
@@ -38,34 +38,34 @@ export class CompositeFilter<TElement> implements IFilter<TElement> {
 }
 
 /**
- * OR Composite Filter
+ * OR 组合过滤器
  *
- * Combines multiple filters with OR logic (any can pass).
+ * 使用 OR 逻辑组合多个过滤器（任一过滤器通过即可）
  *
- * @template TElement - Element type
+ * @template TElement - 元素类型
  *
  * @example
  * ```typescript
  * const enemyFilter = new PredicateFilter<Agent>(a => a.isEnemy);
  * const lowHealthFilter = new PredicateFilter<Agent>(a => a.health < 20);
  *
- * // Match: enemy OR low health
+ * // 匹配：是敌人 OR 生命值低
  * const combined = new OrCompositeFilter([enemyFilter, lowHealthFilter]);
  * ```
  */
 export class OrCompositeFilter<TElement> implements IFilter<TElement> {
   /**
-   * Creates an OR composite filter
-   * @param filters - Array of filters to combine with OR logic
+   * 创建 OR 组合过滤器
+   * @param filters - 使用 OR 逻辑组合的过滤器数组
    */
   constructor(
     private readonly filters: readonly IFilter<TElement>[]
   ) {}
 
   /**
-   * Tests if element passes any filter
-   * @param element - Element to test
-   * @returns True if element passes ANY filter
+   * 测试元素是否通过任一过滤器
+   * @param element - 要测试的元素
+   * @returns 如果元素通过任一过滤器则返回 true
    */
   test(element: TElement): boolean {
     return this.filters.some(filter => filter.test(element));

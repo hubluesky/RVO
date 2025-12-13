@@ -1,5 +1,5 @@
 /**
- * Lightweight vector interface - allows {x,y} objects interoperability
+ * 轻量级向量接口 - 允许 {x,y} 对象互操作性
  */
 export interface IVector2 {
   readonly x: number;
@@ -7,94 +7,94 @@ export interface IVector2 {
 }
 
 /**
- * 2D Vector - Immutable value type
+ * 二维向量 - 不可变值类型
  *
- * Inspired by Unity's Vector3 design philosophy:
- * - Value semantics (immutable)
- * - All operations return new instances
- * - Rich static utility methods
- * - Efficient primitive operations
+ * 受 Unity 的 Vector3 设计理念启发：
+ * - 值语义（不可变）
+ * - 所有操作都返回新实例
+ * - 丰富的静态工具方法
+ * - 高效的基础操作
  *
  * @example
  * ```typescript
  * const v1 = new Vector2(3, 4);
- * const v2 = v1.add(new Vector2(1, 2)); // Returns new instance
+ * const v2 = v1.add(new Vector2(1, 2)); // 返回新实例
  * const length = v1.length; // 5
  * const normalized = v1.normalize(); // (0.6, 0.8)
  * ```
  */
 export class Vector2 implements IVector2 {
   /**
-   * Creates a new 2D vector
-   * @param x - X component (default: 0)
-   * @param y - Y component (default: 0)
+   * 创建一个新的二维向量
+   * @param x - X 分量（默认：0）
+   * @param y - Y 分量（默认：0）
    */
   constructor(
     public readonly x: number = 0,
     public readonly y: number = 0
   ) {}
 
-  // === Static Constants ===
+  // === 静态常量 ===
 
-  /** Zero vector (0, 0) */
+  /** 零向量 (0, 0) */
   static readonly zero: Vector2 = new Vector2(0, 0);
 
-  /** One vector (1, 1) */
+  /** 单位向量 (1, 1) */
   static readonly one: Vector2 = new Vector2(1, 1);
 
-  /** Up vector (0, 1) */
+  /** 上方向向量 (0, 1) */
   static readonly up: Vector2 = new Vector2(0, 1);
 
-  /** Down vector (0, -1) */
+  /** 下方向向量 (0, -1) */
   static readonly down: Vector2 = new Vector2(0, -1);
 
-  /** Left vector (-1, 0) */
+  /** 左方向向量 (-1, 0) */
   static readonly left: Vector2 = new Vector2(-1, 0);
 
-  /** Right vector (1, 0) */
+  /** 右方向向量 (1, 0) */
   static readonly right: Vector2 = new Vector2(1, 0);
 
-  // === Immutable Operations (Return New Instance) ===
+  // === 不可变操作（返回新实例）===
 
   /**
-   * Adds another vector to this vector
-   * @param other - Vector to add
-   * @returns New vector representing the sum
+   * 将另一个向量加到此向量
+   * @param other - 要相加的向量
+   * @returns 表示和的新向量
    */
   add(other: IVector2): Vector2 {
     return new Vector2(this.x + other.x, this.y + other.y);
   }
 
   /**
-   * Subtracts another vector from this vector
-   * @param other - Vector to subtract
-   * @returns New vector representing the difference
+   * 从此向量减去另一个向量
+   * @param other - 要减去的向量
+   * @returns 表示差的新向量
    */
   subtract(other: IVector2): Vector2 {
     return new Vector2(this.x - other.x, this.y - other.y);
   }
 
   /**
-   * Multiplies this vector by a scalar
-   * @param scalar - Scalar value
-   * @returns New scaled vector
+   * 将此向量乘以标量
+   * @param scalar - 标量值
+   * @returns 缩放后的新向量
    */
   multiply(scalar: number): Vector2 {
     return new Vector2(this.x * scalar, this.y * scalar);
   }
 
   /**
-   * Divides this vector by a scalar
-   * @param scalar - Scalar value (must not be zero)
-   * @returns New divided vector
+   * 将此向量除以标量
+   * @param scalar - 标量值（不能为零）
+   * @returns 除法后的新向量
    */
   divide(scalar: number): Vector2 {
     return new Vector2(this.x / scalar, this.y / scalar);
   }
 
   /**
-   * Returns a normalized version of this vector (length = 1)
-   * @returns Normalized vector, or zero vector if length is zero
+   * 返回此向量的归一化版本（长度 = 1）
+   * @returns 归一化向量，如果长度为零则返回零向量
    */
   normalize(): Vector2 {
     const len = this.length;
@@ -105,66 +105,65 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Negates this vector
-   * @returns New vector with negated components
+   * 取反此向量
+   * @returns 分量取反的新向量
    */
   negate(): Vector2 {
     return new Vector2(-this.x, -this.y);
   }
 
   /**
-   * Returns a perpendicular vector (rotated 90 degrees counter-clockwise)
-   * @returns Perpendicular vector
+   * 返回垂直向量（逆时针旋转 90 度）
+   * @returns 垂直向量
    */
   perpendicular(): Vector2 {
     return new Vector2(-this.y, this.x);
   }
 
-  // === Static Utility Methods ===
+  // === 静态工具方法 ===
 
   /**
-   * Computes the dot product of two vectors
-   * @param a - First vector
-   * @param b - Second vector
-   * @returns Dot product (a.x * b.x + a.y * b.y)
+   * 计算两个向量的点积
+   * @param a - 第一个向量
+   * @param b - 第二个向量
+   * @returns 点积 (a.x * b.x + a.y * b.y)
    */
   static dot(a: IVector2, b: IVector2): number {
     return a.x * b.x + a.y * b.y;
   }
 
   /**
-   * Computes the 2D cross product (scalar) of two vectors
+   * 计算两个向量的二维叉积（标量）
    *
-   * Returns the Z component of the 3D cross product (a × b).z
-   * Useful for determining orientation (positive = counter-clockwise)
+   * 返回三维叉积的 Z 分量 (a × b).z
+   * 用于确定方向（正值 = 逆时针）
    *
-   * @param a - First vector
-   * @param b - Second vector
-   * @returns Cross product magnitude (a.x * b.y - a.y * b.x)
+   * @param a - 第一个向量
+   * @param b - 第二个向量
+   * @returns 叉积大小 (a.x * b.y - a.y * b.x)
    */
   static cross(a: IVector2, b: IVector2): number {
     return a.x * b.y - a.y * b.x;
   }
 
   /**
-   * Computes the Euclidean distance between two points
-   * @param a - First point
-   * @param b - Second point
-   * @returns Distance
+   * 计算两点之间的欧几里得距离
+   * @param a - 第一个点
+   * @param b - 第二个点
+   * @returns 距离
    */
   static distance(a: IVector2, b: IVector2): number {
     return Math.sqrt(Vector2.distanceSq(a, b));
   }
 
   /**
-   * Computes the squared distance between two points
+   * 计算两点之间的距离平方
    *
-   * More efficient than distance() when you only need to compare distances
-   * or don't need the actual distance value.
+   * 当只需要比较距离或不需要实际距离值时，比 distance() 更高效
    *
-   * @param a - First point
-   * @param b - Second point
-   * @returns Squared distance
+   * @param a - 第一个点
+   * @param b - 第二个点
+   * @returns 距离平方
    */
   static distanceSq(a: IVector2, b: IVector2): number {
     const dx = a.x - b.x;
@@ -173,11 +172,11 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Linear interpolation between two vectors
-   * @param a - Start vector
-   * @param b - End vector
-   * @param t - Interpolation factor (0 = a, 1 = b)
-   * @returns Interpolated vector
+   * 两个向量之间的线性插值
+   * @param a - 起始向量
+   * @param b - 结束向量
+   * @param t - 插值因子（0 = a，1 = b）
+   * @returns 插值向量
    */
   static lerp(a: IVector2, b: IVector2, t: number): Vector2 {
     return new Vector2(
@@ -187,10 +186,10 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Returns the minimum components of two vectors
-   * @param a - First vector
-   * @param b - Second vector
-   * @returns Vector with minimum components
+   * 返回两个向量的最小分量
+   * @param a - 第一个向量
+   * @param b - 第二个向量
+   * @returns 具有最小分量的向量
    */
   static min(a: IVector2, b: IVector2): Vector2 {
     return new Vector2(
@@ -200,10 +199,10 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Returns the maximum components of two vectors
-   * @param a - First vector
-   * @param b - Second vector
-   * @returns Vector with maximum components
+   * 返回两个向量的最大分量
+   * @param a - 第一个向量
+   * @param b - 第二个向量
+   * @returns 具有最大分量的向量
    */
   static max(a: IVector2, b: IVector2): Vector2 {
     return new Vector2(
@@ -213,11 +212,11 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Clamps a vector between min and max vectors
-   * @param value - Vector to clamp
-   * @param min - Minimum bounds
-   * @param max - Maximum bounds
-   * @returns Clamped vector
+   * 将向量限制在最小和最大向量之间
+   * @param value - 要限制的向量
+   * @param min - 最小边界
+   * @param max - 最大边界
+   * @returns 限制后的向量
    */
   static clamp(value: IVector2, min: IVector2, max: IVector2): Vector2 {
     return new Vector2(
@@ -227,10 +226,10 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Reflects a vector off a surface with the given normal
-   * @param vector - Vector to reflect
-   * @param normal - Surface normal (should be normalized)
-   * @returns Reflected vector
+   * 根据给定法线反射向量
+   * @param vector - 要反射的向量
+   * @param normal - 表面法线（应为归一化向量）
+   * @returns 反射向量
    */
   static reflect(vector: IVector2, normal: IVector2): Vector2 {
     const dot = Vector2.dot(vector, normal);
@@ -241,10 +240,10 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Creates a vector from an angle (in radians)
-   * @param angle - Angle in radians
-   * @param length - Vector length (default: 1)
-   * @returns Vector pointing in the direction of the angle
+   * 从角度创建向量（弧度）
+   * @param angle - 角度（弧度）
+   * @param length - 向量长度（默认：1）
+   * @returns 指向角度方向的向量
    */
   static fromAngle(angle: number, length: number = 1): Vector2 {
     return new Vector2(
@@ -253,48 +252,47 @@ export class Vector2 implements IVector2 {
     );
   }
 
-  // === Properties ===
+  // === 属性 ===
 
   /**
-   * Gets the length (magnitude) of this vector
+   * 获取此向量的长度（模）
    */
   get length(): number {
     return Math.sqrt(this.lengthSq);
   }
 
   /**
-   * Gets the squared length of this vector
+   * 获取此向量的长度平方
    *
-   * More efficient than length when you only need to compare lengths
-   * or don't need the actual length value.
+   * 当只需要比较长度或不需要实际长度值时，比 length 更高效
    */
   get lengthSq(): number {
     return this.x * this.x + this.y * this.y;
   }
 
   /**
-   * Gets the angle of this vector in radians
-   * @returns Angle in radians (range: -π to π)
+   * 获取此向量的角度（弧度）
+   * @returns 角度（弧度）（范围：-π 到 π）
    */
   get angle(): number {
     return Math.atan2(this.y, this.x);
   }
 
-  // === Utility Methods ===
+  // === 工具方法 ===
 
   /**
-   * Creates a copy of this vector
-   * @returns New vector with the same components
+   * 创建此向量的副本
+   * @returns 具有相同分量的新向量
    */
   clone(): Vector2 {
     return new Vector2(this.x, this.y);
   }
 
   /**
-   * Checks if this vector equals another vector (within epsilon tolerance)
-   * @param other - Vector to compare
-   * @param epsilon - Tolerance (default: 1e-10)
-   * @returns True if vectors are equal within tolerance
+   * 检查此向量是否等于另一个向量（在 epsilon 容差范围内）
+   * @param other - 要比较的向量
+   * @param epsilon - 容差（默认：1e-10）
+   * @returns 如果向量在容差范围内相等则返回 true
    */
   equals(other: IVector2, epsilon: number = 1e-10): boolean {
     return Math.abs(this.x - other.x) < epsilon &&
@@ -302,16 +300,16 @@ export class Vector2 implements IVector2 {
   }
 
   /**
-   * Returns a string representation of this vector
-   * @returns String in format "(x, y)"
+   * 返回此向量的字符串表示
+   * @returns 格式为 "(x, y)" 的字符串
    */
   toString(): string {
     return `(${this.x.toFixed(2)}, ${this.y.toFixed(2)})`;
   }
 
   /**
-   * Converts this vector to a plain object
-   * @returns Object with x and y properties
+   * 将此向量转换为普通对象
+   * @returns 具有 x 和 y 属性的对象
    */
   toJSON(): { x: number; y: number } {
     return { x: this.x, y: this.y };

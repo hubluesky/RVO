@@ -3,24 +3,23 @@ import { AABB2D } from './AABB2D';
 import { Circle2D } from './Circle2D';
 
 /**
- * Raycast hit information
+ * 射线投射命中信息
  */
 export interface RaycastHit {
-  /** Distance along the ray where the hit occurred */
+  /** 沿射线发生命中的距离 */
   readonly distance: number;
 
-  /** World position of the hit point */
+  /** 命中点的世界位置 */
   readonly point: Vector2;
 
-  /** Surface normal at the hit point */
+  /** 命中点的表面法线 */
   readonly normal: Vector2;
 }
 
 /**
- * 2D Ray
+ * 二维射线
  *
- * Represents an infinite ray starting from an origin point and extending
- * in a direction.
+ * 表示从原点开始并沿某个方向延伸的无限射线
  *
  * @example
  * ```typescript
@@ -34,15 +33,15 @@ export interface RaycastHit {
  */
 export class Ray2D {
   /**
-   * Creates a new ray
-   * @param origin - Ray starting point
-   * @param direction - Ray direction (will be normalized)
+   * 创建一个新射线
+   * @param origin - 射线起点
+   * @param direction - 射线方向（将被归一化）
    */
   constructor(
     public readonly origin: Vector2,
     public readonly direction: Vector2
   ) {
-    // Normalize direction
+    // 归一化方向
     const len = direction.length;
     if (len < 1e-10) {
       throw new Error('Ray direction must be non-zero');
@@ -51,30 +50,30 @@ export class Ray2D {
   }
 
   /**
-   * Gets a point along the ray at a given distance
-   * @param distance - Distance from origin
-   * @returns Point at the given distance
+   * 获取射线上给定距离处的点
+   * @param distance - 从原点的距离
+   * @returns 给定距离处的点
    */
   getPoint(distance: number): Vector2 {
     return this.origin.add(this.direction.multiply(distance));
   }
 
   /**
-   * Intersects this ray with an AABB
+   * 此射线与 AABB 相交检测
    *
-   * Uses the slab method for efficient AABB-ray intersection
+   * 使用平板法进行高效的 AABB-射线相交检测
    *
-   * @param aabb - AABB to test
-   * @returns Hit information, or null if no intersection
+   * @param aabb - 要测试的 AABB
+   * @returns 命中信息，如果没有相交则返回 null
    */
   intersectAABB(aabb: AABB2D): RaycastHit | null {
-    // Slab method
+    // 平板法
     let tmin = 0;
     let tmax = Infinity;
     let normalAxis: 'x' | 'y' | null = null;
     let normalSign = 1;
 
-    // X axis
+    // X 轴
     if (Math.abs(this.direction.x) > 1e-10) {
       const invDirX = 1 / this.direction.x;
       let t1 = (aabb.minX - this.origin.x) * invDirX;
@@ -93,13 +92,13 @@ export class Ray2D {
 
       if (tmin > tmax) return null;
     } else {
-      // Ray parallel to X axis
+      // 射线平行于 X 轴
       if (this.origin.x < aabb.minX || this.origin.x > aabb.maxX) {
         return null;
       }
     }
 
-    // Y axis
+    // Y 轴
     if (Math.abs(this.direction.y) > 1e-10) {
       const invDirY = 1 / this.direction.y;
       let t1 = (aabb.minY - this.origin.y) * invDirY;
@@ -118,15 +117,15 @@ export class Ray2D {
 
       if (tmin > tmax) return null;
     } else {
-      // Ray parallel to Y axis
+      // 射线平行于 Y 轴
       if (this.origin.y < aabb.minY || this.origin.y > aabb.maxY) {
         return null;
       }
     }
 
-    // We have an intersection
+    // 存在相交
     if (tmin < 0) {
-      // Ray origin is inside AABB
+      // 射线原点在 AABB 内部
       return null;
     }
 
@@ -143,41 +142,41 @@ export class Ray2D {
   }
 
   /**
-   * Intersects this ray with a circle
+   * 此射线与圆形相交检测
    *
-   * @param circle - Circle to test
-   * @returns Hit information, or null if no intersection
+   * @param circle - 要测试的圆形
+   * @returns 命中信息，如果没有相交则返回 null
    */
   intersectCircle(circle: Circle2D): RaycastHit | null {
-    // Vector from ray origin to circle center
+    // 从射线原点到圆心的向量
     const oc = this.origin.subtract(circle.center);
 
-    // Quadratic equation coefficients: at^2 + bt + c = 0
-    const a = Vector2.dot(this.direction, this.direction); // Should be 1 (normalized)
+    // 二次方程系数：at^2 + bt + c = 0
+    const a = Vector2.dot(this.direction, this.direction); // 应该为 1（已归一化）
     const b = 2 * Vector2.dot(oc, this.direction);
     const c = Vector2.dot(oc, oc) - circle.radius * circle.radius;
 
-    // Discriminant
+    // 判别式
     const discriminant = b * b - 4 * a * c;
 
     if (discriminant < 0) {
-      // No intersection
+      // 没有相交
       return null;
     }
 
-    // Two solutions (entry and exit points)
+    // 两个解（进入点和退出点）
     const sqrtDiscriminant = Math.sqrt(discriminant);
     const t1 = (-b - sqrtDiscriminant) / (2 * a);
     const t2 = (-b + sqrtDiscriminant) / (2 * a);
 
-    // We want the closest positive t
+    // 我们需要最近的正 t 值
     let t: number;
     if (t1 >= 0) {
-      t = t1; // Entry point
+      t = t1; // 进入点
     } else if (t2 >= 0) {
-      t = t2; // Ray origin inside circle, use exit point
+      t = t2; // 射线原点在圆内，使用退出点
     } else {
-      // Both intersections behind ray origin
+      // 两个相交点都在射线原点之后
       return null;
     }
 
@@ -192,10 +191,10 @@ export class Ray2D {
   }
 
   /**
-   * Tests if this ray intersects an AABB (faster than full intersection)
-   * @param aabb - AABB to test
-   * @param maxDistance - Maximum ray distance (default: Infinity)
-   * @returns True if ray intersects AABB within maxDistance
+   * 测试此射线是否与 AABB 相交（比完整相交检测更快）
+   * @param aabb - 要测试的 AABB
+   * @param maxDistance - 最大射线距离（默认：Infinity）
+   * @returns 如果射线在 maxDistance 内与 AABB 相交则返回 true
    */
   intersectsAABB(aabb: AABB2D, maxDistance: number = Infinity): boolean {
     const hit = this.intersectAABB(aabb);
@@ -203,37 +202,37 @@ export class Ray2D {
   }
 
   /**
-   * Tests if this ray intersects a circle (faster than full intersection)
-   * @param circle - Circle to test
-   * @param maxDistance - Maximum ray distance (default: Infinity)
-   * @returns True if ray intersects circle within maxDistance
+   * 测试此射线是否与圆形相交（比完整相交检测更快）
+   * @param circle - 要测试的圆形
+   * @param maxDistance - 最大射线距离（默认：Infinity）
+   * @returns 如果射线在 maxDistance 内与圆形相交则返回 true
    */
   intersectsCircle(circle: Circle2D, maxDistance: number = Infinity): boolean {
     const hit = this.intersectCircle(circle);
     return hit !== null && hit.distance <= maxDistance;
   }
 
-  // === Utility Methods ===
+  // === 工具方法 ===
 
   /**
-   * Creates a copy of this ray
-   * @returns New ray with the same properties
+   * 创建此射线的副本
+   * @returns 具有相同属性的新射线
    */
   clone(): Ray2D {
     return new Ray2D(this.origin.clone(), this.direction.clone());
   }
 
   /**
-   * Returns a string representation of this ray
-   * @returns String in format "Ray(origin, direction)"
+   * 返回此射线的字符串表示
+   * @returns 格式为 "Ray(origin, direction)" 的字符串
    */
   toString(): string {
     return `Ray(origin: ${this.origin.toString()}, dir: ${this.direction.toString()})`;
   }
 
   /**
-   * Converts this ray to a plain object
-   * @returns Object with origin and direction properties
+   * 将此射线转换为普通对象
+   * @returns 具有 origin 和 direction 属性的对象
    */
   toJSON(): { origin: { x: number; y: number }; direction: { x: number; y: number } } {
     return {

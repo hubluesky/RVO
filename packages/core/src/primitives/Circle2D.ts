@@ -2,9 +2,9 @@ import { IVector2, Vector2 } from './Vector2';
 import { AABB2D } from './AABB2D';
 
 /**
- * 2D Circle
+ * 二维圆形
  *
- * Immutable value type representing a circle in 2D space
+ * 表示二维空间中圆形的不可变值类型
  *
  * @example
  * ```typescript
@@ -15,9 +15,9 @@ import { AABB2D } from './AABB2D';
  */
 export class Circle2D {
   /**
-   * Creates a new circle
-   * @param center - Circle center point
-   * @param radius - Circle radius (must be non-negative)
+   * 创建一个新圆形
+   * @param center - 圆心位置
+   * @param radius - 圆的半径（必须为非负数）
    */
   constructor(
     public readonly center: Vector2,
@@ -28,21 +28,21 @@ export class Circle2D {
     }
   }
 
-  // === Query Methods ===
+  // === 查询方法 ===
 
   /**
-   * Tests if this circle contains a point
-   * @param point - Point to test
-   * @returns True if point is inside or on the boundary
+   * 测试此圆形是否包含某个点
+   * @param point - 要测试的点
+   * @returns 如果点在圆内或边界上则返回 true
    */
   contains(point: IVector2): boolean {
     return Vector2.distanceSq(this.center, point) <= this.radius * this.radius;
   }
 
   /**
-   * Tests if this circle intersects another circle
-   * @param other - Other circle
-   * @returns True if circles overlap
+   * 测试此圆形是否与另一个圆形相交
+   * @param other - 另一个圆形
+   * @returns 如果圆形重叠则返回 true
    */
   intersects(other: Circle2D): boolean {
     const combinedRadius = this.radius + other.radius;
@@ -50,18 +50,18 @@ export class Circle2D {
   }
 
   /**
-   * Tests if this circle intersects an AABB
-   * @param aabb - AABB to test
-   * @returns True if circle and AABB overlap
+   * 测试此圆形是否与 AABB 相交
+   * @param aabb - 要测试的 AABB
+   * @returns 如果圆形和 AABB 重叠则返回 true
    */
   intersectsAABB(aabb: AABB2D): boolean {
     return aabb.intersectsCircle(this.center, this.radius);
   }
 
   /**
-   * Computes the squared distance from a point to the circle boundary
-   * @param point - Point to measure distance to
-   * @returns Squared distance (negative if inside circle)
+   * 计算从某个点到圆形边界的距离平方
+   * @param point - 要测量距离的点
+   * @returns 距离平方（如果在圆内则为负数）
    */
   distanceSqToBoundary(point: IVector2): number {
     const centerDistSq = Vector2.distanceSq(this.center, point);
@@ -71,9 +71,9 @@ export class Circle2D {
   }
 
   /**
-   * Returns the closest point on the circle boundary to a given point
-   * @param point - Reference point
-   * @returns Closest point on boundary
+   * 返回圆形边界上距离给定点最近的点
+   * @param point - 参考点
+   * @returns 边界上最近的点
    */
   closestPointOnBoundary(point: IVector2): Vector2 {
     const direction = new Vector2(
@@ -84,52 +84,52 @@ export class Circle2D {
     return this.center.add(direction.multiply(this.radius));
   }
 
-  // === Properties ===
+  // === 属性 ===
 
   /**
-   * Gets the area of this circle
+   * 获取此圆形的面积
    */
   get area(): number {
     return Math.PI * this.radius * this.radius;
   }
 
   /**
-   * Gets the circumference of this circle
+   * 获取此圆形的周长
    */
   get circumference(): number {
     return 2 * Math.PI * this.radius;
   }
 
   /**
-   * Gets the diameter of this circle
+   * 获取此圆形的直径
    */
   get diameter(): number {
     return 2 * this.radius;
   }
 
-  // === Transformation Methods ===
+  // === 变换方法 ===
 
   /**
-   * Converts this circle to an enclosing AABB
-   * @returns AABB that encloses this circle
+   * 将此圆形转换为包围的 AABB
+   * @returns 包围此圆形的 AABB
    */
   toAABB(): AABB2D {
     return AABB2D.fromCircle(this.center, this.radius);
   }
 
   /**
-   * Translates this circle by a given offset
-   * @param offset - Translation offset
-   * @returns New translated circle
+   * 通过给定偏移量平移此圆形
+   * @param offset - 平移偏移量
+   * @returns 平移后的新圆形
    */
   translate(offset: IVector2): Circle2D {
     return new Circle2D(this.center.add(offset), this.radius);
   }
 
   /**
-   * Scales this circle by a given factor
-   * @param scale - Scale factor (must be non-negative)
-   * @returns New scaled circle
+   * 按给定因子缩放此圆形
+   * @param scale - 缩放因子（必须为非负数）
+   * @returns 缩放后的新圆形
    */
   scale(scale: number): Circle2D {
     if (scale < 0) {
@@ -139,9 +139,9 @@ export class Circle2D {
   }
 
   /**
-   * Expands this circle by a given amount
-   * @param amount - Amount to expand radius (can be negative to shrink)
-   * @returns New expanded circle
+   * 按给定量扩展此圆形
+   * @param amount - 扩展半径的量（可以为负数以收缩）
+   * @returns 扩展后的新圆形
    */
   expand(amount: number): Circle2D {
     const newRadius = this.radius + amount;
@@ -151,21 +151,21 @@ export class Circle2D {
     return new Circle2D(this.center, newRadius);
   }
 
-  // === Utility Methods ===
+  // === 工具方法 ===
 
   /**
-   * Creates a copy of this circle
-   * @returns New circle with the same properties
+   * 创建此圆形的副本
+   * @returns 具有相同属性的新圆形
    */
   clone(): Circle2D {
     return new Circle2D(this.center.clone(), this.radius);
   }
 
   /**
-   * Checks if this circle equals another circle (within epsilon tolerance)
-   * @param other - Circle to compare
-   * @param epsilon - Tolerance (default: 1e-10)
-   * @returns True if circles are equal within tolerance
+   * 检查此圆形是否等于另一个圆形（在 epsilon 容差范围内）
+   * @param other - 要比较的圆形
+   * @param epsilon - 容差（默认：1e-10）
+   * @returns 如果圆形在容差范围内相等则返回 true
    */
   equals(other: Circle2D, epsilon: number = 1e-10): boolean {
     return this.center.equals(other.center, epsilon) &&
@@ -173,16 +173,16 @@ export class Circle2D {
   }
 
   /**
-   * Returns a string representation of this circle
-   * @returns String in format "Circle(center, radius)"
+   * 返回此圆形的字符串表示
+   * @returns 格式为 "Circle(center, radius)" 的字符串
    */
   toString(): string {
     return `Circle(${this.center.toString()}, r=${this.radius.toFixed(2)})`;
   }
 
   /**
-   * Converts this circle to a plain object
-   * @returns Object with center and radius properties
+   * 将此圆形转换为普通对象
+   * @returns 具有 center 和 radius 属性的对象
    */
   toJSON(): { center: { x: number; y: number }; radius: number } {
     return {

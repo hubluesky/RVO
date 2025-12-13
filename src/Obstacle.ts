@@ -1,7 +1,7 @@
 import { IVector2, Vector2 } from "./Vector2";
 
 /**
- * Defines static obstacles in the simulation.
+ * 定义模拟中的静态障碍物。
  */
 export class Obstacle {
     next: Obstacle;

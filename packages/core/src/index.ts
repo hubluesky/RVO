@@ -1,16 +1,16 @@
 /**
  * @spatial-index/core
  *
- * Core framework-agnostic spatial indexing primitives and interfaces
+ * 核心框架无关的空间索引基础类型和接口
  */
 
-// === Primitives ===
+// === 基础类型 ===
 export { IVector2, Vector2 } from './primitives/Vector2';
 export { AABB2D } from './primitives/AABB2D';
 export { Circle2D } from './primitives/Circle2D';
 export { Ray2D, RaycastHit } from './primitives/Ray2D';
 
-// === Interfaces ===
+// === 接口 ===
 export { IElementSemantics } from './interfaces/IElementSemantics';
 export {
   ISpatialIndex2D,
@@ -20,13 +20,13 @@ export {
 } from './interfaces/ISpatialIndex';
 export { IFilter } from './interfaces/IFilter';
 
-// === Semantics ===
+// === 语义 ===
 export { CircleSemantics } from './semantics/CircleSemantics';
 export { PointSemantics } from './semantics/PointSemantics';
 export { PropertySemantics } from './semantics/PropertySemantics';
 export { FunctionSemantics } from './semantics/FunctionSemantics';
 
-// === Filters ===
+// === 过滤器 ===
 export { PredicateFilter } from './filters/PredicateFilter';
 export { ExcludeFilter } from './filters/ExcludeFilter';
 export { CompositeFilter, OrCompositeFilter } from './filters/CompositeFilter';
