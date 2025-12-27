@@ -263,6 +263,8 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     const radiusSq = radius * radius;
     let count = 0;
 
+    // KdTree 节点 AABB 已包含元素半径（通过 semantics.getBounds），
+    // 所以搜索时只需要查询半径
     this.querySphereRecursive(0, center, radiusSq, (element) => {
       // 应用过滤器
       if (filter && !filter.test(element)) {

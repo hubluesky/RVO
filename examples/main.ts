@@ -117,6 +117,16 @@ export function setPreferredVelocities(simulator: Simulator, goals: Vector2[]): 
         if (goals[agentNo] == null) return;
         const position = simulator.getAgentPosition(agentNo);
         Vector2.subtract(__vecTemp, goals[agentNo], position);
+
+        // Normalize direction and scale to maxSpeed
+        const distSq = __vecTemp.lengthSqr();
+        if (distSq > 0.0001) {
+            const maxSpeed = simulator.getAgentMaxSpeed(agentNo);
+            const dist = Math.sqrt(distSq);
+            __vecTemp.x *= maxSpeed / dist;
+            __vecTemp.y *= maxSpeed / dist;
+        }
+
         simulator.setAgentPrefVelocity(agentNo, __vecTemp);
     });
 }

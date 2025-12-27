@@ -60,6 +60,7 @@ export default [{
     "BlockObstacleExample",
     "AvoidanceWeightExample",
     "LayerExample",
-    "QueryNearAgentExample"
+    "QueryNearAgentExample",
+    "StaticQueryAgentExample"
 ])
 ];

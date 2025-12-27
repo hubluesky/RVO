@@ -28,10 +28,8 @@ interface HashGridCell<TElement> {
 interface ElementEntry {
   /** 元素引用 */
   element: any;
-  /** 包含此元素的单元格的哈希值 */
-  cellHash: number;
-  /** 在单元格元素数组中的索引 */
-  indexInCell: number;
+  /** 包含此元素的所有单元格的哈希值 */
+  cellHashes: number[];
 }
 
 /**
@@ -193,22 +191,37 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
   // === ISpatialIndex2D 接口实现 ===
 
   insert(element: TElement): SpatialHandle {
-    const pos = this.getElementPosition(element);
-    const { cellX, cellY } = this.worldToCell(pos.x, pos.y);
-    const hash = this.computeHash(cellX, cellY);
-
-    const cell = this.getOrCreateCell(hash);
-    const indexInCell = cell.elements.length;
-
     const handle = this.nextHandle++;
+    const cellHashes: number[] = [];
 
-    cell.elements.push(element);
-    cell.handles.push(handle);
+    // 获取元素的 AABB 边界（包含半径）
+    const pos = this.getElementPosition(element);
+    const radius = this.semantics.getRadius(element);
+    const minX = pos.x - radius;
+    const maxX = pos.x + radius;
+    const minY = pos.y - radius;
+    const maxY = pos.y + radius;
+
+    // 计算覆盖的单元格范围
+    const minCellX = Math.floor(minX * this.invCellSize);
+    const maxCellX = Math.floor(maxX * this.invCellSize);
+    const minCellY = Math.floor(minY * this.invCellSize);
+    const maxCellY = Math.floor(maxY * this.invCellSize);
+
+    // 将元素添加到所有覆盖的单元格
+    for (let cy = minCellY; cy <= maxCellY; cy++) {
+      for (let cx = minCellX; cx <= maxCellX; cx++) {
+        const hash = this.computeHash(cx, cy);
+        const cell = this.getOrCreateCell(hash);
+        cell.elements.push(element);
+        cell.handles.push(handle);
+        cellHashes.push(hash);
+      }
+    }
 
     this.handleToEntry.set(handle, {
       element,
-      cellHash: hash,
-      indexInCell
+      cellHashes
     });
 
     this.elementCount++;
@@ -227,60 +240,63 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
     const entry = this.handleToEntry.get(handle);
     if (!entry) return;
 
-    const pos = this.getElementPosition(element);
-    const { cellX, cellY } = this.worldToCell(pos.x, pos.y);
-    const newHash = this.computeHash(cellX, cellY);
+    // 从所有旧单元格移除
+    this.removeFromAllCells(handle, entry.cellHashes);
 
     // 更新元素引用
     entry.element = element;
+    entry.cellHashes.length = 0;
 
-    // 如果仍在同一单元格中，直接原地更新元素
-    if (newHash === entry.cellHash) {
-      const cell = this.cells.get(entry.cellHash)!;
-      cell.elements[entry.indexInCell] = element;
-      return;
+    // 获取新的 AABB 边界
+    const pos = this.getElementPosition(element);
+    const radius = this.semantics.getRadius(element);
+    const minX = pos.x - radius;
+    const maxX = pos.x + radius;
+    const minY = pos.y - radius;
+    const maxY = pos.y + radius;
+
+    // 计算新的单元格范围
+    const minCellX = Math.floor(minX * this.invCellSize);
+    const maxCellX = Math.floor(maxX * this.invCellSize);
+    const minCellY = Math.floor(minY * this.invCellSize);
+    const maxCellY = Math.floor(maxY * this.invCellSize);
+
+    // 添加到所有新单元格
+    for (let cy = minCellY; cy <= maxCellY; cy++) {
+      for (let cx = minCellX; cx <= maxCellX; cx++) {
+        const hash = this.computeHash(cx, cy);
+        const cell = this.getOrCreateCell(hash);
+        cell.elements.push(element);
+        cell.handles.push(handle);
+        entry.cellHashes.push(hash);
+      }
     }
-
-    // 从旧单元格移除
-    this.removeFromCell(entry.cellHash, entry.indexInCell, handle);
-
-    // 添加到新单元格
-    const newCell = this.getOrCreateCell(newHash);
-    entry.cellHash = newHash;
-    entry.indexInCell = newCell.elements.length;
-
-    newCell.elements.push(element);
-    newCell.handles.push(handle);
   }
 
   /**
-   * 通过索引从单元格移除元素（内部方法）
+   * 从所有单元格移除元素（内部方法）
    */
-  private removeFromCell(hash: number, index: number, handle: SpatialHandle): void {
-    const cell = this.cells.get(hash);
-    if (!cell) return;
+  private removeFromAllCells(handle: SpatialHandle, cellHashes: number[]): void {
+    for (const hash of cellHashes) {
+      const cell = this.cells.get(hash);
+      if (!cell) continue;
 
-    const lastIndex = cell.elements.length - 1;
+      // 找到并移除元素
+      const index = cell.handles.indexOf(handle);
+      if (index === -1) continue;
 
-    if (index < lastIndex) {
-      // 与最后一个元素交换
-      cell.elements[index] = cell.elements[lastIndex];
-      cell.handles[index] = cell.handles[lastIndex];
-
-      // 更新被交换元素的条目
-      const swappedHandle = cell.handles[index];
-      const swappedEntry = this.handleToEntry.get(swappedHandle);
-      if (swappedEntry) {
-        swappedEntry.indexInCell = index;
+      const lastIndex = cell.elements.length - 1;
+      if (index < lastIndex) {
+        cell.elements[index] = cell.elements[lastIndex];
+        cell.handles[index] = cell.handles[lastIndex];
       }
-    }
+      cell.elements.pop();
+      cell.handles.pop();
 
-    cell.elements.pop();
-    cell.handles.pop();
-
-    // 移除空单元格以节省内存
-    if (cell.elements.length === 0) {
-      this.cells.delete(hash);
+      // 移除空单元格
+      if (cell.elements.length === 0) {
+        this.cells.delete(hash);
+      }
     }
   }
 
@@ -288,7 +304,7 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
     const entry = this.handleToEntry.get(handle);
     if (!entry) return false;
 
-    this.removeFromCell(entry.cellHash, entry.indexInCell, handle);
+    this.removeFromAllCells(handle, entry.cellHashes);
     this.handleToEntry.delete(handle);
     this.elementCount--;
     return true;
@@ -365,22 +381,25 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
     return count;
   }
 
+  // 用于去重的已访问句柄集合（可重用）
+  private visitedHandles = new Set<SpatialHandle>();
+
   querySphere(
     center: IVector2,
     radius: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
   ): number {
-    const radiusSq = radius * radius;
     let count = 0;
 
-    // 计算单元格范围（扩展一个单元格以覆盖边缘外的元素）
-    // cellSize 建议设置为 2 × 最大元素半径，所以扩展一个单元格可以覆盖大多数情况
-    const expandedRadius = radius + this.cellSize;
-    const minCellX = Math.floor((center.x - expandedRadius) * this.invCellSize);
-    const maxCellX = Math.floor((center.x + expandedRadius) * this.invCellSize);
-    const minCellY = Math.floor((center.y - expandedRadius) * this.invCellSize);
-    const maxCellY = Math.floor((center.y + expandedRadius) * this.invCellSize);
+    // 计算单元格范围（只需要查询半径，因为元素已按 AABB 插入多个单元格）
+    const minCellX = Math.floor((center.x - radius) * this.invCellSize);
+    const maxCellX = Math.floor((center.x + radius) * this.invCellSize);
+    const minCellY = Math.floor((center.y - radius) * this.invCellSize);
+    const maxCellY = Math.floor((center.y + radius) * this.invCellSize);
+
+    // 清空已访问集合
+    this.visitedHandles.clear();
 
     // 遍历所有可能重叠的单元格
     for (let cy = minCellY; cy <= maxCellY; cy++) {
@@ -391,6 +410,12 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
 
         // 检查单元格中的每个元素
         for (let i = 0; i < cell.elements.length; i++) {
+          const handle = cell.handles[i];
+
+          // 跳过已访问的元素（元素可能在多个单元格中）
+          if (this.visitedHandles.has(handle)) continue;
+          this.visitedHandles.add(handle);
+
           const element = cell.elements[i];
 
           // 应用过滤器

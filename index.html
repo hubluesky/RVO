@@ -650,6 +650,10 @@
                         <span class="icon">🔍</span>
                         <span class="label">Query Near Agent</span>
                     </button>
+                    <button class="sidebar-btn" onclick="runStaticQueryAgentExample(event)">
+                        <span class="icon">📍</span>
+                        <span class="label">Static Query Agent</span>
+                    </button>
                 </nav>
             </section>
 
@@ -769,7 +773,7 @@
 
     <script type="module">
         // Import visualization engine from main module
-        import { createVisualizationEngine } from './dist/examples/main.js';
+        import { createVisualizationEngine } from './dist/examples/main.js?v=2';
 
         // Import example setup functions
         import { setupCircleExample } from './dist/examples/CircleExample.js';
@@ -779,6 +783,7 @@
         import { setupAvoidenceWeightExample } from './dist/examples/AvoidanceWeightExample.js';
         import { setupLayerExample } from './dist/examples/LayerExample.js';
         import { setupQueryNearAgentExample } from './dist/examples/QueryNearAgentExample.js';
+        import { setupStaticQueryAgentExample } from './dist/examples/StaticQueryAgentExample.js';
 
         // ==================== Console Output Capture ====================
         const outputDiv = document.getElementById('output');
@@ -864,7 +869,8 @@
             'BlockObstacleExample': './examples/BlockObstacleExample.ts',
             'AvoidanceWeightExample': './examples/AvoidanceWeightExample.ts',
             'LayerExample': './examples/LayerExample.ts',
-            'QueryNearAgentExample': './examples/QueryNearAgentExample.ts'
+            'QueryNearAgentExample': './examples/QueryNearAgentExample.ts',
+            'StaticQueryAgentExample': './examples/StaticQueryAgentExample.ts'
         };
 
         let currentCodeContent = '';
@@ -1055,6 +1061,12 @@
             setActiveButton(event?.target?.closest('.sidebar-btn'));
             engine.startVisualization('Query Near Agent Example', setupQueryNearAgentExample);
             loadAndDisplayCode('QueryNearAgentExample', 'Query Near Agent Example');
+        };
+
+        window.runStaticQueryAgentExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
+            engine.startVisualization('Static Query Agent Example', setupStaticQueryAgentExample);
+            loadAndDisplayCode('StaticQueryAgentExample', 'Static Query Agent Example');
         };
 
         // Performance test functions
