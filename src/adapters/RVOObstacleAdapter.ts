@@ -1,0 +1,273 @@
+import { Obstacle } from '../Obstacle';
+import { Agent } from '../Agent';
+import { RVOMath } from '../RVOMath';
+import { IVector2, Vector2 } from '../Vector2';
+import { AABB2D } from '../../packages/core/src/primitives/AABB2D';
+import {
+  ILineSegmentSemantics,
+  LineSegment
+} from '../../packages/core/src/interfaces/ILineSegmentSemantics';
+import { IVisibilityIndex } from '../../packages/core/src/interfaces/IVisibilityIndex';
+import { BinarySpaceTree2D } from '../../packages/2d/src/algorithms/bsptree/BinarySpaceTree2D';
+import { LineSplit } from '../../packages/2d/src/algorithms/bsptree/strategies/LineSplit';
+
+// 可重用临时对象 (零 GC)
+const __reusableAABB = {
+  minX: 0, minY: 0, maxX: 0, maxY: 0
+} as AABB2D;
+
+/**
+ * RVO 障碍物语义
+ *
+ * 将 RVO Obstacle 适配到 ILineSegmentSemantics 接口。
+ * 障碍物是链表结构，每个节点表示一条边（从 point 到 next.point）。
+ */
+class RVOObstacleSemantics implements ILineSegmentSemantics<Obstacle> {
+
+  /**
+   * 获取障碍物边的包围盒
+   */
+  getBounds(obstacle: Obstacle): AABB2D {
+    const next = obstacle.next;
+    const p1 = obstacle.point;
+    const p2 = next.point;
+
+    ((__reusableAABB as any).minX) = Math.min(p1.x, p2.x);
+    ((__reusableAABB as any).minY) = Math.min(p1.y, p2.y);
+    ((__reusableAABB as any).maxX) = Math.max(p1.x, p2.x);
+    ((__reusableAABB as any).maxY) = Math.max(p1.y, p2.y);
+
+    return __reusableAABB;
+  }
+
+  /**
+   * 获取障碍物边的中心点
+   */
+  getPosition(obstacle: Obstacle): IVector2 {
+    const next = obstacle.next;
+    return {
+      x: (obstacle.point.x + next.point.x) * 0.5,
+      y: (obstacle.point.y + next.point.y) * 0.5
+    };
+  }
+
+  /**
+   * 获取障碍物的线段表示
+   */
+  getLineSegment(obstacle: Obstacle): LineSegment {
+    return {
+      start: obstacle.point,
+      end: obstacle.next.point
+    };
+  }
+
+  /**
+   * 获取障碍物边的方向
+   */
+  getDirection(obstacle: Obstacle): IVector2 {
+    return obstacle.direction;
+  }
+
+  /**
+   * 获取下一个障碍物边
+   */
+  getNext(obstacle: Obstacle): Obstacle | null {
+    return obstacle.next;
+  }
+
+  /**
+   * 获取上一个障碍物边
+   */
+  getPrevious(obstacle: Obstacle): Obstacle | null {
+    return obstacle.previous;
+  }
+
+  /**
+   * 检查是否是凸顶点
+   */
+  isConvex(obstacle: Obstacle): boolean {
+    return obstacle.convex;
+  }
+
+  /**
+   * 获取障碍物 ID
+   */
+  getId(obstacle: Obstacle): number {
+    return obstacle.id;
+  }
+
+  /**
+   * 获取障碍物层级
+   */
+  getLayer(obstacle: Obstacle): number {
+    return obstacle.layer;
+  }
+}
+
+/**
+ * RVO 障碍物空间索引适配器
+ *
+ * 使用 BinarySpaceTree2D + LineSplit 替代 ObstacleKdTree。
+ *
+ * **主要功能：**
+ * - 构建障碍物树
+ * - 计算代理的障碍物邻居
+ * - 可见性查询
+ *
+ * @example
+ * ```typescript
+ * const adapter = new RVOObstacleAdapter();
+ *
+ * // 构建树
+ * adapter.buildTree(obstacles);
+ *
+ * // 查询障碍物邻居
+ * adapter.computeObstacleNeighbors(agent, rangeSq);
+ *
+ * // 可见性查询
+ * const visible = adapter.queryVisibility(p1, p2, radius);
+ * ```
+ */
+export class RVOObstacleAdapter implements IVisibilityIndex {
+  private readonly semantics = new RVOObstacleSemantics();
+  private tree: BinarySpaceTree2D<Obstacle>;
+  private sourceObstacles: Obstacle[] = [];
+
+  constructor() {
+    // 创建分割元素工厂
+    const elementFactory = (
+      original: Obstacle,
+      splitPoint: IVector2,
+      isLeftPart: boolean
+    ): Obstacle => {
+      return this.createSplitObstacle(original, splitPoint, isLeftPart);
+    };
+
+    const strategy = new LineSplit<Obstacle>(this.semantics, elementFactory);
+
+    this.tree = new BinarySpaceTree2D<Obstacle>(
+      this.semantics,
+      strategy,
+      { maxLeafSize: 10 }
+    );
+  }
+
+  /**
+   * 创建分割后的障碍物片段
+   *
+   * 当障碍物跨越分割平面时，需要创建新的障碍物片段。
+   */
+  private createSplitObstacle(
+    original: Obstacle,
+    splitPoint: IVector2,
+    isLeftPart: boolean
+  ): Obstacle {
+    const newObstacle = new Obstacle(original.id, original.layer);
+    newObstacle.point = new Vector2(splitPoint.x, splitPoint.y);
+    newObstacle.previous = original;
+    newObstacle.next = original.next;
+    newObstacle.convex = true;
+    newObstacle.direction = original.direction;
+
+    // 更新链表
+    original.next.previous = newObstacle;
+    original.next = newObstacle;
+
+    // 添加到源数组
+    this.sourceObstacles.push(newObstacle);
+
+    return newObstacle;
+  }
+
+  /**
+   * 构建障碍物树
+   *
+   * @param obstacles - 障碍物列表
+   */
+  buildTree(obstacles: Obstacle[]): void {
+    this.sourceObstacles = obstacles;
+    this.tree.clear();
+
+    for (const obstacle of obstacles) {
+      this.tree.insert(obstacle);
+    }
+
+    this.tree.rebuild();
+  }
+
+  /**
+   * 计算代理的障碍物邻居
+   *
+   * 查询代理周围指定范围内的障碍物，并将它们添加到代理的邻居列表中。
+   *
+   * @param agent - 代理
+   * @param rangeSq - 搜索范围的平方
+   */
+  computeObstacleNeighbors(agent: Agent, rangeSq: number): void {
+    const radius = Math.sqrt(rangeSq);
+    const pos = agent.position;
+
+    // 使用 AABB 查询，因为 querySphere 使用点到中心点的距离，
+    // 而我们需要点到线段的距离
+    const queryBounds = new AABB2D(
+      pos.x - radius,
+      pos.y - radius,
+      pos.x + radius,
+      pos.y + radius
+    );
+
+    this.tree.queryBounds(
+      queryBounds,
+      (obstacle) => {
+        // 计算点到线段的实际距离
+        const distSq = RVOMath.distSqPointLineSegment(
+          obstacle.point,
+          obstacle.next.point,
+          pos
+        );
+
+        // 只处理在范围内的障碍物
+        if (distSq < rangeSq) {
+          // 检查代理是否在障碍物右侧 (可以看到障碍物)
+          const leftOf = this.leftOf(
+            obstacle.point,
+            obstacle.next.point,
+            pos
+          );
+
+          if (leftOf < 0) {
+            agent.insertObstacleNeighbor(obstacle, rangeSq);
+          }
+        }
+      }
+    );
+  }
+
+  /**
+   * 可见性查询
+   *
+   * 检查两点之间是否有障碍物阻挡。
+   *
+   * @param q1 - 第一个点
+   * @param q2 - 第二个点
+   * @param radius - 查询半径
+   * @returns 如果两点之间没有障碍物阻挡返回 true
+   */
+  queryVisibility(q1: IVector2, q2: IVector2, radius: number): boolean {
+    return this.tree.queryVisibility(q1, q2, radius);
+  }
+
+  /**
+   * 获取树的统计信息
+   */
+  getStats() {
+    return this.tree.getStats();
+  }
+
+  /**
+   * 计算点相对于线的有符号距离
+   */
+  private leftOf(a: IVector2, b: IVector2, c: IVector2): number {
+    return (a.x - c.x) * (b.y - a.y) - (a.y - c.y) * (b.x - a.x);
+  }
+}

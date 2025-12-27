@@ -1,10 +1,10 @@
-import { ObstacleKdTree } from "./KdTree";
 import { Line } from "./Line";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { Simulator } from "./Simulator";
 import { Vector2 } from "./Vector2";
 import { RVOSpatialIndexAdapter } from "./adapters/RVOSpatialIndexAdapter";
+import { RVOObstacleAdapter } from "./adapters/RVOObstacleAdapter";
 
 const __vecTemp1 = new Vector2();
 const __vecTemp2 = new Vector2();
@@ -43,10 +43,10 @@ export class Agent {
     /**
      * 计算此代理的邻居。
      */
-    public computeNeighbors(spatialIndex: RVOSpatialIndexAdapter, obstrcleTree: ObstacleKdTree): void {
+    public computeNeighbors(spatialIndex: RVOSpatialIndexAdapter, obstacleIndex: RVOObstacleAdapter): void {
         this.obstacleNeighbors.length = 0;
         let rangeSq = RVOMath.sqr(this.timeHorizonObst * this.maxSpeed + this.radius);
-        obstrcleTree.computeObstacleNeighbors(this, rangeSq);
+        obstacleIndex.computeObstacleNeighbors(this, rangeSq);
 
         this.agentNeighbors.length = 0;
         if (this.maxNeighbors > 0) {

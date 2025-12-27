@@ -19,12 +19,28 @@ export {
   SpatialIndexStats
 } from './interfaces/ISpatialIndex';
 export { IFilter } from './interfaces/IFilter';
+export {
+  ISplitStrategy,
+  SplitPlane,
+  SplitClassification,
+  SplitResult
+} from './interfaces/ISplitStrategy';
+export { IVisibilityIndex, isVisibilityIndex } from './interfaces/IVisibilityIndex';
+export {
+  ILineSegmentSemantics,
+  LineSegment,
+  isLineSegmentSemantics
+} from './interfaces/ILineSegmentSemantics';
 
 // === 语义 ===
 export { CircleSemantics } from './semantics/CircleSemantics';
 export { PointSemantics } from './semantics/PointSemantics';
 export { PropertySemantics } from './semantics/PropertySemantics';
 export { FunctionSemantics } from './semantics/FunctionSemantics';
+export {
+  LineSegmentSemantics,
+  MutableLineSegmentSemantics
+} from './semantics/LineSegmentSemantics';
 
 // === 过滤器 ===
 export { PredicateFilter } from './filters/PredicateFilter';

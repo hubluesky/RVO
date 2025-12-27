@@ -11,5 +11,14 @@ export * from '../../core/src/index';
 export { KdTree2D, KdTree2DConfig } from './algorithms/kdtree/KdTree2D';
 export { BinaryMinHeap } from './algorithms/kdtree/BinaryMinHeap';
 
+// === BSP 树 ===
+export {
+  BinarySpaceTree2D,
+  BinarySpaceTree2DConfig,
+  BspTreeNode
+} from './algorithms/bsptree/BinarySpaceTree2D';
+export { AxisAlignedSplit } from './algorithms/bsptree/strategies/AxisAlignedSplit';
+export { LineSplit, LineSplitElementFactory } from './algorithms/bsptree/strategies/LineSplit';
+
 // === 查询 ===
 export { SpatialQueries2D, QueryOptions } from './queries/SpatialQueries2D';

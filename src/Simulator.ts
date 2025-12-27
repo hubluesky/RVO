@@ -1,9 +1,9 @@
 import { Agent } from "./Agent";
-import { ObstacleKdTree } from "./KdTree";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { IVector2, Vector2 } from "./Vector2";
 import { RVOSpatialIndexAdapter, RVOSpatialIndexConfig } from "./adapters/RVOSpatialIndexAdapter";
+import { RVOObstacleAdapter } from "./adapters/RVOObstacleAdapter";
 
 /**
  * 模拟器配置
@@ -50,7 +50,7 @@ export interface SimulatorConfig {
 export class Simulator {
     private readonly agents: Array<Agent> = [];
     private readonly obstacles: Array<Obstacle> = [];
-    private obstrcleTree: ObstacleKdTree;
+    private obstacleIndex: RVOObstacleAdapter;
     private agentSpatialIndex: RVOSpatialIndexAdapter;
     private readonly config: SimulatorConfig;
 
@@ -242,7 +242,7 @@ export class Simulator {
     public clear(): void {
         this.agents.length = 0;
         this.agentSpatialIndex = new RVOSpatialIndexAdapter(this, this.config?.spatialIndex);
-        this.obstrcleTree = new ObstacleKdTree();
+        this.obstacleIndex = new RVOObstacleAdapter();
         this.obstacles.length = 0;
     }
 
@@ -275,7 +275,7 @@ export class Simulator {
         this.forEachAgent((agentNo) => {
             const agent = this.agents[agentNo];
             if (agent.isFreeze) return;
-            agent.computeNeighbors(this.agentSpatialIndex, this.obstrcleTree);
+            agent.computeNeighbors(this.agentSpatialIndex, this.obstacleIndex);
             agent.computeNewVelocity(timeStep);
         });
 
@@ -462,7 +462,7 @@ export class Simulator {
      * 在调用此函数后添加到模拟中的障碍物不会在模拟中被考虑。
      */
     public processObstacles(): void {
-        this.obstrcleTree.buildObstacleTree(this.obstacles);
+        this.obstacleIndex.buildTree(this.obstacles);
     }
 
     /**
@@ -475,7 +475,7 @@ export class Simulator {
      * 当障碍物尚未处理时返回true。
      */
     public queryVisibility(point1: IVector2, point2: IVector2, radius: number): boolean {
-        return this.obstrcleTree.queryVisibility(point1, point2, radius);
+        return this.obstacleIndex.queryVisibility(point1, point2, radius);
     }
 
     public queryNearAgent(point: IVector2, radius: number, callback: (angntId: number) => void): void {

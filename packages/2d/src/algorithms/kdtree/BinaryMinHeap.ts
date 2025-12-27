@@ -85,6 +85,20 @@ export class BinaryMinHeap<T> {
   }
 
   /**
+   * 将所有元素按优先级排序返回（堆顶元素在前）
+   * @returns 排序后的元素数组
+   */
+  toSortedArray(): T[] {
+    const result: T[] = [];
+    const tempHeap = new BinaryMinHeap<T>(this.compareFn);
+    tempHeap.heap = [...this.heap];
+    while (!tempHeap.isEmpty()) {
+      result.push(tempHeap.pop()!);
+    }
+    return result;
+  }
+
+  /**
    * 在堆中向上冒泡一个元素
    * @param index - 要向上冒泡的元素索引
    */

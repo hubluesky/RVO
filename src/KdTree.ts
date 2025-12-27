@@ -67,6 +67,25 @@ class ObstacleTreeNode {
     right: ObstacleTreeNode;
 };
 
+/**
+ * @deprecated 请使用 RVOObstacleAdapter 代替。
+ * 此类将在未来版本中移除。
+ *
+ * RVOObstacleAdapter 使用 BinarySpaceTree2D + LineSplit 提供相同功能，
+ * 同时与通用空间索引框架保持一致。
+ *
+ * @example
+ * ```typescript
+ * // 旧代码
+ * const tree = new ObstacleKdTree();
+ * tree.buildObstacleTree(obstacles);
+ *
+ * // 新代码
+ * import { RVOObstacleAdapter } from './adapters/RVOObstacleAdapter';
+ * const adapter = new RVOObstacleAdapter();
+ * adapter.buildTree(obstacles);
+ * ```
+ */
 export class ObstacleKdTree {
     private obstacleTree: ObstacleTreeNode;
 
