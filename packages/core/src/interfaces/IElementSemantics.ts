@@ -80,4 +80,17 @@ export interface IElementSemantics<TElement, TBounds> {
    * @returns 如果元素有效返回true，应跳过返回false
    */
   isValid?(element: TElement): boolean;
+
+  /**
+   * 获取元素的碰撞半径
+   *
+   * 用于精确的圆形查询检测。querySphere 将使用此半径
+   * 判断元素是否与查询圆相交，而非仅检查中心点。
+   *
+   * 对于非圆形元素，返回包围圆的半径。
+   *
+   * @param element - 要提取半径的元素
+   * @returns 元素的碰撞半径
+   */
+  getRadius(element: TElement): number;
 }

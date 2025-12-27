@@ -26,7 +26,7 @@ import { IElementSemantics } from '../interfaces/IElementSemantics';
  * const index = new KdTree2D(semantics);
  * ```
  */
-export class PropertySemantics<TElement extends { bounds: TBounds }, TBounds>
+export class PropertySemantics<TElement extends { bounds: TBounds; radius: number }, TBounds>
   implements IElementSemantics<TElement, TBounds> {
 
   /**
@@ -36,5 +36,14 @@ export class PropertySemantics<TElement extends { bounds: TBounds }, TBounds>
    */
   getBounds(element: TElement): TBounds {
     return element.bounds;
+  }
+
+  /**
+   * 从元素的 radius 属性提取半径
+   * @param element - 具有 radius 属性的元素
+   * @returns 元素的半径
+   */
+  getRadius(element: TElement): number {
+    return element.radius;
   }
 }

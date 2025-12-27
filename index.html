@@ -371,6 +371,23 @@
             box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
         }
 
+        .canvas-wrapper:fullscreen {
+            padding-bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-wrapper:fullscreen canvas {
+            position: static;
+            width: auto;
+            height: auto;
+        }
+
         canvas {
             position: absolute;
             top: 0;
@@ -929,6 +946,8 @@
         };
 
         // Toggle fullscreen
+        const originalCanvasSize = { width: 800, height: 600 };
+
         window.toggleFullscreen = function() {
             const wrapper = canvas.parentElement;
             if (!document.fullscreenElement) {
@@ -939,6 +958,21 @@
                 document.exitFullscreen();
             }
         };
+
+        // Handle fullscreen change
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                // Entering fullscreen - need to wait for layout to update
+                requestAnimationFrame(() => {
+                    const width = window.innerWidth;
+                    const height = window.innerHeight;
+                    engine.resize(width, height);
+                });
+            } else {
+                // Exiting fullscreen - restore original size
+                engine.resize(originalCanvasSize.width, originalCanvasSize.height);
+            }
+        });
 
         // Export output
         window.exportOutput = function() {

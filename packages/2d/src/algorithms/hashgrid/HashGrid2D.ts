@@ -374,11 +374,13 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
     const radiusSq = radius * radius;
     let count = 0;
 
-    // 计算单元格范围
-    const minCellX = Math.floor((center.x - radius) * this.invCellSize);
-    const maxCellX = Math.floor((center.x + radius) * this.invCellSize);
-    const minCellY = Math.floor((center.y - radius) * this.invCellSize);
-    const maxCellY = Math.floor((center.y + radius) * this.invCellSize);
+    // 计算单元格范围（扩展一个单元格以覆盖边缘外的元素）
+    // cellSize 建议设置为 2 × 最大元素半径，所以扩展一个单元格可以覆盖大多数情况
+    const expandedRadius = radius + this.cellSize;
+    const minCellX = Math.floor((center.x - expandedRadius) * this.invCellSize);
+    const maxCellX = Math.floor((center.x + expandedRadius) * this.invCellSize);
+    const minCellY = Math.floor((center.y - expandedRadius) * this.invCellSize);
+    const maxCellY = Math.floor((center.y + expandedRadius) * this.invCellSize);
 
     // 遍历所有可能重叠的单元格
     for (let cy = minCellY; cy <= maxCellY; cy++) {
@@ -403,7 +405,11 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
           const dy = pos.y - center.y;
           const distSq = dx * dx + dy * dy;
 
-          if (distSq <= radiusSq) {
+          // 使用合并半径检测相交
+          const elementRadius = this.semantics.getRadius(element);
+          const combinedRadius = radius + elementRadius;
+
+          if (distSq <= combinedRadius * combinedRadius) {
             const result = callback(element, distSq);
             count++;
 

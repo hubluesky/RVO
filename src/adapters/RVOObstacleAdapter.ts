@@ -101,6 +101,14 @@ class RVOObstacleSemantics implements ILineSegmentSemantics<Obstacle> {
   getLayer(obstacle: Obstacle): number {
     return obstacle.layer;
   }
+
+  /**
+   * 获取障碍物的半径
+   * 障碍物是线段，没有半径
+   */
+  getRadius(obstacle: Obstacle): number {
+    return 0;
+  }
 }
 
 /**

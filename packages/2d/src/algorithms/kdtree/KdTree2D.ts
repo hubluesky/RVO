@@ -279,7 +279,11 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
         ?? this.getBoundsCenter(element);
       const distSq = Vector2.squaredDistance(center, position);
 
-      if (distSq <= radiusSq) {
+      // 使用合并半径检测相交
+      const elementRadius = this.semantics.getRadius(element);
+      const combinedRadius = radius + elementRadius;
+
+      if (distSq <= combinedRadius * combinedRadius) {
         count++;
         const result = callback(element, distSq);
         if (result === false) {

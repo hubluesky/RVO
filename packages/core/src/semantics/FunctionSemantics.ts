@@ -36,10 +36,12 @@ export class FunctionSemantics<TElement, TBounds>
    * 创建基于函数的语义
    * @param boundsGetter - 提取边界的函数
    * @param positionGetter - 提取位置的可选函数
+   * @param radiusGetter - 提取半径的可选函数
    */
   constructor(
     private readonly boundsGetter: (element: TElement) => TBounds,
-    private readonly positionGetter?: (element: TElement) => IVector2
+    private readonly positionGetter?: (element: TElement) => IVector2,
+    private readonly radiusGetter?: (element: TElement) => number
   ) {}
 
   /**
@@ -58,5 +60,14 @@ export class FunctionSemantics<TElement, TBounds>
    */
   getPosition(element: TElement): IVector2 | undefined {
     return this.positionGetter?.(element);
+  }
+
+  /**
+   * 使用提供的函数提取半径
+   * @param element - 要提取半径的元素
+   * @returns 来自 radiusGetter 函数的半径，如果未提供则返回 0
+   */
+  getRadius(element: TElement): number {
+    return this.radiusGetter?.(element) ?? 0;
   }
 }

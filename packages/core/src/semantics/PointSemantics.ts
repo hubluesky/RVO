@@ -56,4 +56,13 @@ export class PointSemantics<TElement extends { position: IVector2 }>
   getPosition(element: TElement): IVector2 {
     return element.position;
   }
+
+  /**
+   * 点元素的半径
+   * @param element - 点元素
+   * @returns 0（点没有半径）
+   */
+  getRadius(element: TElement): number {
+    return 0;
+  }
 }

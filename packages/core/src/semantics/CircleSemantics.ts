@@ -46,4 +46,13 @@ export class CircleSemantics<TElement extends { position: IVector2; radius: numb
   getPosition(element: TElement): IVector2 {
     return element.position;
   }
+
+  /**
+   * 从圆形元素提取半径
+   * @param element - 具有 radius 的元素
+   * @returns 元素的半径
+   */
+  getRadius(element: TElement): number {
+    return element.radius;
+  }
 }

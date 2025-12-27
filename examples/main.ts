@@ -413,6 +413,23 @@ export class VisualizationEngine {
     isRunning(): boolean {
         return this.animationId !== null;
     }
+
+    /**
+     * Update canvas size and recalculate center
+     */
+    resize(width: number, height: number): void {
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.center.x = width / 2;
+        this.center.y = height / 2;
+    }
+
+    /**
+     * Get canvas center
+     */
+    getCenter(): Vector2 {
+        return this.center;
+    }
 }
 
 // ==================== Factory Function ====================
