@@ -2,16 +2,16 @@ import { Line } from "./Line";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { Simulator } from "./Simulator";
-import { IVector2, Vector2 } from "./Vector2";
+import { IVec2Like, Vec2 } from "../packages/core/src/primitives/Vector2";
 import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
 import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 
-const __vecTemp1 = new Vector2();
-const __vecTemp2 = new Vector2();
-const __vecTemp3 = new Vector2();
-const __vecTemp4 = new Vector2();
-const __vecTemp5 = new Vector2();
-const __vecTemp6 = new Vector2();
+const __vecTemp1 = new Vec2();
+const __vecTemp2 = new Vec2();
+const __vecTemp3 = new Vec2();
+const __vecTemp4 = new Vec2();
+const __vecTemp5 = new Vec2();
+const __vecTemp6 = new Vec2();
 
 class KeyValuePair<TKey, TValue> {
     public constructor(readonly key: TKey, readonly value: TValue) { }
@@ -24,9 +24,9 @@ export class Agent {
     private readonly agentNeighbors = new Array<KeyValuePair<number, Agent>>();
     private readonly obstacleNeighbors = new Array<KeyValuePair<number, Obstacle>>();
     private readonly orcaLines = new Array<Line>();
-    readonly position: Vector2 = new Vector2();
-    readonly prefVelocity: Vector2 = new Vector2();
-    readonly velocity: Vector2 = new Vector2();
+    readonly position: Vec2 = new Vec2();
+    readonly prefVelocity: Vec2 = new Vec2();
+    readonly velocity: Vec2 = new Vec2();
     radius: number = 0;
     maxSpeed: number = 0;
     timeHorizon: number = 0;
@@ -36,7 +36,7 @@ export class Agent {
     isFreeze: boolean = false;
     userData: any;
 
-    private newVelocity: Vector2 = new Vector2();
+    private newVelocity: Vec2 = new Vec2();
 
     public constructor(public readonly simulator: Simulator, public readonly id: number, public layer: number) { }
 
@@ -70,7 +70,7 @@ export class Agent {
             const radius = Math.sqrt(rangeSq);
 
             agentIndex.querySphere(
-                this.position as IVector2,
+                this.position as IVec2Like,
                 radius,
                 (neighbor, distSq) => {
                     if (neighbor === this) return;
@@ -100,8 +100,10 @@ export class Agent {
             let obstacle1 = this.obstacleNeighbors[i].value;
             let obstacle2 = obstacle1.next;
 
-            const relativePosition1 = Vector2.subtract(obstacle1.point, this.position, __vecTemp1);
-            const relativePosition2 = Vector2.subtract(obstacle2.point, this.position, __vecTemp2);
+            Vec2.subtract(__vecTemp1, obstacle1.point, this.position);
+            Vec2.subtract(__vecTemp2, obstacle2.point, this.position);
+            const relativePosition1 = __vecTemp1;
+            const relativePosition2 = __vecTemp2;
 
             /*
              * 检查障碍物的速度障碍是否已经被之前构建的障碍物ORCA线处理过。
@@ -110,8 +112,12 @@ export class Agent {
 
             for (let j = 0; j < this.orcaLines.length; ++j) {
                 const orcaLine = this.orcaLines[j];
-                if (Vector2.cross(Vector2.multiply(relativePosition1, invTimeHorizonObst, __vecTemp3).subtract(orcaLine.point), orcaLine.direction) - invTimeHorizonObst * this.radius >= -RVOMath.RVO_EPSILON &&
-                    Vector2.cross(Vector2.multiply(relativePosition2, invTimeHorizonObst, __vecTemp4).subtract(orcaLine.point), orcaLine.direction) - invTimeHorizonObst * this.radius >= -RVOMath.RVO_EPSILON) {
+                Vec2.multiplyScalar(__vecTemp3, relativePosition1, invTimeHorizonObst);
+                __vecTemp3.subtract(orcaLine.point);
+                Vec2.multiplyScalar(__vecTemp4, relativePosition2, invTimeHorizonObst);
+                __vecTemp4.subtract(orcaLine.point);
+                if (Vec2.cross(__vecTemp3, orcaLine.direction) - invTimeHorizonObst * this.radius >= -RVOMath.RVO_EPSILON &&
+                    Vec2.cross(__vecTemp4, orcaLine.direction) - invTimeHorizonObst * this.radius >= -RVOMath.RVO_EPSILON) {
                     alreadyCovered = true;
                     break;
                 }
@@ -121,15 +127,18 @@ export class Agent {
                 continue;
 
             /* 尚未被覆盖。检查碰撞。 */
-            const distSq1 = relativePosition1.lengthSq();
-            const distSq2 = relativePosition2.lengthSq();
+            const distSq1 = relativePosition1.lengthSqr();
+            const distSq2 = relativePosition2.lengthSqr();
 
             const radiusSq = RVOMath.sqr(this.radius);
 
-            const obstacleVector = Vector2.subtract(obstacle2.point, obstacle1.point, __vecTemp3);
-            const rp1n = Vector2.negate(relativePosition1, __vecTemp4);
-            const s = Vector2.dot(rp1n, obstacleVector) / obstacleVector.lengthSq();
-            const distSqLine = rp1n.subtract(obstacleVector.multiply(s)).lengthSq();
+            Vec2.subtract(__vecTemp3, obstacle2.point, obstacle1.point);
+            const obstacleVector = __vecTemp3;
+            Vec2.negate(__vecTemp4, relativePosition1);
+            const rp1n = __vecTemp4;
+            const s = Vec2.dot(rp1n, obstacleVector) / obstacleVector.lengthSqr();
+            Vec2.multiplyScalar(__vecTemp5, obstacleVector, s);
+            const distSqLine = Vec2.subtract(__vecTemp6, rp1n, __vecTemp5).lengthSqr();
 
             const line: Line = new Line();
             if (s < 0.0 && distSq1 <= radiusSq) {
@@ -145,7 +154,7 @@ export class Agent {
                 /*
                  * 与右顶点碰撞。如果非凸或将由相邻障碍物处理则忽略。
                  */
-                if (obstacle2.convex && Vector2.cross(relativePosition2, obstacle2.direction) >= 0.0) {
+                if (obstacle2.convex && Vec2.cross(relativePosition2, obstacle2.direction) >= 0.0) {
                     line.point.reset();
                     line.direction.reset(-relativePosition2.y, relativePosition2.x).normalize();
                     this.orcaLines.push(line);
@@ -165,7 +174,7 @@ export class Agent {
              * 当顶点非凸时，腿部延伸截止线。
              */
 
-            const leftLegDirection: Vector2 = __vecTemp3, rightLegDirection: Vector2 = __vecTemp4;
+            const leftLegDirection: Vec2 = __vecTemp3, rightLegDirection: Vec2 = __vecTemp4;
 
             if (s < 0.0 && distSqLine <= radiusSq) {
                 /*
@@ -231,31 +240,38 @@ export class Agent {
             let isLeftLegForeign = false;
             let isRightLegForeign = false;
 
-            const leftNeighborNegate = Vector2.negate(leftNeighbor.direction, __vecTemp1);
-            if (obstacle1.convex && Vector2.cross(leftLegDirection, leftNeighborNegate) >= 0.0) {
+            Vec2.negate(__vecTemp1, leftNeighbor.direction);
+            const leftNeighborNegate = __vecTemp1;
+            if (obstacle1.convex && Vec2.cross(leftLegDirection, leftNeighborNegate) >= 0.0) {
                 /* 左腿指向障碍物。 */
                 leftLegDirection.set(leftNeighborNegate);
                 isLeftLegForeign = true;
             }
 
-            if (obstacle2.convex && Vector2.cross(rightLegDirection, obstacle2.direction) <= 0.0) {
+            if (obstacle2.convex && Vec2.cross(rightLegDirection, obstacle2.direction) <= 0.0) {
                 /* 右腿指向障碍物。 */
                 rightLegDirection.set(obstacle2.direction);
                 isRightLegForeign = true;
             }
 
             /* 计算截止中心。 */
-            const leftCutOff = Vector2.subtract(obstacle1.point, this.position, __vecTemp1).multiply(invTimeHorizonObst);
-            const rightCutOff = Vector2.subtract(obstacle2.point, this.position, __vecTemp2).multiply(invTimeHorizonObst);
-            const cutOffVector = Vector2.subtract(rightCutOff, leftCutOff, __vecTemp5);
+            Vec2.subtract(__vecTemp1, obstacle1.point, this.position);
+            __vecTemp1.multiplyScalar(invTimeHorizonObst);
+            const leftCutOff = __vecTemp1;
+            Vec2.subtract(__vecTemp2, obstacle2.point, this.position);
+            __vecTemp2.multiplyScalar(invTimeHorizonObst);
+            const rightCutOff = __vecTemp2;
+            Vec2.subtract(__vecTemp5, rightCutOff, leftCutOff);
+            const cutOffVector = __vecTemp5;
 
             /* 将当前速度投影到速度障碍上。 */
 
             /* 检查当前速度是否投影在截止圆上。 */
-            const vslc = Vector2.subtract(this.velocity, leftCutOff, __vecTemp6);
-            const t = obstacle1 == obstacle2 ? 0.5 : Vector2.dot(vslc, cutOffVector) / cutOffVector.lengthSq();
-            const tLeft = Vector2.dot(vslc, leftLegDirection);
-            const tRight = Vector2.dot(vslc, rightLegDirection);
+            Vec2.subtract(__vecTemp6, this.velocity, leftCutOff);
+            const vslc = __vecTemp6;
+            const t = obstacle1 == obstacle2 ? 0.5 : Vec2.dot(vslc, cutOffVector) / cutOffVector.lengthSqr();
+            const tLeft = Vec2.dot(vslc, leftLegDirection);
+            const tRight = Vec2.dot(vslc, rightLegDirection);
 
             if ((t < 0.0 && tLeft < 0.0) || (obstacle1 == obstacle2 && tLeft < 0.0 && tRight < 0.0)) {
                 /* 投影到左截止圆上。 */
@@ -268,7 +284,8 @@ export class Agent {
                 continue;
             } else if (t > 1.0 && tRight < 0.0) {
                 /* 投影到右截止圆上。 */
-                const vsrc = Vector2.subtract(this.velocity, rightCutOff, __vecTemp6);
+                Vec2.subtract(__vecTemp6, this.velocity, rightCutOff);
+                const vsrc = __vecTemp6;
                 const unitW = vsrc.normalize();
 
                 line.direction.reset(unitW.y, -unitW.x);
@@ -281,9 +298,33 @@ export class Agent {
             /*
              * 投影到左腿、右腿或截止线上，取距离速度最近的。
              */
-            const distSqCutoff = (t < 0.0 || t > 1.0 || obstacle1 == obstacle2) ? Number.MAX_VALUE : Vector2.subtract(this.velocity, cutOffVector.multiply(t).add(leftCutOff), __vecTemp5).lengthSq();
-            const distSqLeft = tLeft < 0.0 ? Number.MAX_VALUE : Vector2.subtract(this.velocity, Vector2.multiply(leftLegDirection, tLeft, __vecTemp5).add(leftCutOff), __vecTemp5).lengthSq();
-            const distSqRight = tRight < 0.0 ? Number.MAX_VALUE : Vector2.subtract(this.velocity, Vector2.multiply(rightLegDirection, tRight, __vecTemp5).add(rightCutOff), __vecTemp5).lengthSq();
+            let distSqCutoff: number;
+            if (t < 0.0 || t > 1.0 || obstacle1 == obstacle2) {
+                distSqCutoff = Number.MAX_VALUE;
+            } else {
+                Vec2.multiplyScalar(__vecTemp5, cutOffVector, t);
+                __vecTemp5.add(leftCutOff);
+                Vec2.subtract(__vecTemp5, this.velocity, __vecTemp5);
+                distSqCutoff = __vecTemp5.lengthSqr();
+            }
+            let distSqLeft: number;
+            if (tLeft < 0.0) {
+                distSqLeft = Number.MAX_VALUE;
+            } else {
+                Vec2.multiplyScalar(__vecTemp5, leftLegDirection, tLeft);
+                __vecTemp5.add(leftCutOff);
+                Vec2.subtract(__vecTemp5, this.velocity, __vecTemp5);
+                distSqLeft = __vecTemp5.lengthSqr();
+            }
+            let distSqRight: number;
+            if (tRight < 0.0) {
+                distSqRight = Number.MAX_VALUE;
+            } else {
+                Vec2.multiplyScalar(__vecTemp5, rightLegDirection, tRight);
+                __vecTemp5.add(rightCutOff);
+                Vec2.subtract(__vecTemp5, this.velocity, __vecTemp5);
+                distSqRight = __vecTemp5.lengthSqr();
+            }
 
             if (distSqCutoff <= distSqLeft && distSqCutoff <= distSqRight) {
                 /* 投影到截止线上。 */
@@ -321,22 +362,26 @@ export class Agent {
         for (let i = 0; i < this.agentNeighbors.length; ++i) {
             const other = this.agentNeighbors[i].value;
 
-            const relativePosition = Vector2.subtract(other.position, this.position, __vecTemp1);
-            const relativeVelocity = Vector2.subtract(this.velocity, other.velocity, __vecTemp2);
-            const distSq = relativePosition.lengthSq();
+            Vec2.subtract(__vecTemp1, other.position, this.position);
+            const relativePosition = __vecTemp1;
+            Vec2.subtract(__vecTemp2, this.velocity, other.velocity);
+            const relativeVelocity = __vecTemp2;
+            const distSq = relativePosition.lengthSqr();
             const combinedRadius = this.radius + other.radius;
             const combinedRadiusSq = RVOMath.sqr(combinedRadius);
 
             const line: Line = new Line();
-            let u: Vector2;
+            let u: Vec2;
 
             if (distSq > combinedRadiusSq) {
                 /* 无碰撞。 */
-                const w: Vector2 = Vector2.subtract(relativeVelocity, Vector2.multiply(relativePosition, invTimeHorizon, __vecTemp3), __vecTemp3);
+                Vec2.multiplyScalar(__vecTemp3, relativePosition, invTimeHorizon);
+                Vec2.subtract(__vecTemp3, relativeVelocity, __vecTemp3);
+                const w: Vec2 = __vecTemp3;
 
                 /* 从截止中心到相对速度的向量。 */
-                const wLengthSq = w.lengthSq();
-                const dotProduct1 = Vector2.dot(w, relativePosition);
+                const wLengthSq = w.lengthSqr();
+                const dotProduct1 = Vec2.dot(w, relativePosition);
 
                 if (dotProduct1 < 0.0 && RVOMath.sqr(dotProduct1) > combinedRadiusSq * wLengthSq) {
                     /* 投影到截止圆上。 */
@@ -345,12 +390,13 @@ export class Agent {
                     const unitW = w.divide(wLength);
 
                     line.direction.reset(unitW.y, -unitW.x);
-                    u = Vector2.multiply(unitW, combinedRadius * invTimeHorizon - wLength, __vecTemp3);
+                    Vec2.multiplyScalar(__vecTemp3, unitW, combinedRadius * invTimeHorizon - wLength);
+                    u = __vecTemp3;
                 } else {
                     /* 投影到腿部。 */
                     const leg = Math.sqrt(distSq - combinedRadiusSq);
 
-                    if (Vector2.cross(relativePosition, w) > 0.0) {
+                    if (Vec2.cross(relativePosition, w) > 0.0) {
                         /* 投影到左腿。 */
                         line.direction.reset(relativePosition.x * leg - relativePosition.y * combinedRadius, relativePosition.x * combinedRadius + relativePosition.y * leg);
 
@@ -359,28 +405,34 @@ export class Agent {
                         line.direction.reset(relativePosition.x * leg + relativePosition.y * combinedRadius, -relativePosition.x * combinedRadius + relativePosition.y * leg).negate();
                     }
 
-                    line.direction = Vector2.divide(line.direction, distSq, line.direction);
+                    Vec2.multiplyScalar(line.direction, line.direction, 1 / distSq);
 
-                    const dotProduct2 = Vector2.dot(relativeVelocity, line.direction);
-                    u = Vector2.multiply(line.direction, dotProduct2, __vecTemp3).subtract(relativeVelocity);
+                    const dotProduct2 = Vec2.dot(relativeVelocity, line.direction);
+                    Vec2.multiplyScalar(__vecTemp3, line.direction, dotProduct2);
+                    __vecTemp3.subtract(relativeVelocity);
+                    u = __vecTemp3;
                 }
             } else {
                 /* 发生碰撞。投影到时间步长的截止圆上。 */
                 const invTimeStep = 1.0 / timeStep;
 
                 /* 从截止中心到相对速度的向量。 */
-                const w = Vector2.subtract(relativeVelocity, Vector2.multiply(relativePosition, invTimeStep, __vecTemp3), __vecTemp3);
+                Vec2.multiplyScalar(__vecTemp3, relativePosition, invTimeStep);
+                Vec2.subtract(__vecTemp3, relativeVelocity, __vecTemp3);
+                const w = __vecTemp3;
                 const wLength = w.length();
                 if (wLength == 0) continue;
                 const unitW = w.divide(wLength);
 
                 line.direction.reset(unitW.y, -unitW.x);
-                u = Vector2.multiply(unitW, combinedRadius * invTimeStep - wLength, __vecTemp3);
+                Vec2.multiplyScalar(__vecTemp3, unitW, combinedRadius * invTimeStep - wLength);
+                u = __vecTemp3;
             }
 
-            // Vector2.add(this.velocity, u.multiply(0.5), line.point);
+            // Vec2.add(this.velocity, u.multiply(0.5), line.point);
             const avoidenceWeight = other.isFreeze ? 1 : this.getAvoidenceWeight(other.avoidenceWeight);
-            Vector2.add(this.velocity, u.multiply(avoidenceWeight), line.point);
+            u.multiplyScalar(avoidenceWeight);
+            Vec2.add(line.point, this.velocity, u);
             this.orcaLines.push(line);
         }
 
@@ -398,7 +450,7 @@ export class Agent {
      * @returns 更新后的 rangeSq。
      */
     private insertAgentNeighbor(agent: Agent, rangeSq: number): number {
-        const distSq = Vector2.distanceSq(this.position, agent.position);
+        const distSq = Vec2.squaredDistance(this.position, agent.position);
         const radiusSq = RVOMath.sqr(this.radius + agent.radius);
         if (distSq - radiusSq >= rangeSq) return rangeSq;
 
@@ -454,7 +506,8 @@ export class Agent {
      */
     public update(timeStep: number) {
         this.velocity.set(this.newVelocity);
-        this.position.add(Vector2.multiply(this.velocity, timeStep, __vecTemp1));
+        Vec2.multiplyScalar(__vecTemp1, this.velocity, timeStep);
+        this.position.add(__vecTemp1);
         this.prefVelocity.reset();
     }
 
@@ -469,10 +522,10 @@ export class Agent {
      * @param result 线性规划结果的引用。
      * @returns 如果成功则返回速度。
      */
-    private linearProgram1(lines: Array<Line>, lineNo: number, radius: number, optVelocity: Vector2, directionOpt: boolean): Vector2 {
+    private linearProgram1(lines: Array<Line>, lineNo: number, radius: number, optVelocity: Vec2, directionOpt: boolean): Vec2 {
         const lineNoDirection = lines[lineNo].direction, lineNoPoint = lines[lineNo].point;
-        const dotProduct = Vector2.dot(lineNoPoint, lineNoDirection);
-        const discriminant = RVOMath.sqr(dotProduct) + RVOMath.sqr(radius) - lineNoPoint.lengthSq();
+        const dotProduct = Vec2.dot(lineNoPoint, lineNoDirection);
+        const discriminant = RVOMath.sqr(dotProduct) + RVOMath.sqr(radius) - lineNoPoint.lengthSqr();
 
         /* 最大速度圆完全使直线lineNo失效。 */
         if (discriminant < 0.0)
@@ -483,8 +536,9 @@ export class Agent {
         let tRight = -dotProduct + sqrtDiscriminant;
 
         for (let i = 0; i < lineNo; ++i) {
-            const denominator = Vector2.cross(lineNoDirection, lines[i].direction);
-            const numerator = Vector2.cross(lines[i].direction, Vector2.subtract(lineNoPoint, lines[i].point, __vecTemp1));
+            const denominator = Vec2.cross(lineNoDirection, lines[i].direction);
+            Vec2.subtract(__vecTemp1, lineNoPoint, lines[i].point);
+            const numerator = Vec2.cross(lines[i].direction, __vecTemp1);
 
             if (Math.abs(denominator) <= RVOMath.RVO_EPSILON) {
                 /* 直线lineNo和i（几乎）平行。 */
@@ -507,33 +561,39 @@ export class Agent {
                 return null;
         }
 
-        let vector: Vector2;
+        let vector: Vec2;
         if (directionOpt) {
             /* 优化方向。 */
-            if (Vector2.dot(optVelocity, lineNoDirection) > 0.0) {
+            if (Vec2.dot(optVelocity, lineNoDirection) > 0.0) {
                 /* 取右极值。 */
-                vector = Vector2.multiply(lineNoDirection, tRight, __vecTemp1).add(lineNoPoint);
+                Vec2.multiplyScalar(__vecTemp1, lineNoDirection, tRight);
+                vector = __vecTemp1.add(lineNoPoint);
             } else {
                 /* 取左极值。 */
-                vector = Vector2.multiply(lineNoDirection, tLeft, __vecTemp1).add(lineNoPoint);
+                Vec2.multiplyScalar(__vecTemp1, lineNoDirection, tLeft);
+                vector = __vecTemp1.add(lineNoPoint);
             }
         } else {
             /* 优化最近点。 */
-            let t = Vector2.dot(lineNoDirection, Vector2.subtract(optVelocity, lineNoPoint, __vecTemp1));
+            Vec2.subtract(__vecTemp1, optVelocity, lineNoPoint);
+            let t = Vec2.dot(lineNoDirection, __vecTemp1);
             // console.assert(tLeft <= 0 && tRight >= 0, tLeft, tRight, t);
             if (t < tLeft) {
-                vector = Vector2.multiply(lineNoDirection, tLeft, __vecTemp1).add(lineNoPoint);
+                Vec2.multiplyScalar(__vecTemp1, lineNoDirection, tLeft);
+                vector = __vecTemp1.add(lineNoPoint);
             } else if (t > tRight) {
-                vector = Vector2.multiply(lineNoDirection, tRight, __vecTemp1).add(lineNoPoint);
+                Vec2.multiplyScalar(__vecTemp1, lineNoDirection, tRight);
+                vector = __vecTemp1.add(lineNoPoint);
             } else {
                 // const tCenter = (tLeft + tRight) * 0.5;
                 // const tMin = (tRight - tCenter) * 0.5;
                 // if (t > tCenter - tMin && t < tCenter + tMin)
-                //     t = Vector2.dot(optVelocity, lineNoDirection) > 0.0 ? tMin : -tMin;
+                //     t = Vec2.dot(optVelocity, lineNoDirection) > 0.0 ? tMin : -tMin;
                 // t = t > 0 ? t * Math.abs(tRight) : t * Math.abs(tLeft);
                 // 修复：当t为0时，会导致移动速度为0，角色卡死。
                 if (t == 0) t = RVOMath.RVO_EPSILON;
-                vector = Vector2.multiply(lineNoDirection, t, __vecTemp1).add(lineNoPoint);
+                Vec2.multiplyScalar(__vecTemp1, lineNoDirection, t);
+                vector = __vecTemp1.add(lineNoPoint);
             }
         }
         return vector;
@@ -548,24 +608,27 @@ export class Agent {
      * @returns 失败时返回失败的直线编号，成功时返回直线总数。
      * 线性规划结果的引用。
      */
-    private linearProgram2(lines: Array<Line>, radius: number, optVelocity: Vector2, directionOpt: boolean): { count: number, result: Vector2 } {
-        let result: Vector2;
+    private linearProgram2(lines: Array<Line>, radius: number, optVelocity: Vec2, directionOpt: boolean): { count: number, result: Vec2 } {
+        let result: Vec2;
         if (directionOpt) {
             /*
              * 优化方向。注意此时优化速度为单位长度。
              */
-            result = Vector2.multiply(optVelocity, radius, __vecTemp5);
-        } else if (optVelocity.lengthSq() > RVOMath.sqr(radius)) {
+            Vec2.multiplyScalar(__vecTemp5, optVelocity, radius);
+            result = __vecTemp5;
+        } else if (optVelocity.lengthSqr() > RVOMath.sqr(radius)) {
             /* 优化最近点且在圆外。 */
-            result = Vector2.normalize(optVelocity, __vecTemp5).multiply(radius);
+            Vec2.normalize(__vecTemp5, optVelocity);
+            result = __vecTemp5.multiplyScalar(radius);
         } else {
             /* 优化最近点且在圆内。 */
             result = __vecTemp5.set(optVelocity);
         }
 
         for (let i = 0; i < lines.length; ++i) {
-            const lpr = Vector2.subtract(lines[i].point, result, __vecTemp6);
-            if (Vector2.cross(lines[i].direction, lpr) > 0.0) {
+            Vec2.subtract(__vecTemp6, lines[i].point, result);
+            const lpr = __vecTemp6;
+            if (Vec2.cross(lines[i].direction, lpr) > 0.0) {
                 /* 结果不满足约束i。计算新的最优结果。 */
                 // const tempResult = result;
                 const tempResult = this.linearProgram1(lines, i, radius, optVelocity, directionOpt);
@@ -586,11 +649,12 @@ export class Agent {
      * @param radius 圆形约束的半径。
      * @param result 线性规划结果的引用。
      */
-    private linearProgram3(lines: Array<Line>, numObstLines: number, beginLine: number, radius: number, result: Vector2): Vector2 {
+    private linearProgram3(lines: Array<Line>, numObstLines: number, beginLine: number, radius: number, result: Vec2): Vec2 {
         let distance = 0.0;
 
         for (let i = beginLine; i < lines.length; ++i) {
-            if (Vector2.cross(lines[i].direction, Vector2.subtract(lines[i].point, result, __vecTemp4)) > distance) {
+            Vec2.subtract(__vecTemp4, lines[i].point, result);
+            if (Vec2.cross(lines[i].direction, __vecTemp4) > distance) {
                 /* 结果不满足直线i的约束。 */
                 const projLines = new Array<Line>();
                 for (let ii = 0; ii < numObstLines; ++ii) {
@@ -600,22 +664,27 @@ export class Agent {
                 for (let j = numObstLines; j < i; ++j) {
                     const line: Line = new Line();
 
-                    const determinant = Vector2.cross(lines[i].direction, lines[j].direction);
+                    const determinant = Vec2.cross(lines[i].direction, lines[j].direction);
 
                     if (Math.abs(determinant) <= RVOMath.RVO_EPSILON) {
                         /* 直线i和直线j平行。 */
-                        if (Vector2.dot(lines[i].direction, lines[j].direction) > 0.0) {
+                        if (Vec2.dot(lines[i].direction, lines[j].direction) > 0.0) {
                             /* 直线i和直线j指向相同方向。 */
                             continue;
                         } else {
                             /* 直线i和直线j指向相反方向。 */
-                            Vector2.add(lines[i].point, lines[j].point, line.point).multiply(0.5);
+                            Vec2.add(line.point, lines[i].point, lines[j].point);
+                            line.point.multiplyScalar(0.5);
                         }
                     } else {
-                        Vector2.add(lines[i].point, Vector2.multiply(lines[i].direction, Vector2.cross(lines[j].direction, Vector2.subtract(lines[i].point, lines[j].point, line.point)) / determinant, line.point), line.point);
+                        Vec2.subtract(line.point, lines[i].point, lines[j].point);
+                        const crossVal = Vec2.cross(lines[j].direction, line.point) / determinant;
+                        Vec2.multiplyScalar(line.point, lines[i].direction, crossVal);
+                        Vec2.add(line.point, lines[i].point, line.point);
                     }
 
-                    Vector2.subtract(lines[j].direction, lines[i].direction, line.direction).normalize();
+                    Vec2.subtract(line.direction, lines[j].direction, lines[i].direction);
+                    line.direction.normalize();
                     projLines.push(line);
                 }
 
@@ -629,7 +698,8 @@ export class Agent {
                     result.set(results.result);
                 }
 
-                distance = Vector2.cross(lines[i].direction, Vector2.subtract(lines[i].point, result, __vecTemp4));
+                Vec2.subtract(__vecTemp4, lines[i].point, result);
+                distance = Vec2.cross(lines[i].direction, __vecTemp4);
             }
         }
         return result;

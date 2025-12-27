@@ -354,7 +354,7 @@ export class AABB2D {
    */
   scale(scale: number): AABB2D {
     const center = this.center;
-    const extents = this.extents.multiply(scale);
+    const extents = this.extents.multiplyScalar(scale);
     return AABB2D.fromCenterExtents(center, extents);
   }
 

@@ -1,4 +1,5 @@
 import { Simulator, Vector2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
  * Block Example - 方块示例
@@ -8,19 +9,7 @@ import { Simulator, Vector2 } from "rvo";
  * - 代理需要绕过障碍物到达对角位置
  */
 
-enum Layer {
-    Layer1 = 0,
-    Layer2 = 1,
-    Layer3 = 2,
-    Layer4 = 3,
-}
-
-interface AgentRender {
-    id: number;
-    color: string;
-}
-
-export function setupBlockExample(simulator: Simulator) {
+export function setupBlockExample(simulator: Simulator): ExampleSetupResult {
     const goals: Vector2[] = [];
     const radius = 5;
     const agentRender: AgentRender[] = [];

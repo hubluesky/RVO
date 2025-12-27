@@ -1,4 +1,5 @@
 import { Simulator, Vector2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
  * Layer Example - 图层示例
@@ -9,19 +10,7 @@ import { Simulator, Vector2 } from "rvo";
  * - 由于图层不冲突，代理可以直接穿过障碍物
  */
 
-enum Layer {
-    Layer1 = 0,
-    Layer2 = 1,
-    Layer3 = 2,
-    Layer4 = 3,
-}
-
-interface AgentRender {
-    id: number;
-    color: string;
-}
-
-export function setupLayerExample(simulator: Simulator) {
+export function setupLayerExample(simulator: Simulator): ExampleSetupResult {
     const goals: Vector2[] = [];
     const radius = 20;
     const agentRender: AgentRender[] = [];

@@ -1,4 +1,5 @@
 import { Simulator, Vector2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
  * Circle Obstacle Example - 圆形障碍示例
@@ -8,19 +9,7 @@ import { Simulator, Vector2 } from "rvo";
  * - 代理从外围向中心移动，需要绕过障碍物
  */
 
-enum Layer {
-    Layer1 = 0,
-    Layer2 = 1,
-    Layer3 = 2,
-    Layer4 = 3,
-}
-
-interface AgentRender {
-    id: number;
-    color: string;
-}
-
-export function setupCircleObstacleExample(simulator: Simulator) {
+export function setupCircleObstacleExample(simulator: Simulator): ExampleSetupResult {
     const goals: Vector2[] = [];
     const radius = 10;
     const agentRender: AgentRender[] = [];

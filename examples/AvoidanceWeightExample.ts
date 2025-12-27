@@ -1,4 +1,5 @@
 import { Simulator, Vector2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
  * Avoidance Weight Example - 避让权重示例
@@ -8,19 +9,7 @@ import { Simulator, Vector2 } from "rvo";
  * - 青色代理: 避让权重 0.0 (不避让，直线前进)
  */
 
-enum Layer {
-    Layer1 = 0,
-    Layer2 = 1,
-    Layer3 = 2,
-    Layer4 = 3,
-}
-
-interface AgentRender {
-    id: number;
-    color: string;
-}
-
-export function setupAvoidenceWeightExample(simulator: Simulator) {
+export function setupAvoidenceWeightExample(simulator: Simulator): ExampleSetupResult {
     const goals: Vector2[] = [];
     const radius = 20;
     const agentRender: AgentRender[] = [];

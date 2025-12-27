@@ -52,6 +52,8 @@ export default [{
 },
 // Example configs with external rvo module
 ...createExampleConfigs([
+    "types",
+    "main",
     "CircleExample",
     "BlockExample",
     "CircleObstacleExample",

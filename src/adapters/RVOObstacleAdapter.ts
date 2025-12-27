@@ -1,6 +1,6 @@
 import { Obstacle } from '../Obstacle';
 import { RVOMath } from '../RVOMath';
-import { IVector2, Vector2 } from '../Vector2';
+import { IVec2Like, Vec2 } from '../../packages/core/src/primitives/Vector2';
 import { AABB2D } from '../../packages/core/src/primitives/AABB2D';
 import {
   ILineSegmentSemantics,
@@ -42,7 +42,7 @@ class RVOObstacleSemantics implements ILineSegmentSemantics<Obstacle> {
   /**
    * 获取障碍物边的中心点
    */
-  getPosition(obstacle: Obstacle): IVector2 {
+  getPosition(obstacle: Obstacle): IVec2Like {
     const next = obstacle.next;
     return {
       x: (obstacle.point.x + next.point.x) * 0.5,
@@ -63,7 +63,7 @@ class RVOObstacleSemantics implements ILineSegmentSemantics<Obstacle> {
   /**
    * 获取障碍物边的方向
    */
-  getDirection(obstacle: Obstacle): IVector2 {
+  getDirection(obstacle: Obstacle): IVec2Like {
     return obstacle.direction;
   }
 
@@ -138,7 +138,7 @@ export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
     // 创建分割元素工厂
     const elementFactory = (
       original: Obstacle,
-      splitPoint: IVector2,
+      splitPoint: IVec2Like,
       isLeftPart: boolean
     ): Obstacle => {
       return this.createSplitObstacle(original, splitPoint, isLeftPart);
@@ -160,11 +160,11 @@ export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
    */
   private createSplitObstacle(
     original: Obstacle,
-    splitPoint: IVector2,
+    splitPoint: IVec2Like,
     isLeftPart: boolean
   ): Obstacle {
     const newObstacle = new Obstacle(original.id, original.layer);
-    newObstacle.point = new Vector2(splitPoint.x, splitPoint.y);
+    newObstacle.point = new Vec2(splitPoint.x, splitPoint.y);
     newObstacle.previous = original;
     newObstacle.next = original.next;
     newObstacle.convex = true;
@@ -204,7 +204,7 @@ export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
    * @param callback - 障碍物邻居回调
    */
   queryObstacleNeighbors(
-    position: IVector2,
+    position: IVec2Like,
     rangeSq: number,
     callback: (obstacle: Obstacle, distSq: number) => void
   ): void {
@@ -256,7 +256,7 @@ export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
    * @param radius - 查询半径
    * @returns 如果两点之间没有障碍物阻挡返回 true
    */
-  queryVisibility(q1: IVector2, q2: IVector2, radius: number): boolean {
+  queryVisibility(q1: IVec2Like, q2: IVec2Like, radius: number): boolean {
     return this.tree.queryVisibility(q1, q2, radius);
   }
 
@@ -270,7 +270,7 @@ export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
   /**
    * 计算点相对于线的有符号距离
    */
-  private leftOf(a: IVector2, b: IVector2, c: IVector2): number {
+  private leftOf(a: IVec2Like, b: IVec2Like, c: IVec2Like): number {
     return (a.x - c.x) * (b.y - a.y) - (a.y - c.y) * (b.x - a.x);
   }
 }

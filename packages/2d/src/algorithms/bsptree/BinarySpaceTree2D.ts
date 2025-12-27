@@ -420,7 +420,7 @@ export class BinarySpaceTree2D<TElement>
         if (this.semantics.isValid && !this.semantics.isValid(element)) continue;
 
         const pos = this.semantics.getPosition?.(element) ?? this.getBoundsCenter(element);
-        const d = Vector2.distanceSq(center, pos);
+        const d = Vector2.squaredDistance(center, pos);
 
         if (d <= radiusSq) {
           const result = callback(element, d);
@@ -526,7 +526,7 @@ export class BinarySpaceTree2D<TElement>
         if (this.semantics.isValid && !this.semantics.isValid(element)) continue;
 
         const pos = this.semantics.getPosition?.(element) ?? this.getBoundsCenter(element);
-        const d = Vector2.distanceSq(point, pos);
+        const d = Vector2.squaredDistance(point, pos);
 
         if (d <= maxDistSq) {
           if (heap.size() < k) {
@@ -666,7 +666,7 @@ export class BinarySpaceTree2D<TElement>
     // q1 在左侧，q2 在右侧
     // 检查分割线段是否阻挡视线
     if (node.splitPlane.type === 'line' && node.splitPlane.lineStart && node.splitPlane.lineEnd) {
-      const invLengthQ = 1.0 / Vector2.distanceSq(q1, q2);
+      const invLengthQ = 1.0 / Vector2.squaredDistance(q1, q2);
       const point1LeftOfQ = this.leftOf(q1, q2, node.splitPlane.lineStart);
       const point2LeftOfQ = this.leftOf(q1, q2, node.splitPlane.lineEnd);
 

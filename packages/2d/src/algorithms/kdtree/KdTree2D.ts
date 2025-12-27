@@ -277,7 +277,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       // 计算精确距离
       const position = this.semantics.getPosition?.(element)
         ?? this.getBoundsCenter(element);
-      const distSq = Vector2.distanceSq(center, position);
+      const distSq = Vector2.squaredDistance(center, position);
 
       if (distSq <= radiusSq) {
         count++;
@@ -318,7 +318,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       // 计算距离
       const position = this.semantics.getPosition?.(element)
         ?? this.getBoundsCenter(element);
-      const distSq = Vector2.distanceSq(point, position);
+      const distSq = Vector2.squaredDistance(point, position);
 
       if (heap.size() < k) {
         heap.push({ element, distSq });

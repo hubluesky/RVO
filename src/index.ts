@@ -1,5 +1,4 @@
 export * from "./Simulator";
-export * from "./Vector2";
 export * from "./Agent";
 export * from "./Obstacle";
 export * from "./RVOMath";
@@ -13,7 +12,7 @@ export { IElementSemantics } from "../packages/core/src/interfaces/IElementSeman
 export { IFilter } from "../packages/core/src/interfaces/IFilter";
 
 // Re-export primitives
-export { IVector2 } from "../packages/core/src/primitives/Vector2";
+export { Vec2, IVec2Like, Vector2, IVector2, v2, EPSILON } from "../packages/core/src/primitives/Vector2";
 export { AABB2D } from "../packages/core/src/primitives/AABB2D";
 
 // Re-export semantics

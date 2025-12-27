@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from './Vector2';
+import { IVec2Like, Vec2 } from './Vector2';
 import { AABB2D } from './AABB2D';
 import { Circle2D } from './Circle2D';
 
@@ -10,10 +10,10 @@ export interface RaycastHit {
   readonly distance: number;
 
   /** 命中点的世界位置 */
-  readonly point: Vector2;
+  readonly point: Vec2;
 
   /** 命中点的表面法线 */
-  readonly normal: Vector2;
+  readonly normal: Vec2;
 }
 
 /**
@@ -23,7 +23,7 @@ export interface RaycastHit {
  *
  * @example
  * ```typescript
- * const ray = new Ray2D(new Vector2(0, 0), new Vector2(1, 0));
+ * const ray = new Ray2D(new Vec2(0, 0), new Vec2(1, 0));
  * const point = ray.getPoint(5); // (5, 0)
  * const hit = ray.intersectAABB(new AABB2D(3, -1, 7, 1));
  * if (hit) {
@@ -38,15 +38,15 @@ export class Ray2D {
    * @param direction - 射线方向（将被归一化）
    */
   constructor(
-    public readonly origin: Vector2,
-    public readonly direction: Vector2
+    public readonly origin: Vec2,
+    public readonly direction: Vec2
   ) {
     // 归一化方向
-    const len = direction.length;
+    const len = direction.length();
     if (len < 1e-10) {
       throw new Error('Ray direction must be non-zero');
     }
-    this.direction = direction.divide(len);
+    this.direction = new Vec2(direction.x / len, direction.y / len);
   }
 
   /**
@@ -54,8 +54,11 @@ export class Ray2D {
    * @param distance - 从原点的距离
    * @returns 给定距离处的点
    */
-  getPoint(distance: number): Vector2 {
-    return this.origin.add(this.direction.multiply(distance));
+  getPoint(distance: number): Vec2 {
+    return new Vec2(
+      this.origin.x + this.direction.x * distance,
+      this.origin.y + this.direction.y * distance
+    );
   }
 
   /**
@@ -131,8 +134,8 @@ export class Ray2D {
 
     const point = this.getPoint(tmin);
     const normal = normalAxis === 'x'
-      ? new Vector2(normalSign, 0)
-      : new Vector2(0, normalSign);
+      ? new Vec2(normalSign, 0)
+      : new Vec2(0, normalSign);
 
     return {
       distance: tmin,
@@ -149,12 +152,13 @@ export class Ray2D {
    */
   intersectCircle(circle: Circle2D): RaycastHit | null {
     // 从射线原点到圆心的向量
-    const oc = this.origin.subtract(circle.center);
+    const ocX = this.origin.x - circle.center.x;
+    const ocY = this.origin.y - circle.center.y;
 
     // 二次方程系数：at^2 + bt + c = 0
-    const a = Vector2.dot(this.direction, this.direction); // 应该为 1（已归一化）
-    const b = 2 * Vector2.dot(oc, this.direction);
-    const c = Vector2.dot(oc, oc) - circle.radius * circle.radius;
+    const a = Vec2.dot(this.direction, this.direction); // 应该为 1（已归一化）
+    const b = 2 * (ocX * this.direction.x + ocY * this.direction.y);
+    const c = ocX * ocX + ocY * ocY - circle.radius * circle.radius;
 
     // 判别式
     const discriminant = b * b - 4 * a * c;
@@ -181,7 +185,12 @@ export class Ray2D {
     }
 
     const point = this.getPoint(t);
-    const normal = point.subtract(circle.center).normalize();
+    const normalX = point.x - circle.center.x;
+    const normalY = point.y - circle.center.y;
+    const normalLen = Math.sqrt(normalX * normalX + normalY * normalY);
+    const normal = normalLen > 0
+      ? new Vec2(normalX / normalLen, normalY / normalLen)
+      : new Vec2(1, 0);
 
     return {
       distance: t,

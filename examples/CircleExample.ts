@@ -1,4 +1,5 @@
 import { Simulator, Vector2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
  * Circle Example - 圆形示例
@@ -8,19 +9,7 @@ import { Simulator, Vector2 } from "rvo";
  * - Layer2 (黄色): 68个代理向外围移动
  */
 
-enum Layer {
-    Layer1 = 0,
-    Layer2 = 1,
-    Layer3 = 2,
-    Layer4 = 3,
-}
-
-interface AgentRender {
-    id: number;
-    color: string;
-}
-
-export function setupCircleExample(simulator: Simulator) {
+export function setupCircleExample(simulator: Simulator): ExampleSetupResult {
     const goals: Vector2[] = [];
     const radius = 5;
     const agentRender: AgentRender[] = [];

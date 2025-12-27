@@ -1,7 +1,7 @@
 import { Agent } from "./Agent";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
-import { IVector2, Vector2 } from "./Vector2";
+import { IVec2Like, Vec2, IVector2, Vector2 } from "../packages/core/src/primitives/Vector2";
 import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
 import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 
@@ -117,8 +117,10 @@ export class Simulator {
     }
 
     public forEachAgent(callback: (agentNo: number) => void) {
-        for (const agentNo in this.agents) {
-            callback(agentNo as any);
+        for (let i = 0; i < this.agents.length; i++) {
+            if (this.agents[i] != null) {
+                callback(i);
+            }
         }
     }
 
@@ -187,7 +189,8 @@ export class Simulator {
                 obstacle.next.previous = obstacle;
             }
 
-            Vector2.subtract(vertices[(i == vertices.length - 1 ? 0 : i + 1)], vertices[i], obstacle.direction as Vector2).normalize();
+            Vec2.subtract(obstacle.direction as Vec2, vertices[(i == vertices.length - 1 ? 0 : i + 1)], vertices[i]);
+            (obstacle.direction as Vec2).normalize();
 
             if (vertices.length == 2) {
                 obstacle.convex = true;

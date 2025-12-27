@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from "./Vector2";
+import { IVec2Like, Vec2 } from "../packages/core/src/primitives/Vector2";
 
 /**
  * 定义模拟中的静态障碍物。
@@ -10,10 +10,10 @@ export class Obstacle {
 
     public constructor(public readonly id: number, public layer: number) { }
 
-    private _direction_: Vector2 = new Vector2();
-    public get direction(): IVector2 { return this._direction_; }
-    public set direction(value: IVector2) { this._direction_.set(value); }
-    private _point_: Vector2 = new Vector2();
-    public get point(): IVector2 { return this._point_; }
-    public set point(value: IVector2) { this._point_.set(value); }
+    private _direction_: Vec2 = new Vec2();
+    public get direction(): IVec2Like { return this._direction_; }
+    public set direction(value: IVec2Like) { this._direction_.set(value); }
+    private _point_: Vec2 = new Vec2();
+    public get point(): IVec2Like { return this._point_; }
+    public set point(value: IVec2Like) { this._point_.set(value); }
 }

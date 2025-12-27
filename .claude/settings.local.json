@@ -5,7 +5,9 @@
       "Bash(claude mcp list:*)",
       "Bash(if not exist \"d:\\Workspace\\RVO\\packages\\2d\\src\\algorithms\\hashgrid\" mkdir \"d:\\Workspace\\RVO\\packages\\2d\\src\\algorithms\\hashgrid\")",
       "Bash(git push:*)",
-      "Bash(claude mcp remove:*)"
+      "Bash(claude mcp remove:*)",
+      "Bash(npx http-server -p 8080)",
+      "Bash(npm run build:*)"
     ],
     "deny": [],
     "ask": []

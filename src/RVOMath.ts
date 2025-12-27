@@ -1,7 +1,7 @@
-import { IVector2, Vector2 } from "./Vector2";
+import { IVec2Like, Vec2 } from "../packages/core/src/primitives/Vector2";
 
-const __vec_temp1 = new Vector2();
-const __vec_temp2 = new Vector2();
+const __vec_temp1 = new Vec2();
+const __vec_temp2 = new Vec2();
 
 /**
  * 包含在多个类中使用的函数和常量。
@@ -28,15 +28,15 @@ export class RVOMath {
      * @param vector3 要计算平方距离的点。
      * @returns 从线段到点的平方距离。
      */
-    public static distSqPointLineSegment(vector1: IVector2, vector2: IVector2, vector3: IVector2): number {
-        const vt1 = Vector2.subtract(vector3, vector1, __vec_temp1);
-        let vt2 = Vector2.subtract(vector2, vector1, __vec_temp2);
-        const r = Vector2.dot(vt1, vt2) / vt2.lengthSq();
-        if (r < 0) return vt1.lengthSq();
-        if (r > 1) return Vector2.subtract(vector3, vector2, __vec_temp1).lengthSq();
-        vt2 = Vector2.multiply(vt2, r, __vec_temp2);
-        vt2 = Vector2.add(vector1, vt2, __vec_temp2);
-        return Vector2.subtract(vector3, vt2, __vec_temp2).lengthSq();
+    public static distSqPointLineSegment(vector1: IVec2Like, vector2: IVec2Like, vector3: IVec2Like): number {
+        const vt1 = Vec2.subtract(__vec_temp1, vector3, vector1);
+        let vt2 = Vec2.subtract(__vec_temp2, vector2, vector1);
+        const r = Vec2.dot(vt1, vt2) / vt2.lengthSqr();
+        if (r < 0) return vt1.lengthSqr();
+        if (r > 1) return Vec2.subtract(__vec_temp1, vector3, vector2).lengthSqr();
+        vt2 = Vec2.multiplyScalar(__vec_temp2, vt2, r);
+        vt2 = Vec2.add(__vec_temp2, vector1, vt2);
+        return Vec2.subtract(__vec_temp2, vector3, vt2).lengthSqr();
     }
 
     /**
@@ -46,7 +46,7 @@ export class RVOMath {
      * @param c 要计算有符号距离的点。
      * @returns 当点c位于线ab左侧时为正值。
      */
-    public static leftOf(a: IVector2, b: IVector2, c: IVector2): number {
-        return Vector2.cross(Vector2.subtract(a, c, __vec_temp1), Vector2.subtract(b, a, __vec_temp2));
+    public static leftOf(a: IVec2Like, b: IVec2Like, c: IVec2Like): number {
+        return Vec2.cross(Vec2.subtract(__vec_temp1, a, c), Vec2.subtract(__vec_temp2, b, a));
     }
 }

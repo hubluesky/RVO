@@ -1,4 +1,5 @@
 import { Simulator, Vector2 } from "rvo";
+import { Layer, AgentRender, SightRender, ExampleSetupResult } from "./types";
 
 /**
  * Query Near Agent Example - 查询附近代理示例
@@ -9,26 +10,7 @@ import { Simulator, Vector2 } from "rvo";
  * - 范围内的代理会高亮显示为绿色
  */
 
-enum Layer {
-    Layer1 = 0,
-    Layer2 = 1,
-    Layer3 = 2,
-    Layer4 = 3,
-}
-
-interface AgentRender {
-    id: number;
-    color: string;
-    oldColor?: string;
-}
-
-interface SightRender {
-    position: Vector2;
-    radius: number;
-    color: string;
-}
-
-export function setupQueryNearAgentExample(simulator: Simulator) {
+export function setupQueryNearAgentExample(simulator: Simulator): ExampleSetupResult {
     const goals: Vector2[] = [];
     const radius = 8;
     const agentRender: AgentRender[] = [];

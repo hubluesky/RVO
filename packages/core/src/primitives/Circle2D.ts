@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from './Vector2';
+import { IVec2Like, Vec2 } from './Vector2';
 import { AABB2D } from './AABB2D';
 
 /**
@@ -8,8 +8,8 @@ import { AABB2D } from './AABB2D';
  *
  * @example
  * ```typescript
- * const circle = new Circle2D(new Vector2(5, 5), 3);
- * const contains = circle.contains(new Vector2(6, 6)); // true
+ * const circle = new Circle2D(new Vec2(5, 5), 3);
+ * const contains = circle.contains(new Vec2(6, 6)); // true
  * const aabb = circle.toAABB(); // AABB(2, 2, 8, 8)
  * ```
  */
@@ -20,7 +20,7 @@ export class Circle2D {
    * @param radius - 圆的半径（必须为非负数）
    */
   constructor(
-    public readonly center: Vector2,
+    public readonly center: Vec2,
     public readonly radius: number
   ) {
     if (radius < 0) {
@@ -35,8 +35,8 @@ export class Circle2D {
    * @param point - 要测试的点
    * @returns 如果点在圆内或边界上则返回 true
    */
-  contains(point: IVector2): boolean {
-    return Vector2.distanceSq(this.center, point) <= this.radius * this.radius;
+  contains(point: IVec2Like): boolean {
+    return Vec2.squaredDistance(this.center, point) <= this.radius * this.radius;
   }
 
   /**
@@ -46,7 +46,7 @@ export class Circle2D {
    */
   intersects(other: Circle2D): boolean {
     const combinedRadius = this.radius + other.radius;
-    return Vector2.distanceSq(this.center, other.center) <= combinedRadius * combinedRadius;
+    return Vec2.squaredDistance(this.center, other.center) <= combinedRadius * combinedRadius;
   }
 
   /**
@@ -63,8 +63,8 @@ export class Circle2D {
    * @param point - 要测量距离的点
    * @returns 距离平方（如果在圆内则为负数）
    */
-  distanceSqToBoundary(point: IVector2): number {
-    const centerDistSq = Vector2.distanceSq(this.center, point);
+  distanceSqToBoundary(point: IVec2Like): number {
+    const centerDistSq = Vec2.squaredDistance(this.center, point);
     const centerDist = Math.sqrt(centerDistSq);
     const boundaryDist = centerDist - this.radius;
     return boundaryDist * boundaryDist;
@@ -75,13 +75,16 @@ export class Circle2D {
    * @param point - 参考点
    * @returns 边界上最近的点
    */
-  closestPointOnBoundary(point: IVector2): Vector2 {
-    const direction = new Vector2(
+  closestPointOnBoundary(point: IVec2Like): Vec2 {
+    const direction = new Vec2(
       point.x - this.center.x,
       point.y - this.center.y
     ).normalize();
 
-    return this.center.add(direction.multiply(this.radius));
+    return new Vec2(
+      this.center.x + direction.x * this.radius,
+      this.center.y + direction.y * this.radius
+    );
   }
 
   // === 属性 ===
@@ -122,8 +125,11 @@ export class Circle2D {
    * @param offset - 平移偏移量
    * @returns 平移后的新圆形
    */
-  translate(offset: IVector2): Circle2D {
-    return new Circle2D(this.center.add(offset), this.radius);
+  translate(offset: IVec2Like): Circle2D {
+    return new Circle2D(
+      new Vec2(this.center.x + offset.x, this.center.y + offset.y),
+      this.radius
+    );
   }
 
   /**

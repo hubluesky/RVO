@@ -1,12 +1,12 @@
-import { Vector2 } from "./Vector2";
+import { Vec2 } from "../packages/core/src/primitives/Vector2";
 
 /**
  * 定义有向直线。
  */
 export class Line {
-    public constructor(private _point: Vector2 = new Vector2, private _direction: Vector2 = new Vector2) { }
-    public get direction(): Vector2 { return this._direction; }
-    public set direction(value: Vector2) { this._direction.set(value); }
-    public get point(): Vector2 { return this._point; }
-    public set point(value: Vector2) { this._point.set(value); }
+    public constructor(private _point: Vec2 = new Vec2(), private _direction: Vec2 = new Vec2()) { }
+    public get direction(): Vec2 { return this._direction; }
+    public set direction(value: Vec2) { this._direction.set(value); }
+    public get point(): Vec2 { return this._point; }
+    public set point(value: Vec2) { this._point.set(value); }
 }
