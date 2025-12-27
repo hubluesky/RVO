@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/Index";
+import { Simulator, Vector2 } from "rvo";
 
 /**
  * Layer Example - 图层示例

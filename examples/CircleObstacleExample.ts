@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/Index";
+import { Simulator, Vector2 } from "rvo";
 
 /**
  * Circle Obstacle Example - 圆形障碍示例

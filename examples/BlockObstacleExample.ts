@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/Index";
+import { Simulator, Vector2 } from "rvo";
 
 /**
  * Block Obstacle Example - 方块障碍示例

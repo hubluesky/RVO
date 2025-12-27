@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/Index";
+import { Simulator, Vector2 } from "rvo";
 
 /**
  * Query Near Agent Example - 查询附近代理示例

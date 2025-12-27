@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/Index";
+import { Simulator, Vector2 } from "rvo";
 
 /**
  * Block Example - 方块示例

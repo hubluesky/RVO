@@ -2,17 +2,28 @@ import { Agent } from "./Agent";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { IVector2, Vector2 } from "./Vector2";
-import { RVOSpatialIndexAdapter, RVOSpatialIndexConfig } from "./adapters/RVOSpatialIndexAdapter";
-import { RVOObstacleAdapter } from "./adapters/RVOObstacleAdapter";
+import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
+import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 
 /**
  * 模拟器配置
  */
 export interface SimulatorConfig {
   /**
-   * 空间索引配置
+   * Agent 空间索引
+   *
+   * 用户创建并管理的空间索引实例。
+   * 用户负责 Agent 的 insert/update/remove 操作。
    */
-  spatialIndex?: RVOSpatialIndexConfig;
+  agentIndex: ISpatialIndex2D<Agent>;
+
+  /**
+   * 障碍物空间索引
+   *
+   * 用户创建并管理的障碍物索引实例。
+   * 用户负责调用 buildTree() 构建障碍物树。
+   */
+  obstacleIndex: IRVOObstacleIndex<Obstacle>;
 }
 
 /*
@@ -49,10 +60,9 @@ export interface SimulatorConfig {
  */
 export class Simulator {
     private readonly agents: Array<Agent> = [];
-    private readonly obstacles: Array<Obstacle> = [];
-    private obstacleIndex: RVOObstacleAdapter;
-    private agentSpatialIndex: RVOSpatialIndexAdapter;
-    private readonly config: SimulatorConfig;
+    readonly obstacles: Array<Obstacle> = [];
+    private readonly agentIndex: ISpatialIndex2D<Agent>;
+    private readonly obstacleIndex: IRVOObstacleIndex<Obstacle>;
 
     private _agentCount: number = 0;
     public get agentCount(): number { return this._agentCount; }
@@ -64,33 +74,28 @@ export class Simulator {
     /**
      * 构造并初始化模拟器。
      *
-     * @param config - 可选的模拟器配置
+     * @param config - 模拟器配置，包含空间索引
      *
      * @example
      * ```typescript
-     * // 使用默认配置（HashGrid，cellSize=10）
-     * const sim = new Simulator();
+     * import { HashGrid2D } from 'rvo/packages/2d';
+     * import { RVOObstacleAdapter } from 'rvo/adapters';
+     * import { CircleSemantics } from 'rvo/packages/core';
      *
-     * // 使用自定义HashGrid配置
-     * const sim = new Simulator({
-     *   spatialIndex: {
-     *     type: 'hashgrid',
-     *     cellSize: 20  // 更大的cell适合更大的搜索半径
-     *   }
-     * });
+     * // 创建 Agent 空间索引
+     * const agentSemantics = new CircleSemantics<Agent>();
+     * const agentIndex = new HashGrid2D<Agent>(agentSemantics, { cellSize: 10 });
      *
-     * // 使用KdTree（适合静态场景）
-     * const sim = new Simulator({
-     *   spatialIndex: {
-     *     type: 'kdtree',
-     *     maxLeafSize: 10
-     *   }
-     * });
+     * // 创建障碍物索引
+     * const obstacleIndex = new RVOObstacleAdapter();
+     *
+     * // 创建 Simulator
+     * const sim = new Simulator({ agentIndex, obstacleIndex });
      * ```
      */
-    public constructor(config?: SimulatorConfig) {
-        this.config = config ?? {};
-        this.clear();
+    public constructor(config: SimulatorConfig) {
+        this.agentIndex = config.agentIndex;
+        this.obstacleIndex = config.obstacleIndex;
     }
 
     /**
@@ -150,7 +155,6 @@ export class Simulator {
     public delAgent(agentNo: number): void {
         const agent = this.agents[agentNo];
         if (agent == null) return;
-        this.agentSpatialIndex.delAgent(agent);
         delete this.agents[agentNo];
         this._agentCount--;
     }
@@ -238,44 +242,42 @@ export class Simulator {
     }
     /**
      * 清除模拟。
+     *
+     * 注意：此方法只清除 agents 和 obstacles 列表，
+     * 不会清除空间索引。用户需要自行清除空间索引。
      */
     public clear(): void {
         this.agents.length = 0;
-        this.agentSpatialIndex = new RVOSpatialIndexAdapter(this, this.config?.spatialIndex);
-        this.obstacleIndex = new RVOObstacleAdapter();
         this.obstacles.length = 0;
+        this._agentCount = 0;
+        this._obstacleCount = 0;
     }
 
     /**
-     * 获取空间索引适配器（用于技能检测等查询）
-     *
-     * @example
-     * ```typescript
-     * // 圆形范围查询
-     * sim.getSpatialIndex().queryCircle(center, 10, (agent, dist) => {
-     *   console.log(`Agent ${agent.id} at distance ${dist}`);
-     * });
-     *
-     * // 扇形范围查询（60度扇形）
-     * sim.getSpatialIndex().querySector(origin, direction, 15, Math.PI / 6, (agent, dist) => {
-     *   // 处理扇形范围内的agent
-     * });
-     * ```
+     * 获取 Agent 空间索引
      */
-    public getSpatialIndex(): RVOSpatialIndexAdapter {
-        return this.agentSpatialIndex;
+    public getAgentIndex(): ISpatialIndex2D<Agent> {
+        return this.agentIndex;
+    }
+
+    /**
+     * 获取障碍物空间索引
+     */
+    public getObstacleIndex(): IRVOObstacleIndex<Obstacle> {
+        return this.obstacleIndex;
     }
     /**
      * 执行模拟步骤并更新每个代理的二维位置和二维速度。
+     *
+     * 注意：用户需要在调用此方法前更新空间索引中的 Agent 位置。
+     *
      * @param timeStep 模拟的时间步长。必须为正数。
      */
     public doStep(timeStep: number): void {
-        this.agentSpatialIndex.buildAgentTree();
-
         this.forEachAgent((agentNo) => {
             const agent = this.agents[agentNo];
             if (agent.isFreeze) return;
-            agent.computeNeighbors(this.agentSpatialIndex, this.obstacleIndex);
+            agent.computeNeighbors(this.agentIndex, this.obstacleIndex, this.layerMasks);
             agent.computeNewVelocity(timeStep);
         });
 
@@ -457,13 +459,6 @@ export class Simulator {
         return this.obstacles[vertexNo].previous.id;
     }
 
-    /**
-     * 处理已添加的障碍物，以便在模拟中考虑它们。
-     * 在调用此函数后添加到模拟中的障碍物不会在模拟中被考虑。
-     */
-    public processObstacles(): void {
-        this.obstacleIndex.buildTree(this.obstacles);
-    }
 
     /**
      * 执行两个指定点之间相对于障碍物的可见性查询。
@@ -478,10 +473,6 @@ export class Simulator {
         return this.obstacleIndex.queryVisibility(point1, point2, radius);
     }
 
-    public queryNearAgent(point: IVector2, radius: number, callback: (angntId: number) => void): void {
-        if (this.agentCount == 0) return;
-        return this.agentSpatialIndex.queryNearAgent(point, radius, callback);
-    }
 
     public setAgentAvoidenceWeight(agentNo: number, weight: number): void {
         this.agents[agentNo].avoidenceWeight = weight;

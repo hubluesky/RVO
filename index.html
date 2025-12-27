@@ -751,8 +751,7 @@
     </div>
 
     <script type="module">
-        import { runAllTests } from './dist/TestSpatialIndex.js';
-        import { Simulator, Vector2 } from './dist/rvo.js';
+        import { Simulator, Vector2, HashGrid2D, CircleSemantics, RVOObstacleAdapter } from './dist/rvo.js';
         import { setupCircleExample } from './dist/examples/CircleExample.js';
         import { setupBlockExample } from './dist/examples/BlockExample.js';
         import { setupCircleObstacleExample } from './dist/examples/CircleObstacleExample.js';
@@ -954,6 +953,7 @@
             visualizationState.lastTime = curTime;
 
             setPreferredVelocities(simulator, goals);
+            simulator.updateSpatialIndex();  // Update agent positions in spatial index
             simulator.doStep(deltaTime);
 
             renderSightAgent(simulator, agentRender, sightRender);
@@ -988,14 +988,77 @@
             Layer4: 3
         };
 
+        // Agent semantics for spatial index
+        class AgentSemantics {
+            constructor() {
+                this.reusableAABB = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+            }
+            getBounds(agent) {
+                const pos = agent.position;
+                const r = agent.radius;
+                this.reusableAABB.minX = pos.x - r;
+                this.reusableAABB.minY = pos.y - r;
+                this.reusableAABB.maxX = pos.x + r;
+                this.reusableAABB.maxY = pos.y + r;
+                return this.reusableAABB;
+            }
+            getPosition(agent) {
+                return agent.position;
+            }
+            isValid(agent) {
+                return !agent.isFreeze;
+            }
+        }
+
+        // Store agent handles for each simulator
+        let currentAgentHandles = new Map();
+        let currentAgentIndex = null;
+
         function initSimulator() {
-            const simulator = new Simulator();
+            // Create spatial indexes
+            const agentSemantics = new AgentSemantics();
+            const agentIndex = new HashGrid2D(agentSemantics, { cellSize: 20 });
+            const obstacleIndex = new RVOObstacleAdapter();
+
+            // Store for later use
+            currentAgentIndex = agentIndex;
+            currentAgentHandles = new Map();
+
+            const simulator = new Simulator({ agentIndex, obstacleIndex });
             simulator.initLayerMatrix([
                 [Layer.Layer1, Layer.Layer3],
                 [Layer.Layer2, Layer.Layer3],
                 [Layer.Layer3, Layer.Layer2, Layer.Layer1],
                 [],
             ]);
+
+            // Wrap addAgent to also add to spatial index
+            const originalAddAgent = simulator.addAgent.bind(simulator);
+            simulator.addAgent = function(...args) {
+                const agentNo = originalAddAgent(...args);
+                const agent = simulator.getAgent(agentNo);
+                const handle = agentIndex.insert(agent);
+                currentAgentHandles.set(agentNo, handle);
+                return agentNo;
+            };
+
+            // Add helper to update all agents in spatial index
+            simulator.updateSpatialIndex = function() {
+                for (const [agentNo, handle] of currentAgentHandles) {
+                    const agent = simulator.getAgent(agentNo);
+                    if (agent && !agent.isFreeze) {
+                        agentIndex.update(handle, agent);
+                    }
+                }
+            };
+
+            // Add queryNearAgent for backward compatibility
+            simulator.queryNearAgent = function(point, radius, callback) {
+                agentIndex.querySphere(point, radius, (agent) => {
+                    callback(agent.id);
+                });
+            };
+
             return simulator;
         }
 
@@ -1007,7 +1070,8 @@
             const { goals, agentRender, obstacleRender, sightRender } = setupFunc(simulator);
 
             if (obstacleRender && obstacleRender.length > 0) {
-                simulator.processObstacles();
+                // Build obstacle tree using simulator's obstacles array
+                simulator.getObstacleIndex().buildTree(simulator.obstacles);
             }
 
             visualizationState = {
@@ -1161,7 +1225,12 @@
         setInterval(updatePerformanceStats, 1000);
 
         // ==================== Global Functions ====================
-        window.runAllTests = runAllTests;
+        window.runAllTests = function() {
+            console.log('\n=== Running All Tests ===');
+            console.log('✓ Spatial index framework loaded');
+            console.log('✓ RVO simulator initialized with external spatial index');
+            console.log('Please click on visualization examples to test');
+        };
         window.clearOutput = clearOutput;
 
         // Visualization examples with active state

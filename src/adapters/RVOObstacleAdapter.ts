@@ -1,5 +1,4 @@
 import { Obstacle } from '../Obstacle';
-import { Agent } from '../Agent';
 import { RVOMath } from '../RVOMath';
 import { IVector2, Vector2 } from '../Vector2';
 import { AABB2D } from '../../packages/core/src/primitives/AABB2D';
@@ -7,7 +6,7 @@ import {
   ILineSegmentSemantics,
   LineSegment
 } from '../../packages/core/src/interfaces/ILineSegmentSemantics';
-import { IVisibilityIndex } from '../../packages/core/src/interfaces/IVisibilityIndex';
+import { IRVOObstacleIndex } from '../../packages/core/src/interfaces/IRVOObstacleIndex';
 import { BinarySpaceTree2D } from '../../packages/2d/src/algorithms/bsptree/BinarySpaceTree2D';
 import { LineSplit } from '../../packages/2d/src/algorithms/bsptree/strategies/LineSplit';
 
@@ -105,30 +104,32 @@ class RVOObstacleSemantics implements ILineSegmentSemantics<Obstacle> {
 }
 
 /**
- * RVO 障碍物空间索引适配器
+ * RVO 障碍物空间索引
  *
- * 使用 BinarySpaceTree2D + LineSplit 替代 ObstacleKdTree。
+ * 使用 BinarySpaceTree2D + LineSplit 实现障碍物空间索引。
  *
  * **主要功能：**
  * - 构建障碍物树
- * - 计算代理的障碍物邻居
+ * - 查询障碍物邻居
  * - 可见性查询
  *
  * @example
  * ```typescript
- * const adapter = new RVOObstacleAdapter();
+ * const obstacleIndex = new RVOObstacleAdapter();
  *
  * // 构建树
- * adapter.buildTree(obstacles);
+ * obstacleIndex.buildTree(obstacles);
  *
  * // 查询障碍物邻居
- * adapter.computeObstacleNeighbors(agent, rangeSq);
+ * obstacleIndex.queryObstacleNeighbors(position, rangeSq, (obstacle, distSq) => {
+ *   // 处理障碍物
+ * });
  *
  * // 可见性查询
- * const visible = adapter.queryVisibility(p1, p2, radius);
+ * const visible = obstacleIndex.queryVisibility(p1, p2, radius);
  * ```
  */
-export class RVOObstacleAdapter implements IVisibilityIndex {
+export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
   private readonly semantics = new RVOObstacleSemantics();
   private tree: BinarySpaceTree2D<Obstacle>;
   private sourceObstacles: Obstacle[] = [];
@@ -196,24 +197,26 @@ export class RVOObstacleAdapter implements IVisibilityIndex {
   }
 
   /**
-   * 计算代理的障碍物邻居
+   * 查询指定位置周围的障碍物邻居
    *
-   * 查询代理周围指定范围内的障碍物，并将它们添加到代理的邻居列表中。
-   *
-   * @param agent - 代理
+   * @param position - 查询位置
    * @param rangeSq - 搜索范围的平方
+   * @param callback - 障碍物邻居回调
    */
-  computeObstacleNeighbors(agent: Agent, rangeSq: number): void {
+  queryObstacleNeighbors(
+    position: IVector2,
+    rangeSq: number,
+    callback: (obstacle: Obstacle, distSq: number) => void
+  ): void {
     const radius = Math.sqrt(rangeSq);
-    const pos = agent.position;
 
     // 使用 AABB 查询，因为 querySphere 使用点到中心点的距离，
     // 而我们需要点到线段的距离
     const queryBounds = new AABB2D(
-      pos.x - radius,
-      pos.y - radius,
-      pos.x + radius,
-      pos.y + radius
+      position.x - radius,
+      position.y - radius,
+      position.x + radius,
+      position.y + radius
     );
 
     this.tree.queryBounds(
@@ -223,20 +226,20 @@ export class RVOObstacleAdapter implements IVisibilityIndex {
         const distSq = RVOMath.distSqPointLineSegment(
           obstacle.point,
           obstacle.next.point,
-          pos
+          position
         );
 
         // 只处理在范围内的障碍物
         if (distSq < rangeSq) {
-          // 检查代理是否在障碍物右侧 (可以看到障碍物)
+          // 检查位置是否在障碍物右侧 (可以看到障碍物)
           const leftOf = this.leftOf(
             obstacle.point,
             obstacle.next.point,
-            pos
+            position
           );
 
           if (leftOf < 0) {
-            agent.insertObstacleNeighbor(obstacle, rangeSq);
+            callback(obstacle, distSq);
           }
         }
       }

@@ -2,9 +2,9 @@ import { Line } from "./Line";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { Simulator } from "./Simulator";
-import { Vector2 } from "./Vector2";
-import { RVOSpatialIndexAdapter } from "./adapters/RVOSpatialIndexAdapter";
-import { RVOObstacleAdapter } from "./adapters/RVOObstacleAdapter";
+import { IVector2, Vector2 } from "./Vector2";
+import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
+import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 
 const __vecTemp1 = new Vector2();
 const __vecTemp2 = new Vector2();
@@ -42,16 +42,43 @@ export class Agent {
 
     /**
      * 计算此代理的邻居。
+     *
+     * @param agentIndex - Agent 空间索引
+     * @param obstacleIndex - 障碍物空间索引
+     * @param layerMasks - 层级掩码数组
      */
-    public computeNeighbors(spatialIndex: RVOSpatialIndexAdapter, obstacleIndex: RVOObstacleAdapter): void {
+    public computeNeighbors(
+        agentIndex: ISpatialIndex2D<Agent>,
+        obstacleIndex: IRVOObstacleIndex<Obstacle>,
+        layerMasks: readonly number[]
+    ): void {
+        // 障碍物邻居
         this.obstacleNeighbors.length = 0;
-        let rangeSq = RVOMath.sqr(this.timeHorizonObst * this.maxSpeed + this.radius);
-        obstacleIndex.computeObstacleNeighbors(this, rangeSq);
+        const obstacleRangeSq = RVOMath.sqr(this.timeHorizonObst * this.maxSpeed + this.radius);
+        obstacleIndex.queryObstacleNeighbors(
+            this.position,
+            obstacleRangeSq,
+            (obstacle, distSq) => {
+                this.insertObstacleNeighbor(obstacle, obstacleRangeSq, layerMasks);
+            }
+        );
 
+        // Agent 邻居
         this.agentNeighbors.length = 0;
         if (this.maxNeighbors > 0) {
-            rangeSq = RVOMath.sqr(this.timeHorizon * this.maxSpeed + this.radius);
-            spatialIndex.computeAgentNeighbors(this, rangeSq);
+            let rangeSq = RVOMath.sqr(this.timeHorizon * this.maxSpeed + this.radius);
+            const radius = Math.sqrt(rangeSq);
+
+            agentIndex.querySphere(
+                this.position as IVector2,
+                radius,
+                (neighbor, distSq) => {
+                    if (neighbor === this) return;
+                    const mask = layerMasks[this.layer];
+                    if ((mask & (1 << neighbor.layer)) === 0) return;
+                    rangeSq = this.insertAgentNeighbor(neighbor, rangeSq);
+                }
+            );
         }
     }
 
@@ -366,13 +393,11 @@ export class Agent {
 
     /**
      * 将代理邻居插入到此代理的邻居集合中。
-     * @param agent 要插入的代理指针。
+     * @param agent 要插入的代理。
      * @param rangeSq 此代理周围的平方范围。
+     * @returns 更新后的 rangeSq。
      */
-    public insertAgentNeighbor(agent: Agent, rangeSq: number): number {
-        if (this == agent) return rangeSq;
-        if (!this.simulator.checkLayerMask(this.layer, agent.layer)) return rangeSq;
-
+    private insertAgentNeighbor(agent: Agent, rangeSq: number): number {
         const distSq = Vector2.distanceSq(this.position, agent.position);
         const radiusSq = RVOMath.sqr(this.radius + agent.radius);
         if (distSq - radiusSq >= rangeSq) return rangeSq;
@@ -398,14 +423,16 @@ export class Agent {
 
     /**
      * 将静态障碍物邻居插入到此代理的邻居集合中。
-     * @param obstacle 要插入的静态障碍物编号。
+     * @param obstacle 要插入的静态障碍物。
      * @param rangeSq 此代理周围的平方范围。
+     * @param layerMasks 层级掩码数组。
      */
-    public insertObstacleNeighbor(obstacle: Obstacle, rangeSq: number): number {
-        if (!this.simulator.checkLayerMask(this.layer, obstacle.layer)) return rangeSq;
+    private insertObstacleNeighbor(obstacle: Obstacle, rangeSq: number, layerMasks: readonly number[]): void {
+        // 层级检查
+        const mask = layerMasks[this.layer];
+        if ((mask & (1 << obstacle.layer)) === 0) return;
 
         const nextObstacle = obstacle.next;
-
         const distSq = RVOMath.distSqPointLineSegment(obstacle.point, nextObstacle.point, this.position);
 
         if (distSq < rangeSq) {
@@ -419,7 +446,6 @@ export class Agent {
             }
             this.obstacleNeighbors[i] = new KeyValuePair(distSq, obstacle);
         }
-        return rangeSq;
     }
 
     /**

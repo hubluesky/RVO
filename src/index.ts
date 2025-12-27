@@ -1,0 +1,24 @@
+export * from "./Simulator";
+export * from "./Vector2";
+export * from "./Agent";
+export * from "./Obstacle";
+export * from "./RVOMath";
+export * from "./adapters/RVOObstacleAdapter";
+
+// Re-export interfaces
+export { ISpatialIndex2D, SpatialHandle, QueryCallback, SpatialIndexStats } from "../packages/core/src/interfaces/ISpatialIndex";
+export { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
+export { IVisibilityIndex } from "../packages/core/src/interfaces/IVisibilityIndex";
+export { IElementSemantics } from "../packages/core/src/interfaces/IElementSemantics";
+export { IFilter } from "../packages/core/src/interfaces/IFilter";
+
+// Re-export primitives
+export { IVector2 } from "../packages/core/src/primitives/Vector2";
+export { AABB2D } from "../packages/core/src/primitives/AABB2D";
+
+// Re-export semantics
+export { CircleSemantics } from "../packages/core/src/semantics/CircleSemantics";
+
+// Re-export spatial index implementations
+export { HashGrid2D, HashGrid2DConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2D";
+export { KdTree2D, KdTree2DConfig } from "../packages/2d/src/algorithms/kdtree/KdTree2D";
