@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "rvo";
+import { Simulator, Vector2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**

@@ -348,6 +348,34 @@
             color: var(--accent-secondary);
         }
 
+        /* Dropdown Select */
+        .dropdown-select {
+            background: var(--btn-default-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-select:hover {
+            border-color: var(--accent-secondary);
+        }
+
+        .dropdown-select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(78, 201, 176, 0.2);
+        }
+
+        .dropdown-select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
         /* Canvas Section */
         .canvas-section {
             /* Removed grid-column span to allow side-by-side layout */
@@ -726,6 +754,11 @@
                     <div class="section-header">
                         <h2><span>🎨</span><span>Live Visualization</span></h2>
                         <div class="section-actions">
+                            <select id="spatialIndexSelect" class="dropdown-select" onchange="onSpatialIndexChange(this.value)">
+                                <option value="HashGrid2D">HashGrid2D</option>
+                                <option value="KdTree2D">KdTree2D</option>
+                                <option value="BinarySpaceTree2D">BinarySpaceTree2D</option>
+                            </select>
                             <button class="icon-btn" title="Fullscreen" onclick="toggleFullscreen()">⛶</button>
                             <button class="icon-btn" title="Screenshot" onclick="takeScreenshot()">📷</button>
                         </div>
@@ -773,7 +806,7 @@
 
     <script type="module">
         // Import visualization engine from main module
-        import { createVisualizationEngine } from './dist/examples/main.js?v=2';
+        import { createVisualizationEngine, SpatialIndexType } from './dist/examples/main.js?v=3';
 
         // Import example setup functions
         import { setupCircleExample } from './dist/examples/CircleExample.js';
@@ -1010,6 +1043,27 @@
         }
 
         setInterval(updatePerformanceStats, 1000);
+
+        // ==================== Spatial Index Selection ====================
+        window.onSpatialIndexChange = function(indexType) {
+            // Map string to enum
+            let type;
+            switch (indexType) {
+                case 'KdTree2D':
+                    type = SpatialIndexType.KdTree;
+                    break;
+                case 'BinarySpaceTree2D':
+                    type = SpatialIndexType.BinarySpaceTree;
+                    break;
+                case 'HashGrid2D':
+                default:
+                    type = SpatialIndexType.HashGrid;
+                    break;
+            }
+
+            // Set spatial index type on engine (will restart current example if running)
+            engine.setSpatialIndexType(type);
+        };
 
         // ==================== Global Functions ====================
         window.runAllTests = function() {

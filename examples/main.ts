@@ -1,6 +1,19 @@
-import { Simulator, Vector2, HashGrid2D, RVOObstacleAdapter, AABB2D, IVector2, Agent, CircleSemantics } from "rvo";
+import {
+    Agent,
+    CircleSemantics,
+    HashGrid2D,
+    KdTree2D,
+    BinarySpaceTree2D,
+    AxisAlignedSplit,
+    IVector2,
+    ISpatialIndex2D,
+    RVOObstacleAdapter,
+    Simulator,
+    Vector2
+} from "../src/index";
 import {
     Layer,
+    SpatialIndexType,
     AgentRender,
     SightRender,
     ExampleSetupResult,
@@ -182,7 +195,14 @@ export class VisualizationEngine {
     private fps: number = 0;
 
     private currentAgentHandles: Map<number, any> = new Map();
-    private currentAgentIndex: HashGrid2D<any> | null = null;
+    private currentAgentIndex: ISpatialIndex2D<any> | null = null;
+
+    // Spatial index type
+    private spatialIndexType: SpatialIndexType = SpatialIndexType.HashGrid;
+
+    // Current example for restart on index change
+    private currentExampleName: string | null = null;
+    private currentSetupFunc: ExampleSetupFunc | null = null;
 
     // Collision detection state
     private collisionAgentIds: number[] = [];
@@ -204,9 +224,26 @@ export class VisualizationEngine {
      * Initialize a new simulator with spatial indexes
      */
     initSimulator(): Simulator {
-        // Create spatial indexes
+        // Create spatial indexes based on type
         const agentSemantics = new AgentSemantics();
-        const agentIndex = new HashGrid2D(agentSemantics, { cellSize: 20 });
+        let agentIndex: ISpatialIndex2D<Agent>;
+
+        switch (this.spatialIndexType) {
+            case SpatialIndexType.KdTree:
+                agentIndex = new KdTree2D(agentSemantics);
+                console.log('Using KdTree2D spatial index');
+                break;
+            case SpatialIndexType.BinarySpaceTree:
+                agentIndex = new BinarySpaceTree2D(agentSemantics, new AxisAlignedSplit(agentSemantics));
+                console.log('Using BinarySpaceTree2D spatial index');
+                break;
+            case SpatialIndexType.HashGrid:
+            default:
+                agentIndex = new HashGrid2D(agentSemantics, { cellSize: 20 });
+                console.log('Using HashGrid2D spatial index');
+                break;
+        }
+
         const obstacleIndex = new RVOObstacleAdapter();
 
         // Store for later use
@@ -249,6 +286,10 @@ export class VisualizationEngine {
                 if (agent && !agent.isFreeze) {
                     agentIndex.update(handle, agent);
                 }
+            }
+            // Static indexes (KdTree, BinarySpaceTree) need rebuild after updates
+            if (this.spatialIndexType !== SpatialIndexType.HashGrid) {
+                agentIndex.rebuild();
             }
         };
 
@@ -368,6 +409,11 @@ export class VisualizationEngine {
      */
     startVisualization(exampleName: string, setupFunc: ExampleSetupFunc): void {
         this.stopVisualization();
+
+        // Save current example for restart on index change
+        this.currentExampleName = exampleName;
+        this.currentSetupFunc = setupFunc;
+
         console.log(`\n=== Starting ${exampleName} ===`);
 
         const simulator = this.initSimulator();
@@ -408,6 +454,28 @@ export class VisualizationEngine {
         this.visualizationState = null;
         this.frameCount = 0;
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    /**
+     * Set spatial index type and optionally restart current visualization
+     */
+    setSpatialIndexType(type: SpatialIndexType, restart: boolean = true): void {
+        if (this.spatialIndexType === type) return;
+
+        this.spatialIndexType = type;
+        console.log(`Spatial index changed to: ${type}`);
+
+        // Restart current visualization if requested and one is running
+        if (restart && this.currentExampleName && this.currentSetupFunc) {
+            this.startVisualization(this.currentExampleName, this.currentSetupFunc);
+        }
+    }
+
+    /**
+     * Get current spatial index type
+     */
+    getSpatialIndexType(): SpatialIndexType {
+        return this.spatialIndexType;
     }
 
     /**

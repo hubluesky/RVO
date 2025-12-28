@@ -1,4 +1,13 @@
-import { Simulator, Vector2 } from "rvo";
+import { Simulator, Vector2 } from "../src/index";
+
+/**
+ * Spatial index type enumeration
+ */
+export enum SpatialIndexType {
+    HashGrid = 'HashGrid2D',
+    KdTree = 'KdTree2D',
+    BinarySpaceTree = 'BinarySpaceTree2D'
+}
 
 /**
  * Layer enumeration for collision filtering

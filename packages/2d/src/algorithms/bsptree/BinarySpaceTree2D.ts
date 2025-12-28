@@ -391,12 +391,13 @@ export class BinarySpaceTree2D<TElement>
     if (this.elements.length === 0) return 0;
 
     const radiusSq = radius * radius;
-    return this.querySphereRecursive(0, center, radiusSq, callback, filter);
+    return this.querySphereRecursive(0, center, radius, radiusSq, callback, filter);
   }
 
   private querySphereRecursive(
     nodeIndex: number,
     center: IVector2,
+    radius: number,
     radiusSq: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
@@ -422,7 +423,10 @@ export class BinarySpaceTree2D<TElement>
         const pos = this.semantics.getPosition?.(element) ?? this.getBoundsCenter(element);
         const d = Vector2.squaredDistance(center, pos);
 
-        if (d <= radiusSq) {
+        // 使用合并半径检测：元素半径 + 查询半径
+        const elementRadius = this.semantics.getRadius(element);
+        const combinedRadius = radius + elementRadius;
+        if (d <= combinedRadius * combinedRadius) {
           const result = callback(element, d);
           count++;
           if (result === false) return count;
@@ -438,30 +442,30 @@ export class BinarySpaceTree2D<TElement>
       if (signedDist < 0) {
         // 点在左侧，先遍历左子树
         if (node.left !== -1) {
-          count += this.querySphereRecursive(node.left, center, radiusSq, callback, filter);
+          count += this.querySphereRecursive(node.left, center, radius, radiusSq, callback, filter);
         }
         // 如果点到分割面的距离小于半径，也遍历右子树
         const planeDist = this.splitStrategy.distanceSq?.(center, node.splitPlane) ?? (signedDist * signedDist);
         if (planeDist <= radiusSq && node.right !== -1) {
-          count += this.querySphereRecursive(node.right, center, radiusSq, callback, filter);
+          count += this.querySphereRecursive(node.right, center, radius, radiusSq, callback, filter);
         }
       } else {
         // 点在右侧，先遍历右子树
         if (node.right !== -1) {
-          count += this.querySphereRecursive(node.right, center, radiusSq, callback, filter);
+          count += this.querySphereRecursive(node.right, center, radius, radiusSq, callback, filter);
         }
         const planeDist = this.splitStrategy.distanceSq?.(center, node.splitPlane) ?? (signedDist * signedDist);
         if (planeDist <= radiusSq && node.left !== -1) {
-          count += this.querySphereRecursive(node.left, center, radiusSq, callback, filter);
+          count += this.querySphereRecursive(node.left, center, radius, radiusSq, callback, filter);
         }
       }
     } else {
       // 无分割平面，遍历两侧
       if (node.left !== -1) {
-        count += this.querySphereRecursive(node.left, center, radiusSq, callback, filter);
+        count += this.querySphereRecursive(node.left, center, radius, radiusSq, callback, filter);
       }
       if (node.right !== -1) {
-        count += this.querySphereRecursive(node.right, center, radiusSq, callback, filter);
+        count += this.querySphereRecursive(node.right, center, radius, radiusSq, callback, filter);
       }
     }
 
