@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RVO V2.0 性能测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #16213e, #0f3460);
+      padding: 20px;
+      text-align: center;
+      border-bottom: 2px solid #e94560;
+    }
+
+    header h1 {
+      font-size: 24px;
+      color: #e94560;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      padding: 20px;
+      background: #16213e;
+      border-bottom: 1px solid #333;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 14px;
+      font-family: inherit;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #run-all-btn {
+      background: #e94560;
+      color: white;
+    }
+
+    #run-all-btn:hover {
+      background: #ff6b8a;
+    }
+
+    #run-quick-btn {
+      background: #0f3460;
+      color: #e94560;
+      border: 2px solid #e94560;
+    }
+
+    #run-quick-btn:hover {
+      background: #e94560;
+      color: white;
+    }
+
+    .output-container {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .output-header h2 {
+      font-size: 16px;
+      color: #e94560;
+    }
+
+    #benchmark-output {
+      flex: 1;
+      background: #0f0f1a;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* Syntax highlighting for output */
+    #benchmark-output .suite-name {
+      color: #e94560;
+      font-weight: bold;
+    }
+
+    #benchmark-output .fastest {
+      color: #4ade80;
+    }
+
+    #benchmark-output .slower {
+      color: #fbbf24;
+    }
+
+    footer {
+      padding: 16px;
+      text-align: center;
+      background: #16213e;
+      border-top: 1px solid #333;
+      font-size: 12px;
+      color: #666;
+    }
+
+    footer a {
+      color: #e94560;
+      text-decoration: none;
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      padding: 10px;
+      background: #0f0f1a;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+
+    .legend-fastest { background: #4ade80; }
+    .legend-normal { background: #60a5fa; }
+    .legend-slower { background: #fbbf24; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RVO V2.0 性能测试</h1>
+    <p>测试项: Vector2 零GC设计、空间索引性能、RVO 模拟性能</p>
+  </header>
+
+  <div class="controls">
+    <button id="run-quick-btn">快速测试 (~5 秒)</button>
+    <button id="run-all-btn">完整测试 (~30 秒)</button>
+  </div>
+
+  <div class="output-container">
+    <div class="output-header">
+      <h2>输出</h2>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-color legend-fastest"></span>
+          <span>最快</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-normal"></span>
+          <span>正常</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color legend-slower"></span>
+          <span>较慢</span>
+        </div>
+      </div>
+    </div>
+    <pre id="benchmark-output">性能测试已就绪。点击按钮开始测试。
+
+测试项包括：
+- Vector2 操作 (旧版 vs 新版零GC设计)
+- 空间索引对比 (HashGrid2D vs KdTree2D)
+- RVO 模拟性能 (不同规模)
+- doStep 分阶段分析
+
+注意：为获得准确结果，请关闭其他标签页和应用程序。
+</pre>
+  </div>
+
+  <footer>
+    <p>RVO 库 V2.0 | <a href="index.html">返回示例</a></p>
+  </footer>
+
+  <script type="module">
+    import { initBenchmark } from './dist/benchmark/main.js';
+    initBenchmark();
+  </script>
+</body>
+</html>

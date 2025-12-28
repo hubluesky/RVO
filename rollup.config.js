@@ -62,5 +62,26 @@ export default [{
     "LayerExample",
     "QueryNearAgentExample",
     "StaticQueryAgentExample"
-])
+]),
+// Benchmark configs
+{
+    input: "./benchmark/main.ts",
+    output: {
+        file: "./dist/benchmark/main.js",
+        format: "es",
+        paths: {
+            "rvo": "../rvo.js"
+        }
+    },
+    external: ["rvo"],
+    plugins: [typescript({
+        tsconfig: "tsconfig.json",
+        tsconfigOverride: {
+            include: ["./benchmark/**/*", "./src/**/*", "./packages/**/*"],
+            compilerOptions: {
+                declaration: false
+            }
+        }
+    })]
+}
 ];

@@ -95,6 +95,18 @@ export class LineSegmentSemantics<TElement extends {
 
     return { x: dx / len, y: dy / len };
   }
+
+  /**
+   * 获取线段的碰撞半径（线段长度的一半）
+   *
+   * @param element - 元素
+   * @returns 线段的碰撞半径
+   */
+  getRadius(element: TElement): number {
+    const dx = element.end.x - element.start.x;
+    const dy = element.end.y - element.start.y;
+    return Math.sqrt(dx * dx + dy * dy) * 0.5;
+  }
 }
 
 /**
@@ -150,5 +162,17 @@ export class MutableLineSegmentSemantics<TElement extends {
     }
 
     return { x: dx / len, y: dy / len };
+  }
+
+  /**
+   * 获取线段的碰撞半径（线段长度的一半）
+   *
+   * @param element - 元素
+   * @returns 线段的碰撞半径
+   */
+  getRadius(element: TElement): number {
+    const dx = element.end.x - element.start.x;
+    const dy = element.end.y - element.start.y;
+    return Math.sqrt(dx * dx + dy * dy) * 0.5;
   }
 }
