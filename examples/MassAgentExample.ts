@@ -281,7 +281,7 @@ export function setupMassAgentExample(
     const sightRender: SightRender[] = [];
 
     const agentRadius = 4;
-    const speed = 40.0;
+    const speed = 90.0;
     const spawnRadius = 280;
 
     // ==================== 流场初始化 ====================
@@ -321,8 +321,8 @@ export function setupMassAgentExample(
             position,
             agentRadius,
             speed,
-            1,      // timeHorizon
-            1.5,    // timeHorizonObst - 增加以更早检测障碍物
+            0.5,      // timeHorizon
+            0.5,    // timeHorizonObst - 增加以更早检测障碍物
             10      // maxNeighbors
         );
 

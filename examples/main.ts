@@ -2,6 +2,7 @@ import {
     Agent,
     CircleSemantics,
     HashGrid2D,
+    HashGrid2DOptimized,
     KdTree2D,
     BinarySpaceTree2D,
     AxisAlignedSplit,
@@ -434,6 +435,10 @@ export class VisualizationEngine {
             case SpatialIndexType.BinarySpaceTree:
                 agentIndex = new BinarySpaceTree2D(agentSemantics, new AxisAlignedSplit(agentSemantics));
                 console.log('Using BinarySpaceTree2D spatial index');
+                break;
+            case SpatialIndexType.HashGridOptimized:
+                agentIndex = new HashGrid2DOptimized(agentSemantics, { cellSize: 20 });
+                console.log('Using HashGrid2DOptimized spatial index (SoA + LinkedList + ObjectPool)');
                 break;
             case SpatialIndexType.HashGrid:
             default:

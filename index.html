@@ -848,6 +848,7 @@
                         <div class="section-actions">
                             <select id="spatialIndexSelect" class="dropdown-select" onchange="onSpatialIndexChange(this.value)">
                                 <option value="HashGrid2D">HashGrid2D</option>
+                                <option value="HashGrid2DOptimized">HashGrid2D Optimized</option>
                                 <option value="KdTree2D">KdTree2D</option>
                                 <option value="BinarySpaceTree2D">BinarySpaceTree2D</option>
                             </select>
@@ -1148,6 +1149,9 @@
                     break;
                 case 'BinarySpaceTree2D':
                     type = SpatialIndexType.BinarySpaceTree;
+                    break;
+                case 'HashGrid2DOptimized':
+                    type = SpatialIndexType.HashGridOptimized;
                     break;
                 case 'HashGrid2D':
                 default:
