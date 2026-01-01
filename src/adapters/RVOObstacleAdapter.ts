@@ -8,7 +8,7 @@ import {
 } from '../../packages/core/src/interfaces/ILineSegmentSemantics';
 import { IRVOObstacleIndex } from '../../packages/core/src/interfaces/IRVOObstacleIndex';
 import { BinarySpaceTree2D } from '../../packages/2d/src/algorithms/bsptree/BinarySpaceTree2D';
-import { LineSplit } from '../../packages/2d/src/algorithms/bsptree/strategies/LineSplit';
+import { AxisAlignedSplit } from '../../packages/2d/src/algorithms/bsptree/strategies/AxisAlignedSplit';
 
 // 可重用临时对象 (零 GC)
 const __reusableAABB = {
@@ -143,49 +143,15 @@ export class RVOObstacleAdapter implements IRVOObstacleIndex<Obstacle> {
   private sourceObstacles: Obstacle[] = [];
 
   constructor() {
-    // 创建分割元素工厂
-    const elementFactory = (
-      original: Obstacle,
-      splitPoint: IVec2Like,
-      isLeftPart: boolean
-    ): Obstacle => {
-      return this.createSplitObstacle(original, splitPoint, isLeftPart);
-    };
-
-    const strategy = new LineSplit<Obstacle>(this.semantics, elementFactory);
+    // 使用 AxisAlignedSplit 策略，不分割障碍物
+    // 这样可以保持 RVO 障碍物的链表结构完整
+    const strategy = new AxisAlignedSplit<Obstacle>(this.semantics);
 
     this.tree = new BinarySpaceTree2D<Obstacle>(
       this.semantics,
       strategy,
       { maxLeafSize: 10 }
     );
-  }
-
-  /**
-   * 创建分割后的障碍物片段
-   *
-   * 当障碍物跨越分割平面时，需要创建新的障碍物片段。
-   */
-  private createSplitObstacle(
-    original: Obstacle,
-    splitPoint: IVec2Like,
-    isLeftPart: boolean
-  ): Obstacle {
-    const newObstacle = new Obstacle(original.id, original.layer);
-    newObstacle.point = new Vec2(splitPoint.x, splitPoint.y);
-    newObstacle.previous = original;
-    newObstacle.next = original.next;
-    newObstacle.convex = true;
-    newObstacle.direction = original.direction;
-
-    // 更新链表
-    original.next.previous = newObstacle;
-    original.next = newObstacle;
-
-    // 添加到源数组
-    this.sourceObstacles.push(newObstacle);
-
-    return newObstacle;
   }
 
   /**

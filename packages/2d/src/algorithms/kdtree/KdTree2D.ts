@@ -394,6 +394,78 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     };
   }
 
+  querySector(
+    origin: IVector2,
+    direction: IVector2,
+    radius: number,
+    halfAngle: number,
+    callback: QueryCallback<TElement>,
+    filter?: IFilter<TElement>
+  ): number {
+    const cosHalfAngle = Math.cos(halfAngle);
+    let count = 0;
+
+    // 使用 querySphere 进行粗筛，然后进行角度检测
+    this.querySphere(origin, radius, (element, distSq) => {
+      const pos = this.semantics.getPosition?.(element)
+        ?? this.getBoundsCenter(element);
+      const dx = pos.x - origin.x;
+      const dy = pos.y - origin.y;
+      const len = Math.sqrt(dx * dx + dy * dy);
+
+      // 在原点的元素始终包含
+      if (len < 0.0001) {
+        count++;
+        return callback(element, 0);
+      }
+
+      // 角度检查：计算方向向量与元素方向的点积
+      const dot = (dx * direction.x + dy * direction.y) / len;
+
+      if (dot >= cosHalfAngle) {
+        count++;
+        return callback(element, distSq);
+      }
+    }, filter);
+
+    return count;
+  }
+
+  queryOrientedBox(
+    center: IVector2,
+    halfWidth: number,
+    halfHeight: number,
+    rotation: number,
+    callback: QueryCallback<TElement>,
+    filter?: IFilter<TElement>
+  ): number {
+    const cos = Math.cos(rotation);
+    const sin = Math.sin(rotation);
+    let count = 0;
+
+    // 使用包围圆进行粗筛
+    const boundingRadius = Math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight);
+
+    this.querySphere(center, boundingRadius, (element, distSq) => {
+      const pos = this.semantics.getPosition?.(element)
+        ?? this.getBoundsCenter(element);
+
+      // 变换到局部空间
+      const dx = pos.x - center.x;
+      const dy = pos.y - center.y;
+      const localX = dx * cos + dy * sin;
+      const localY = -dx * sin + dy * cos;
+
+      // 在局部空间中进行 AABB 检测
+      if (Math.abs(localX) <= halfWidth && Math.abs(localY) <= halfHeight) {
+        count++;
+        return callback(element, distSq);
+      }
+    }, filter);
+
+    return count;
+  }
+
   // === 私有方法 ===
 
   /**

@@ -225,6 +225,66 @@
             transform: translateX(4px);
         }
 
+        /* Control Group Styles */
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .slider-input {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg-tertiary);
+            outline: none;
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .slider-input::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .toggle-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+        }
+
+        .control-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
         /* Performance Stats */
         .stats-grid {
             display: grid;
@@ -682,7 +742,35 @@
                         <span class="icon">📍</span>
                         <span class="label">Static Query Agent</span>
                     </button>
+                    <button class="sidebar-btn" onclick="runMassAgentExample(event)">
+                        <span class="icon">🚀</span>
+                        <span class="label">Mass Agent (1000)</span>
+                    </button>
                 </nav>
+            </section>
+
+            <!-- Mass Agent Controls -->
+            <section class="sidebar-section" id="massAgentControls" style="display: none;">
+                <h2><span>🎮</span><span>大规模测试控制</span></h2>
+                <div class="control-group">
+                    <label class="control-label">
+                        Agent 数量: <span id="agentCountValue">1000</span>
+                    </label>
+                    <input type="range" id="agentCountSlider"
+                           min="100" max="5000" step="100" value="1000"
+                           class="slider-input"
+                           oninput="onAgentCountChange(this.value)">
+                </div>
+                <div class="control-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="trapsToggle" checked
+                               onchange="onTrapsToggle(this.checked)">
+                        <span>启用陷阱检测</span>
+                    </label>
+                </div>
+                <div class="control-hint">
+                    💡 点击画布设置目标点
+                </div>
             </section>
 
             <!-- Performance Tests -->
@@ -821,6 +909,7 @@
         import { setupLayerExample } from './dist/examples/LayerExample.js';
         import { setupQueryNearAgentExample } from './dist/examples/QueryNearAgentExample.js';
         import { setupStaticQueryAgentExample } from './dist/examples/StaticQueryAgentExample.js';
+        import { setupMassAgentExample } from './dist/examples/MassAgentExample.js';
 
         // ==================== Console Output Capture ====================
         const outputDiv = document.getElementById('output');
@@ -907,7 +996,8 @@
             'AvoidanceWeightExample': './examples/AvoidanceWeightExample.ts',
             'LayerExample': './examples/LayerExample.ts',
             'QueryNearAgentExample': './examples/QueryNearAgentExample.ts',
-            'StaticQueryAgentExample': './examples/StaticQueryAgentExample.ts'
+            'StaticQueryAgentExample': './examples/StaticQueryAgentExample.ts',
+            'MassAgentExample': './examples/MassAgentExample.ts'
         };
 
         let currentCodeContent = '';
@@ -1125,6 +1215,65 @@
             setActiveButton(event?.target?.closest('.sidebar-btn'));
             engine.startVisualization('Static Query Agent Example', setupStaticQueryAgentExample);
             loadAndDisplayCode('StaticQueryAgentExample', 'Static Query Agent Example');
+        };
+
+        // ==================== Mass Agent Example ====================
+
+        let massAgentConfig = { agentCount: 1000, trapsEnabled: true };
+
+        function showMassAgentControls(show) {
+            document.getElementById('massAgentControls').style.display = show ? 'block' : 'none';
+        }
+
+        window.runMassAgentExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
+            showMassAgentControls(true);
+
+            // Reset UI to match config
+            document.getElementById('agentCountSlider').value = massAgentConfig.agentCount;
+            document.getElementById('agentCountValue').textContent = massAgentConfig.agentCount;
+            document.getElementById('trapsToggle').checked = massAgentConfig.trapsEnabled;
+
+            engine.startVisualization('Mass Agent Example',
+                (simulator) => setupMassAgentExample(simulator, massAgentConfig));
+            loadAndDisplayCode('MassAgentExample', 'Mass Agent Example');
+        };
+
+        window.onAgentCountChange = function(value) {
+            const count = parseInt(value);
+            massAgentConfig.agentCount = count;
+            document.getElementById('agentCountValue').textContent = count;
+            engine.updateAgentCount(count);
+        };
+
+        window.onTrapsToggle = function(checked) {
+            massAgentConfig.trapsEnabled = checked;
+            engine.setTrapsEnabled(checked);
+        };
+
+        // Canvas click handler for Mass Agent example
+        canvas.addEventListener('click', function(event) {
+            if (!engine.hasClickHandler()) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const canvasX = (event.clientX - rect.left) * scaleX;
+            const canvasY = (event.clientY - rect.top) * scaleY;
+
+            engine.handleClick(canvasX, canvasY);
+        });
+
+        // Hide controls when switching to other examples
+        const originalSetActiveButton = setActiveButton;
+        setActiveButton = function(button) {
+            originalSetActiveButton(button);
+            // Hide mass agent controls if not mass agent example
+            const label = button?.querySelector('.label')?.textContent || '';
+            if (!label.includes('Mass Agent')) {
+                showMassAgentControls(false);
+            }
         };
 
         // Performance test functions

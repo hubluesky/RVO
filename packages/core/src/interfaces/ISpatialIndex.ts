@@ -304,6 +304,67 @@ export interface ISpatialIndex2D<TElement> {
     filter?: IFilter<TElement>
   ): number;
 
+  /**
+   * 查询扇形区域内的所有元素
+   *
+   * 适用于锥形攻击、视野检测等场景。
+   *
+   * @param origin - 扇形原点（圆心）
+   * @param direction - 扇形中心方向（归一化向量）
+   * @param radius - 扇形半径
+   * @param halfAngle - 扇形半角（弧度）
+   * @param callback - 对每个找到的元素调用
+   * @param filter - 可选的过滤器用于排除元素
+   * @returns 找到的元素数量
+   *
+   * @example
+   * ```typescript
+   * // 查询前方60度锥形范围内的敌人
+   * const direction = { x: 1, y: 0 };
+   * index.querySector(position, direction, 50, Math.PI / 6, (enemy) => {
+   *   console.log('Enemy in sight:', enemy.id);
+   * });
+   * ```
+   */
+  querySector?(
+    origin: IVector2,
+    direction: IVector2,
+    radius: number,
+    halfAngle: number,
+    callback: QueryCallback<TElement>,
+    filter?: IFilter<TElement>
+  ): number;
+
+  /**
+   * 查询旋转矩形（有向包围盒）区域内的所有元素
+   *
+   * 适用于非轴对齐的矩形区域检测。
+   *
+   * @param center - 矩形中心
+   * @param halfWidth - 矩形半宽
+   * @param halfHeight - 矩形半高
+   * @param rotation - 旋转角度（弧度）
+   * @param callback - 对每个找到的元素调用
+   * @param filter - 可选的过滤器用于排除元素
+   * @returns 找到的元素数量
+   *
+   * @example
+   * ```typescript
+   * // 查询旋转45度的矩形区域
+   * index.queryOrientedBox(center, 50, 30, Math.PI / 4, (agent) => {
+   *   console.log('Agent in box:', agent.id);
+   * });
+   * ```
+   */
+  queryOrientedBox?(
+    center: IVector2,
+    halfWidth: number,
+    halfHeight: number,
+    rotation: number,
+    callback: QueryCallback<TElement>,
+    filter?: IFilter<TElement>
+  ): number;
+
   // === 内省 ===
 
   /**

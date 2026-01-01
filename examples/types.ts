@@ -74,3 +74,75 @@ export interface VisualizationConfig {
     onComplete?: (elapsedTime: number, fps: number, agentCount: number) => void;
     onFrame?: (fps: number, agentCount: number, elapsedTime: number) => void;
 }
+
+/**
+ * Trap shape type enumeration
+ */
+export enum TrapShapeType {
+    Circle = 'circle',
+    Rectangle = 'rectangle',
+    Sector = 'sector'
+}
+
+/**
+ * Base trap definition with common properties
+ */
+export interface TrapDefinitionBase {
+    id: number;
+    position: Vector2;
+    color: string;           // Trap area color (for rendering)
+    trapColor: string;       // Agent color when inside trap
+    enabled: boolean;
+}
+
+/**
+ * Circle trap definition
+ */
+export interface CircleTrapDefinition extends TrapDefinitionBase {
+    shape: TrapShapeType.Circle;
+    radius: number;
+}
+
+/**
+ * Rectangle trap definition with rotation support
+ */
+export interface RectangleTrapDefinition extends TrapDefinitionBase {
+    shape: TrapShapeType.Rectangle;
+    width: number;           // Full width
+    height: number;          // Full height
+    rotation: number;        // Rotation angle in radians
+}
+
+/**
+ * Sector (fan/pie) trap definition
+ */
+export interface SectorTrapDefinition extends TrapDefinitionBase {
+    shape: TrapShapeType.Sector;
+    radius: number;
+    startAngle: number;      // Start angle in radians
+    sweepAngle: number;      // Sweep angle in radians (positive = CCW)
+}
+
+/**
+ * Union type for all trap shapes
+ */
+export type TrapDefinition = CircleTrapDefinition | RectangleTrapDefinition | SectorTrapDefinition;
+
+/**
+ * Mass Agent Example configuration
+ */
+export interface MassAgentExampleConfig {
+    agentCount: number;      // Default: 1000
+    trapsEnabled: boolean;   // Default: true
+}
+
+/**
+ * Extended example setup result with interactive features
+ */
+export interface ExtendedExampleSetupResult extends ExampleSetupResult {
+    traps?: TrapDefinition[];
+    flowFieldVelocity?: any;  // FlowFieldVelocity instance
+    onClickHandler?: (worldPosition: Vector2) => void;
+    onAgentCountChange?: (count: number) => void;
+    onTrapsToggle?: (enabled: boolean) => void;
+}

@@ -23,3 +23,7 @@ export { HashGrid2D, HashGrid2DConfig } from "../packages/2d/src/algorithms/hash
 export { KdTree2D, KdTree2DConfig } from "../packages/2d/src/algorithms/kdtree/KdTree2D";
 export { BinarySpaceTree2D } from "../packages/2d/src/algorithms/bsptree/BinarySpaceTree2D";
 export { AxisAlignedSplit } from "../packages/2d/src/algorithms/bsptree/strategies/AxisAlignedSplit";
+
+// Re-export flow field pathfinding
+export { FlowFieldMap } from "./flowfield/FlowFieldMap";
+export { FlowFieldVelocity } from "./flowfield/FlowFieldVelocity";

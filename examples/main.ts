@@ -9,7 +9,8 @@ import {
     ISpatialIndex2D,
     RVOObstacleAdapter,
     Simulator,
-    Vector2
+    Vector2,
+    FlowFieldVelocity
 } from "../src/index";
 import {
     Layer,
@@ -19,8 +20,17 @@ import {
     ExampleSetupResult,
     ExampleSetupFunc,
     VisualizationState,
-    VisualizationConfig
+    VisualizationConfig,
+    TrapDefinition,
+    TrapShapeType,
+    ExtendedExampleSetupResult
 } from "./types";
+import {
+    isAgentInTrap,
+    getTrapBoundingRadius,
+    getSectorDirection,
+    getSectorHalfAngle
+} from "./TrapGeometry";
 
 // Re-export types for convenience
 export * from "./types";
@@ -75,6 +85,125 @@ export function drawPath(
 }
 
 /**
+ * Draw a filled circle
+ */
+export function drawFilledCircle(
+    context: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    radius: number,
+    fillColor: string,
+    strokeColor?: string
+): void {
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2, false);
+    context.fillStyle = fillColor;
+    context.fill();
+    if (strokeColor) {
+        context.strokeStyle = strokeColor;
+        context.stroke();
+    }
+}
+
+/**
+ * Draw a filled rotated rectangle
+ */
+export function drawRotatedRect(
+    context: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number,
+    width: number,
+    height: number,
+    rotation: number,
+    fillColor: string,
+    strokeColor?: string
+): void {
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(rotation);
+
+    const hw = width / 2;
+    const hh = height / 2;
+
+    context.beginPath();
+    context.rect(-hw, -hh, width, height);
+    context.fillStyle = fillColor;
+    context.fill();
+
+    if (strokeColor) {
+        context.strokeStyle = strokeColor;
+        context.stroke();
+    }
+
+    context.restore();
+}
+
+/**
+ * Draw a filled sector (fan/pie shape)
+ */
+export function drawSector(
+    context: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number,
+    radius: number,
+    startAngle: number,
+    sweepAngle: number,
+    fillColor: string,
+    strokeColor?: string
+): void {
+    context.beginPath();
+    context.moveTo(centerX, centerY);
+    context.arc(centerX, centerY, radius, startAngle, startAngle + sweepAngle, sweepAngle < 0);
+    context.closePath();
+
+    context.fillStyle = fillColor;
+    context.fill();
+
+    if (strokeColor) {
+        context.strokeStyle = strokeColor;
+        context.stroke();
+    }
+}
+
+/**
+ * Render a single trap based on its shape type
+ */
+export function renderTrap(
+    context: CanvasRenderingContext2D,
+    trap: TrapDefinition,
+    offsetX: number,
+    offsetY: number
+): void {
+    const cx = trap.position.x + offsetX;
+    const cy = trap.position.y + offsetY;
+
+    // Derive stroke color from fill (slightly more opaque)
+    const strokeColor = trap.color.replace(/[\d.]+\)$/, '0.5)');
+
+    switch (trap.shape) {
+        case TrapShapeType.Circle:
+            drawFilledCircle(context, cx, cy, trap.radius, trap.color, strokeColor);
+            break;
+
+        case TrapShapeType.Rectangle:
+            drawRotatedRect(
+                context, cx, cy,
+                trap.width, trap.height, trap.rotation,
+                trap.color, strokeColor
+            );
+            break;
+
+        case TrapShapeType.Sector:
+            drawSector(
+                context, cx, cy,
+                trap.radius, trap.startAngle, trap.sweepAngle,
+                trap.color, strokeColor
+            );
+            break;
+    }
+}
+
+/**
  * Render all agents and obstacles
  */
 export function renderAgents(
@@ -83,9 +212,19 @@ export function renderAgents(
     simulator: Simulator,
     agentRender: AgentRender[],
     obstacleRender: Vector2[][] | null,
-    sightRender: SightRender[] | null
+    sightRender: SightRender[] | null,
+    traps?: TrapDefinition[] | null
 ): void {
-    // Render sight ranges first (background)
+    // Render traps first (background) - multi-shape support
+    if (traps) {
+        for (const trap of traps) {
+            if (trap.enabled) {
+                renderTrap(context, trap, center.x, center.y);
+            }
+        }
+    }
+
+    // Render sight ranges (for non-trap examples)
     if (sightRender) {
         for (const render of sightRender) {
             drawCircle(
@@ -107,6 +246,7 @@ export function renderAgents(
 
     // Render agents
     for (const render of agentRender) {
+        if (!render) continue;  // 跳过被删除的agent
         const position = simulator.getAgentPosition(render.id);
         const radius = simulator.getAgentRadius(render.id);
         drawCircle(
@@ -145,6 +285,54 @@ export function setPreferredVelocities(simulator: Simulator, goals: Vector2[]): 
 }
 
 /**
+ * Set preferred velocities using flow field for pathfinding
+ */
+const __flowVecTemp = new Vector2();
+export function setPreferredVelocitiesWithFlowField(
+    simulator: Simulator,
+    goals: Vector2[],
+    flowFieldVelocity: FlowFieldVelocity | null
+): void {
+    simulator.forEachAgent((agentNo) => {
+        if (goals[agentNo] == null) return;
+
+        const position = simulator.getAgentPosition(agentNo);
+        const maxSpeed = simulator.getAgentMaxSpeed(agentNo);
+
+        // 如果有流场，尝试使用流场速度
+        if (flowFieldVelocity) {
+            const velocity = flowFieldVelocity.getVelocityAtPosition(position);
+
+            if (velocity && (velocity.x !== 0 || velocity.y !== 0)) {
+                // 如果不在直线通视范围内，使用流场速度
+                if (!flowFieldVelocity.hasLineOfSight(position)) {
+                    __flowVecTemp.set(velocity.x * maxSpeed, velocity.y * maxSpeed);
+                    // 归一化（流场速度可能不是单位向量）
+                    const len = __flowVecTemp.length();
+                    if (len > 0.001) {
+                        __flowVecTemp.x = __flowVecTemp.x / len * maxSpeed;
+                        __flowVecTemp.y = __flowVecTemp.y / len * maxSpeed;
+                    }
+                    simulator.setAgentPrefVelocity(agentNo, __flowVecTemp);
+                    return;
+                }
+            }
+        }
+
+        // 直接指向目标（直线通视或无流场）
+        Vector2.subtract(__flowVecTemp, goals[agentNo], position);
+        const distSq = __flowVecTemp.lengthSqr();
+        if (distSq > 0.0001) {
+            const dist = Math.sqrt(distSq);
+            __flowVecTemp.x *= maxSpeed / dist;
+            __flowVecTemp.y *= maxSpeed / dist;
+        }
+
+        simulator.setAgentPrefVelocity(agentNo, __flowVecTemp);
+    });
+}
+
+/**
  * Check if agents have reached their goals and freeze them
  */
 export function reachedGoal(
@@ -170,7 +358,9 @@ export function reachedGoal(
         } else {
             simulator.setAgentPosition(agentNo, goalPosition);
             simulator.freezeAgent(agentNo);
-            agentRender[agentNo].color = "#ff0000";
+            if (agentRender[agentNo]) {
+                agentRender[agentNo].color = "#ff0000";
+            }
         }
     });
 
@@ -210,6 +400,14 @@ export class VisualizationEngine {
     // Callbacks
     private onComplete?: (elapsedTime: number, fps: number, agentCount: number) => void;
     private onFrame?: (fps: number, agentCount: number, elapsedTime: number) => void;
+
+    // Flow field and trap support
+    private flowFieldVelocity: FlowFieldVelocity | null = null;
+    private traps: TrapDefinition[] | null = null;
+    private clickHandler: ((pos: Vector2) => void) | null = null;
+    private onAgentCountChange: ((count: number) => void) | null = null;
+    private onTrapsToggle: ((enabled: boolean) => void) | null = null;
+    private trappedAgents: Map<number, string> = new Map();
 
     constructor(config: VisualizationConfig) {
         this.canvas = config.canvas;
@@ -355,19 +553,31 @@ export class VisualizationEngine {
         const deltaTime = Math.min(0.1, (curTime - this.visualizationState.lastTime) / 1000);
         this.visualizationState.lastTime = curTime;
 
-        // Simulation step
-        setPreferredVelocities(simulator, goals);
+        // Simulation step - use flow field if available
+        if (this.flowFieldVelocity) {
+            setPreferredVelocitiesWithFlowField(simulator, goals, this.flowFieldVelocity);
+        } else {
+            setPreferredVelocities(simulator, goals);
+        }
         (simulator as any).updateSpatialIndex();
         simulator.doStep(deltaTime);
 
-        // Render sight agents
-        this.renderSightAgent(simulator, agentRender, sightRender);
+        // Update trap detection
+        if (this.traps && this.traps.length > 0) {
+            this.updateTrapDetection(simulator, agentRender);
+        } else {
+            // Render sight agents (for non-trap examples)
+            this.renderSightAgent(simulator, agentRender, sightRender);
+        }
 
-        // Check goal reached
-        const isFinished = reachedGoal(simulator, goals, agentRender, deltaTime);
+        // Check goal reached (skip for Mass Agent example which uses click-to-move)
+        let isFinished = false;
+        if (!this.clickHandler) {
+            isFinished = reachedGoal(simulator, goals, agentRender, deltaTime);
+        }
 
         // Render
-        renderAgents(this.ctx, this.center, simulator, agentRender, obstacleRender, sightRender);
+        renderAgents(this.ctx, this.center, simulator, agentRender, obstacleRender, sightRender, this.traps);
 
         // FPS calculation
         this.frameCount++;
@@ -378,7 +588,7 @@ export class VisualizationEngine {
         }
 
         // Update frame info
-        const agentCount = agentRender.length;
+        const agentCount = agentRender.filter(r => r != null).length;
         const elapsedTime = (curTime - startTime) / 1000;
 
         if (this.frameInfoElement) {
@@ -405,6 +615,53 @@ export class VisualizationEngine {
     };
 
     /**
+     * Update trap detection and agent colors
+     */
+    private updateTrapDetection(simulator: Simulator, agentRender: AgentRender[]): void {
+        if (!this.traps) return;
+
+        const currentlyInTrap = new Set<number>();
+
+        for (const trap of this.traps) {
+            if (!trap.enabled) continue;
+
+            // Use bounding radius for spatial query (coarse filter)
+            // Add max agent radius to ensure edge cases are not missed
+            const maxAgentRadius = 4; // Same as agent creation radius
+            const boundingRadius = getTrapBoundingRadius(trap) + maxAgentRadius;
+
+            (simulator as any).queryNearAgent(trap.position, boundingRadius, (agentId: number) => {
+                // Get agent position and radius for precise shape test
+                const agentPos = simulator.getAgentPosition(agentId);
+                const agentRadius = simulator.getAgentRadius(agentId);
+
+                // Precise shape test (considering agent radius)
+                if (isAgentInTrap(agentPos, agentRadius, trap)) {
+                    currentlyInTrap.add(agentId);
+
+                    const render = agentRender[agentId];
+                    if (render && !this.trappedAgents.has(agentId)) {
+                        // Save original color and change to trap color
+                        this.trappedAgents.set(agentId, render.color);
+                        render.color = trap.trapColor;
+                    }
+                }
+            });
+        }
+
+        // Restore colors for agents that left traps
+        for (const [agentId, originalColor] of this.trappedAgents) {
+            if (!currentlyInTrap.has(agentId)) {
+                const render = agentRender[agentId];
+                if (render) {
+                    render.color = originalColor;
+                }
+                this.trappedAgents.delete(agentId);
+            }
+        }
+    }
+
+    /**
      * Start visualization with a setup function
      */
     startVisualization(exampleName: string, setupFunc: ExampleSetupFunc): void {
@@ -417,12 +674,21 @@ export class VisualizationEngine {
         console.log(`\n=== Starting ${exampleName} ===`);
 
         const simulator = this.initSimulator();
-        const { goals, agentRender, obstacleRender, sightRender } = setupFunc(simulator);
+        const result = setupFunc(simulator) as ExtendedExampleSetupResult;
+        const { goals, agentRender, obstacleRender, sightRender } = result;
 
         // Build obstacle tree if obstacles exist
         if (obstacleRender && obstacleRender.length > 0) {
             (simulator.getObstacleIndex() as RVOObstacleAdapter).buildTree((simulator as any).obstacles);
         }
+
+        // Store extended result properties
+        this.flowFieldVelocity = result.flowFieldVelocity || null;
+        this.traps = result.traps || null;
+        this.clickHandler = result.onClickHandler || null;
+        this.onAgentCountChange = result.onAgentCountChange || null;
+        this.onTrapsToggle = result.onTrapsToggle || null;
+        this.trappedAgents.clear();
 
         this.visualizationState = {
             simulator,
@@ -437,6 +703,12 @@ export class VisualizationEngine {
         console.log(`Created ${agentRender.length} agents`);
         if (obstacleRender && obstacleRender.length > 0) {
             console.log(`Created ${obstacleRender.length} obstacles`);
+        }
+        if (this.flowFieldVelocity) {
+            console.log('Flow field pathfinding enabled');
+        }
+        if (this.traps && this.traps.length > 0) {
+            console.log(`Created ${this.traps.length} traps`);
         }
         console.log('Starting animation loop...');
 
@@ -507,6 +779,62 @@ export class VisualizationEngine {
      */
     getCenter(): Vector2 {
         return this.center;
+    }
+
+    /**
+     * Handle canvas click (for examples with click-to-move)
+     */
+    handleClick(canvasX: number, canvasY: number): void {
+        if (!this.clickHandler) return;
+
+        // Convert canvas coordinates to world coordinates
+        const worldX = canvasX - this.center.x;
+        const worldY = canvasY - this.center.y;
+
+        this.clickHandler(new Vector2(worldX, worldY));
+    }
+
+    /**
+     * Check if click handler is available
+     */
+    hasClickHandler(): boolean {
+        return this.clickHandler !== null;
+    }
+
+    /**
+     * Set traps enabled/disabled
+     */
+    setTrapsEnabled(enabled: boolean): void {
+        if (this.onTrapsToggle) {
+            this.onTrapsToggle(enabled);
+        }
+
+        // Also restore all trapped agents' colors if disabling
+        if (!enabled && this.visualizationState) {
+            for (const [agentId, originalColor] of this.trappedAgents) {
+                const render = this.visualizationState.agentRender[agentId];
+                if (render) {
+                    render.color = originalColor;
+                }
+            }
+            this.trappedAgents.clear();
+        }
+    }
+
+    /**
+     * Update agent count
+     */
+    updateAgentCount(count: number): void {
+        if (this.onAgentCountChange) {
+            this.onAgentCountChange(count);
+        }
+    }
+
+    /**
+     * Get current click handler
+     */
+    getClickHandler(): ((pos: Vector2) => void) | null {
+        return this.clickHandler;
     }
 }
 

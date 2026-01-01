@@ -61,7 +61,8 @@ export default [{
     "AvoidanceWeightExample",
     "LayerExample",
     "QueryNearAgentExample",
-    "StaticQueryAgentExample"
+    "StaticQueryAgentExample",
+    "MassAgentExample"
 ]),
 // Benchmark configs
 {
