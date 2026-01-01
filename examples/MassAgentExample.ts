@@ -273,7 +273,7 @@ function generateRandomPosition(
  */
 export function setupMassAgentExample(
     simulator: Simulator,
-    config: MassAgentExampleConfig = { agentCount: 1000, trapsEnabled: true }
+    config: MassAgentExampleConfig = { agentCount: 1600, trapsEnabled: true }
 ): ExtendedExampleSetupResult {
     const goals: Vector2[] = [];
     const agentRender: AgentRender[] = [];
@@ -281,7 +281,7 @@ export function setupMassAgentExample(
     const sightRender: SightRender[] = [];
 
     const agentRadius = 4;
-    const speed = 90.0;
+    const speed = 60.0;
     const spawnRadius = 280;
 
     // ==================== 流场初始化 ====================

@@ -21,6 +21,9 @@ export { CircleSemantics } from "../packages/core/src/semantics/CircleSemantics"
 // Re-export spatial index implementations
 export { HashGrid2D, HashGrid2DConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2D";
 export { HashGrid2DOptimized, HashGrid2DOptimizedConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2DOptimized";
+export { HashGrid2DFast, HashGrid2DFastConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2DFast";
+export { HashGrid2DUltra, HashGrid2DUltraConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2DUltra";
+export { HashGrid2DPro, HashGrid2DProConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2DPro";
 export { KdTree2D, KdTree2DConfig } from "../packages/2d/src/algorithms/kdtree/KdTree2D";
 export { BinarySpaceTree2D } from "../packages/2d/src/algorithms/bsptree/BinarySpaceTree2D";
 export { AxisAlignedSplit } from "../packages/2d/src/algorithms/bsptree/strategies/AxisAlignedSplit";

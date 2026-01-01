@@ -827,44 +827,74 @@ export class HashGrid2DOptimized<TElement> implements ISpatialIndex2D<TElement> 
     const cosHalfAngle = Math.cos(halfAngle);
     let count = 0;
 
-    this.querySphere(origin, radius, (element, distSq) => {
-      const index = this.handleToIndex.get(this.getHandleByElement(element));
-      if (index === undefined) return;
+    // 直接实现，避免 O(n) 的反向查找
+    const currentQueryId = ++this.queryId;
+    if (this.queryId > 0xFFFFFFFE) {
+      this.queryId = 1;
+      this.lastQueryId.fill(0);
+    }
 
-      const px = this.posX[index];
-      const py = this.posY[index];
-      const dx = px - origin.x;
-      const dy = py - origin.y;
-      const len = Math.sqrt(dx * dx + dy * dy);
+    const minCellX = Math.floor((origin.x - radius) * this.invCellSize);
+    const maxCellX = Math.floor((origin.x + radius) * this.invCellSize);
+    const minCellY = Math.floor((origin.y - radius) * this.invCellSize);
+    const maxCellY = Math.floor((origin.y + radius) * this.invCellSize);
 
-      if (len < 0.0001) {
-        const result = callback(element, 0);
-        count++;
-        return result;
-      }
+    for (let cy = minCellY; cy <= maxCellY; cy++) {
+      for (let cx = minCellX; cx <= maxCellX; cx++) {
+        const hash = this.computeHash(cx, cy);
+        let index = this.cellHeads.get(hash) ?? INVALID_INDEX;
 
-      const dot = (dx * direction.x + dy * direction.y) / len;
+        while (index !== INVALID_INDEX) {
+          if (this.lastQueryId[index] !== currentQueryId) {
+            this.lastQueryId[index] = currentQueryId;
 
-      if (dot >= cosHalfAngle) {
-        const result = callback(element, distSq);
-        count++;
-        return result;
-      }
-    }, filter);
+            const element = this.elements[index];
 
-    return count;
-  }
+            if (filter && !filter.test(element)) {
+              index = this.nextInCell[index];
+              continue;
+            }
 
-  /**
-   * 根据元素获取句柄（用于 querySector）
-   */
-  private getHandleByElement(element: TElement): SpatialHandle {
-    for (const [handle, index] of this.handleToIndex) {
-      if (this.elements[index] === element) {
-        return handle;
+            if (this.semantics.isValid && !this.semantics.isValid(element)) {
+              index = this.nextInCell[index];
+              continue;
+            }
+
+            const px = this.posX[index];
+            const py = this.posY[index];
+            const dx = px - origin.x;
+            const dy = py - origin.y;
+            const distSq = dx * dx + dy * dy;
+
+            const elementRadius = this.radius[index];
+            const combinedRadius = radius + elementRadius;
+
+            if (distSq <= combinedRadius * combinedRadius) {
+              const len = Math.sqrt(distSq);
+
+              // 距离为 0 的情况，认为在扇形内
+              if (len < 0.0001) {
+                const result = callback(element, 0);
+                count++;
+                if (result === false) return count;
+              } else {
+                // 检查角度
+                const dot = (dx * direction.x + dy * direction.y) / len;
+                if (dot >= cosHalfAngle) {
+                  const result = callback(element, distSq);
+                  count++;
+                  if (result === false) return count;
+                }
+              }
+            }
+          }
+
+          index = this.nextInCell[index];
+        }
       }
     }
-    return 0;
+
+    return count;
   }
 
   queryOrientedBox(
@@ -881,23 +911,63 @@ export class HashGrid2DOptimized<TElement> implements ISpatialIndex2D<TElement> 
 
     const boundingRadius = Math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight);
 
-    this.querySphere(center, boundingRadius, (element, distSq) => {
-      const index = this.handleToIndex.get(this.getHandleByElement(element));
-      if (index === undefined) return;
+    // 直接实现，避免 O(n) 的反向查找
+    const currentQueryId = ++this.queryId;
+    if (this.queryId > 0xFFFFFFFE) {
+      this.queryId = 1;
+      this.lastQueryId.fill(0);
+    }
 
-      const px = this.posX[index];
-      const py = this.posY[index];
-      const dx = px - center.x;
-      const dy = py - center.y;
-      const localX = dx * cos + dy * sin;
-      const localY = -dx * sin + dy * cos;
+    const minCellX = Math.floor((center.x - boundingRadius) * this.invCellSize);
+    const maxCellX = Math.floor((center.x + boundingRadius) * this.invCellSize);
+    const minCellY = Math.floor((center.y - boundingRadius) * this.invCellSize);
+    const maxCellY = Math.floor((center.y + boundingRadius) * this.invCellSize);
 
-      if (Math.abs(localX) <= halfWidth && Math.abs(localY) <= halfHeight) {
-        const result = callback(element, distSq);
-        count++;
-        return result;
+    for (let cy = minCellY; cy <= maxCellY; cy++) {
+      for (let cx = minCellX; cx <= maxCellX; cx++) {
+        const hash = this.computeHash(cx, cy);
+        let index = this.cellHeads.get(hash) ?? INVALID_INDEX;
+
+        while (index !== INVALID_INDEX) {
+          if (this.lastQueryId[index] !== currentQueryId) {
+            this.lastQueryId[index] = currentQueryId;
+
+            const element = this.elements[index];
+
+            if (filter && !filter.test(element)) {
+              index = this.nextInCell[index];
+              continue;
+            }
+
+            if (this.semantics.isValid && !this.semantics.isValid(element)) {
+              index = this.nextInCell[index];
+              continue;
+            }
+
+            const px = this.posX[index];
+            const py = this.posY[index];
+            const dx = px - center.x;
+            const dy = py - center.y;
+
+            // 转换到 OBB 局部坐标系
+            const localX = dx * cos + dy * sin;
+            const localY = -dx * sin + dy * cos;
+
+            // 考虑元素半径的 OBB 检测
+            const elementRadius = this.radius[index];
+            if (Math.abs(localX) <= halfWidth + elementRadius &&
+                Math.abs(localY) <= halfHeight + elementRadius) {
+              const distSq = dx * dx + dy * dy;
+              const result = callback(element, distSq);
+              count++;
+              if (result === false) return count;
+            }
+          }
+
+          index = this.nextInCell[index];
+        }
       }
-    }, filter);
+    }
 
     return count;
   }
@@ -972,5 +1042,65 @@ export class HashGrid2DOptimized<TElement> implements ISpatialIndex2D<TElement> 
       result.push(this.elements[index]);
     });
     return result;
+  }
+
+  // ==================== 静态工具方法 ====================
+
+  /**
+   * 计算 RVO 场景的最优 cellSize
+   *
+   * 对于 RVO 避障算法，查询半径计算公式：
+   *   queryRadius = timeHorizon × maxSpeed + agentRadius
+   *
+   * 最优 cellSize 应使每次查询只需检查 1-4 个单元格：
+   *   optimalCellSize ≈ 2 × queryRadius
+   *
+   * @param timeHorizon - RVO 时间视野（秒）
+   * @param maxSpeed - 最大速度（单位/秒）
+   * @param agentRadius - Agent 半径
+   * @returns 推荐的 cellSize
+   *
+   * @example
+   * ```typescript
+   * // MassAgentExample 参数
+   * const cellSize = HashGrid2DOptimized.calculateRVOCellSize(0.5, 90, 4);
+   * // 返回 98 (queryRadius=49, cellSize=2×49=98)
+   * ```
+   */
+  static calculateRVOCellSize(
+    timeHorizon: number,
+    maxSpeed: number,
+    agentRadius: number
+  ): number {
+    const queryRadius = timeHorizon * maxSpeed + agentRadius;
+    // 最优 cellSize ≈ 2 × queryRadius
+    // 这样每次查询最多检查 2×2 = 4 个单元格
+    return Math.ceil(queryRadius * 2);
+  }
+
+  /**
+   * 根据典型查询半径计算最优 cellSize
+   *
+   * 当 cellSize ≈ 2 × queryRadius 时，每次查询只需检查 1-4 个单元格。
+   * 这是空间哈希的理论最优配置。
+   *
+   * @param typicalQueryRadius - 典型的查询半径
+   * @returns 推荐的 cellSize
+   */
+  static calculateOptimalCellSize(typicalQueryRadius: number): number {
+    return Math.ceil(typicalQueryRadius * 2);
+  }
+
+  /**
+   * 估算给定配置下每次查询需要检查的单元格数量
+   *
+   * @param cellSize - 单元格大小
+   * @param queryRadius - 查询半径
+   * @returns 预估的单元格数量（最坏情况）
+   */
+  static estimateCellsPerQuery(cellSize: number, queryRadius: number): number {
+    // 每个方向的单元格数 = ceil(2 × queryRadius / cellSize) + 1
+    const cellsPerDim = Math.ceil((2 * queryRadius) / cellSize) + 1;
+    return cellsPerDim * cellsPerDim;
   }
 }

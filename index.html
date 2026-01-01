@@ -849,6 +849,9 @@
                             <select id="spatialIndexSelect" class="dropdown-select" onchange="onSpatialIndexChange(this.value)">
                                 <option value="HashGrid2D">HashGrid2D</option>
                                 <option value="HashGrid2DOptimized">HashGrid2D Optimized</option>
+                                <option value="HashGrid2DFast">HashGrid2D Fast</option>
+                                <option value="HashGrid2DUltra">HashGrid2D Ultra</option>
+                                <option value="HashGrid2DPro">HashGrid2D Pro</option>
                                 <option value="KdTree2D">KdTree2D</option>
                                 <option value="BinarySpaceTree2D">BinarySpaceTree2D</option>
                             </select>
@@ -899,7 +902,7 @@
 
     <script type="module">
         // Import visualization engine from main module
-        import { createVisualizationEngine, SpatialIndexType } from './dist/examples/main.js?v=3';
+        import { createVisualizationEngine, SpatialIndexType } from './dist/examples/main.js?v=9';
 
         // Import example setup functions
         import { setupCircleExample } from './dist/examples/CircleExample.js';
@@ -1152,6 +1155,15 @@
                     break;
                 case 'HashGrid2DOptimized':
                     type = SpatialIndexType.HashGridOptimized;
+                    break;
+                case 'HashGrid2DFast':
+                    type = SpatialIndexType.HashGridFast;
+                    break;
+                case 'HashGrid2DUltra':
+                    type = SpatialIndexType.HashGridUltra;
+                    break;
+                case 'HashGrid2DPro':
+                    type = SpatialIndexType.HashGridPro;
                     break;
                 case 'HashGrid2D':
                 default:

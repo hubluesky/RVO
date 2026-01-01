@@ -3,6 +3,9 @@ import {
     CircleSemantics,
     HashGrid2D,
     HashGrid2DOptimized,
+    HashGrid2DFast,
+    HashGrid2DUltra,
+    HashGrid2DPro,
     KdTree2D,
     BinarySpaceTree2D,
     AxisAlignedSplit,
@@ -437,13 +440,73 @@ export class VisualizationEngine {
                 console.log('Using BinarySpaceTree2D spatial index');
                 break;
             case SpatialIndexType.HashGridOptimized:
-                agentIndex = new HashGrid2DOptimized(agentSemantics, { cellSize: 20 });
-                console.log('Using HashGrid2DOptimized spatial index (SoA + LinkedList + ObjectPool)');
+                // 对于高密度场景，cellSize 应该基于 Agent 密度而非查询半径
+                const densityCellSize = 25;
+                agentIndex = new HashGrid2DOptimized(agentSemantics, { cellSize: densityCellSize });
+                console.log(`Using HashGrid2DOptimized (cellSize=${densityCellSize})`);
+                break;
+            case SpatialIndexType.HashGridFast:
+                // 高性能版本：使用 Int32Array 直接索引替代 Map
+                // 消除 Map.get() 开销，极大提升 cache 局部性
+                agentIndex = new HashGrid2DFast(agentSemantics, {
+                    cellSize: 25,
+                    gridCols: 64,
+                    gridRows: 64,
+                    originX: -500,
+                    originY: -500
+                });
+                console.log('Using HashGrid2DFast (TypedArray direct indexing)');
+                break;
+            case SpatialIndexType.HashGridUltra:
+                // Ultra 性能版本：借鉴 KDTree 的排序思想
+                // 核心优化：
+                // 1. 大 cellSize (>= queryRadius) → 每次只检查 1-4 个单元格
+                // 2. 按单元格排序存储 → cache 友好的内存访问
+                // 3. O(n) 计数排序 → 比 KDTree 的 O(n log n) 更快
+                // 4. 完全基于 TypedArray → 零 Map 操作
+                {
+                    // 计算最优 cellSize: queryRadius = timeHorizon × maxSpeed + agentRadius = 0.5 × 90 + 4 = 49
+                    const optimalCellSize = HashGrid2DUltra.calculateOptimalCellSize(0.5, 90, 4);
+                    const worldSize = 800;  // 场景大小
+                    const gridSize = HashGrid2DUltra.calculateGridSize(worldSize, optimalCellSize);
+
+                    agentIndex = new HashGrid2DUltra(agentSemantics, {
+                        cellSize: optimalCellSize,  // ~54
+                        gridCols: gridSize,
+                        gridRows: gridSize,
+                        originX: -worldSize / 2,
+                        originY: -worldSize / 2,
+                        initialCapacity: 2048
+                    });
+                    console.log(`Using HashGrid2DUltra (cellSize=${optimalCellSize}, grid=${gridSize}×${gridSize})`);
+                }
+                break;
+            case SpatialIndexType.HashGridPro:
+                // Pro 版本：原地重排 + 零复制
+                // 核心优化：
+                // 1. 原地 cycle sort，不复制数据到 sorted 数组
+                // 2. 内存带宽减少 50%
+                // 3. O(n) 计数排序 + 惰性重建
+                {
+                    const optimalCellSize = HashGrid2DPro.calculateOptimalCellSize(0.5, 90, 4);
+                    const worldSize = 800;
+                    const gridSize = HashGrid2DPro.calculateGridSize(worldSize, optimalCellSize);
+
+                    agentIndex = new HashGrid2DPro(agentSemantics, {
+                        cellSize: optimalCellSize,
+                        gridCols: gridSize,
+                        gridRows: gridSize,
+                        originX: -worldSize / 2,
+                        originY: -worldSize / 2,
+                        initialCapacity: 2048
+                    });
+                    console.log(`Using HashGrid2DPro (cellSize=${optimalCellSize}, grid=${gridSize}×${gridSize})`);
+                }
                 break;
             case SpatialIndexType.HashGrid:
             default:
-                agentIndex = new HashGrid2D(agentSemantics, { cellSize: 20 });
-                console.log('Using HashGrid2D spatial index');
+                agentIndex = new HashGrid2D(agentSemantics, { cellSize: 100 });
+                console.log('Using HashGrid2D spatial index (cellSize=100)');
                 break;
         }
 
@@ -491,7 +554,10 @@ export class VisualizationEngine {
                 }
             }
             // Static indexes (KdTree, BinarySpaceTree) need rebuild after updates
-            if (this.spatialIndexType !== SpatialIndexType.HashGrid) {
+            // HashGrid variants are dynamic and don't need rebuild
+            if (this.spatialIndexType !== SpatialIndexType.HashGrid &&
+                this.spatialIndexType !== SpatialIndexType.HashGridOptimized &&
+                this.spatialIndexType !== SpatialIndexType.HashGridFast) {
                 agentIndex.rebuild();
             }
         };
