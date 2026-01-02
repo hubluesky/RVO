@@ -2,7 +2,7 @@ import { Line } from "./Line";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { IVec2Like, Vec2 } from "../packages/core/src/primitives/Vector2";
-import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
+import { ISpatialIndex2D, SpatialHandle } from "../packages/core/src/interfaces/ISpatialIndex";
 import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 import { IShape } from "./shapes/IShape";
 import { VOComputer, IAgentVO } from "./algorithms/vo/VOComputer";
@@ -76,6 +76,15 @@ export class Agent implements IAgentVO {
   public layer: number;
   public isFreeze: boolean = false;
   public userData: any;
+
+  /**
+   * 空间索引句柄
+   *
+   * 用于在空间索引中标识此 Agent。
+   * 由 Simulator 在 addAgent 时设置。
+   * -1 表示尚未插入空间索引。
+   */
+  spatialHandle: SpatialHandle = -1;
 
   constructor(
     public readonly simulator: ISimulator,

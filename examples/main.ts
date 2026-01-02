@@ -531,7 +531,7 @@ export class VisualizationEngine {
     private lastFpsTime: number = Date.now();
     private fps: number = 0;
 
-    private currentAgentHandles: Map<number, any> = new Map();
+    // 保存空间索引引用用于直接查询
     private currentAgentIndex: ISpatialIndex2D<any> | null = null;
 
     // Spatial index type
@@ -655,9 +655,8 @@ export class VisualizationEngine {
 
         const obstacleIndex = new RVOObstacleAdapter();
 
-        // Store for later use
+        // 保存空间索引引用用于直接查询
         this.currentAgentIndex = agentIndex;
-        this.currentAgentHandles = new Map();
 
         const simulator = new Simulator({ agentIndex, obstacleIndex });
 
@@ -669,109 +668,6 @@ export class VisualizationEngine {
             [],
         ]);
 
-        // Wrap addCircleAgent to also add to spatial index
-        const originalAddCircleAgent = simulator.addCircleAgent.bind(simulator);
-        const self = this;
-        (simulator as any).addCircleAgent = function (
-            layer: number,
-            position: IVector2,
-            radius: number,
-            maxSpeed: number,
-            timeHorizon?: number,
-            timeHorizonObst?: number,
-            maxNeighbors?: number
-        ) {
-            const agentNo = originalAddCircleAgent(layer, position, radius, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
-            const agent = simulator.getAgent(agentNo);
-            const handle = agentIndex.insert(agent);
-            self.currentAgentHandles.set(agentNo, handle);
-            return agentNo;
-        };
-
-        // Wrap addOBBAgent to also add to spatial index
-        const originalAddOBBAgent = simulator.addOBBAgent.bind(simulator);
-        (simulator as any).addOBBAgent = function (
-            layer: number,
-            position: IVector2,
-            halfWidth: number,
-            halfHeight: number,
-            rotation: number,
-            maxSpeed: number,
-            timeHorizon?: number,
-            timeHorizonObst?: number,
-            maxNeighbors?: number
-        ) {
-            const agentNo = originalAddOBBAgent(layer, position, halfWidth, halfHeight, rotation, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
-            const agent = simulator.getAgent(agentNo);
-            const handle = agentIndex.insert(agent);
-            self.currentAgentHandles.set(agentNo, handle);
-            return agentNo;
-        };
-
-        // Wrap addCapsuleAgent to also add to spatial index
-        const originalAddCapsuleAgent = simulator.addCapsuleAgent.bind(simulator);
-        (simulator as any).addCapsuleAgent = function (
-            layer: number,
-            position: IVector2,
-            radius: number,
-            halfLength: number,
-            rotation: number,
-            maxSpeed: number,
-            timeHorizon?: number,
-            timeHorizonObst?: number,
-            maxNeighbors?: number
-        ) {
-            const agentNo = originalAddCapsuleAgent(layer, position, radius, halfLength, rotation, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
-            const agent = simulator.getAgent(agentNo);
-            const handle = agentIndex.insert(agent);
-            self.currentAgentHandles.set(agentNo, handle);
-            return agentNo;
-        };
-
-        // Add removeAgent method to remove agent from both simulator and spatial index
-        (simulator as any).removeAgent = (agentNo: number) => {
-            const agent = simulator.getAgent(agentNo);
-            if (!agent) return;
-
-            // Remove from spatial index
-            const handle = this.currentAgentHandles.get(agentNo);
-            if (handle !== undefined) {
-                agentIndex.remove(handle);
-                this.currentAgentHandles.delete(agentNo);
-            }
-
-            // Remove from simulator agents array
-            const agents = (simulator as any).agents;
-            if (agents && agents[agentNo]) {
-                delete agents[agentNo];
-                (simulator as any)._agentCount--;
-            }
-        };
-
-        // Add helper to update all agents in spatial index
-        (simulator as any).updateSpatialIndex = () => {
-            for (const [agentNo, handle] of this.currentAgentHandles) {
-                const agent = simulator.getAgent(agentNo);
-                if (agent && !agent.isFreeze) {
-                    agentIndex.update(handle, agent);
-                }
-            }
-            // Static indexes (KdTree, BinarySpaceTree) need rebuild after updates
-            // HashGrid variants are dynamic and don't need rebuild
-            if (this.spatialIndexType !== SpatialIndexType.HashGrid &&
-                this.spatialIndexType !== SpatialIndexType.HashGridOptimized &&
-                this.spatialIndexType !== SpatialIndexType.HashGridFast) {
-                agentIndex.rebuild();
-            }
-        };
-
-        // Add queryNearAgent for backward compatibility
-        (simulator as any).queryNearAgent = (point: Vector2, radius: number, callback: (agentId: number) => void) => {
-            agentIndex.querySphere(point, radius, (agent: any) => {
-                callback(agent.id);
-            });
-        };
-
         return simulator;
     }
 
@@ -779,7 +675,6 @@ export class VisualizationEngine {
      * Render sight agents (highlight agents in query range)
      */
     private renderSightAgent(
-        simulator: Simulator,
         agentRender: AgentRender[],
         sightRender: SightRender[] | null
     ): void {
@@ -795,8 +690,9 @@ export class VisualizationEngine {
         // Find agents in sight range
         this.collisionAgentIds.length = 0;
         for (const render of sightRender) {
-            (simulator as any).queryNearAgent(render.position, render.radius, (agentId: number) => {
-                this.collisionAgentIds.push(agentId);
+            // 直接使用空间索引查询
+            this.currentAgentIndex?.querySphere(render.position, render.radius, (agent: Agent) => {
+                this.collisionAgentIds.push(agent.id);
             });
         }
 
@@ -833,18 +729,20 @@ export class VisualizationEngine {
         } else {
             setPreferredVelocities(simulator, goals);
         }
-        (simulator as any).updateSpatialIndex();
+        // 先执行模拟，更新 Agent 位置
         simulator.doStep(deltaTime);
+        // 再重建空间索引 (HashGrid 是空操作, KdTree 会惰性重建)
+        this.currentAgentIndex?.rebuild();
 
         // Update agent rotations for OBB/Capsule agents
         updateAgentRotations(simulator, agentRender, deltaTime);
 
         // Update trap detection
         if (this.traps && this.traps.length > 0) {
-            this.updateTrapDetection(simulator, agentRender);
+            this.updateTrapDetection(agentRender);
         } else {
             // Render sight agents (for non-trap examples)
-            this.renderSightAgent(simulator, agentRender, sightRender);
+            this.renderSightAgent(agentRender, sightRender);
         }
 
         // Check goal reached (skip for Mass Agent example which uses click-to-move)
@@ -894,7 +792,7 @@ export class VisualizationEngine {
     /**
      * Update trap detection and agent colors
      */
-    private updateTrapDetection(simulator: Simulator, agentRender: AgentRender[]): void {
+    private updateTrapDetection(agentRender: AgentRender[]): void {
         if (!this.traps) return;
 
         const currentlyInTrap = new Set<number>();
@@ -907,19 +805,20 @@ export class VisualizationEngine {
             const maxAgentRadius = 4; // Same as agent creation radius
             const boundingRadius = getTrapBoundingRadius(trap) + maxAgentRadius;
 
-            (simulator as any).queryNearAgent(trap.position, boundingRadius, (agentId: number) => {
+            // 直接使用空间索引查询
+            this.currentAgentIndex?.querySphere(trap.position, boundingRadius, (agent: Agent) => {
                 // Get agent position and radius for precise shape test
-                const agentPos = simulator.getAgentPosition(agentId);
-                const agentRadius = simulator.getAgentBoundingRadius(agentId);
+                const agentPos = agent.position;
+                const agentRadius = agent.getBoundingRadius();
 
                 // Precise shape test (considering agent radius)
                 if (isAgentInTrap(agentPos, agentRadius, trap)) {
-                    currentlyInTrap.add(agentId);
+                    currentlyInTrap.add(agent.id);
 
-                    const render = agentRender[agentId];
-                    if (render && !this.trappedAgents.has(agentId)) {
+                    const render = agentRender[agent.id];
+                    if (render && !this.trappedAgents.has(agent.id)) {
                         // Save original color and change to trap color
-                        this.trappedAgents.set(agentId, render.color);
+                        this.trappedAgents.set(agent.id, render.color);
                         render.color = trap.trapColor;
                     }
                 }
@@ -956,7 +855,7 @@ export class VisualizationEngine {
 
         // Build obstacle tree if obstacles exist
         if (obstacleRender && obstacleRender.length > 0) {
-            (simulator.getObstacleIndex() as RVOObstacleAdapter).buildTree((simulator as any).obstacles);
+            (simulator.getObstacleIndex() as RVOObstacleAdapter).buildTree(simulator.obstacles);
         }
 
         // Store extended result properties
