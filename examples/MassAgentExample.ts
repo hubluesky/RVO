@@ -372,17 +372,6 @@ export function setupMassAgentExample(
             }
         }
 
-        // 解冻所有Agent
-        exampleState.simulator.forEachAgent((agentNo) => {
-            exampleState!.simulator.unfreezeAgent(agentNo);
-            // 恢复颜色
-            const render = exampleState!.agentRender[agentNo];
-            if (render && render.oldColor) {
-                render.color = render.oldColor;
-                delete render.oldColor;
-            }
-        });
-
         console.log(`目标更新到: (${worldPosition.x.toFixed(0)}, ${worldPosition.y.toFixed(0)})`);
     };
 
@@ -419,7 +408,7 @@ export function setupMassAgentExample(
             let removed = 0;
             for (let i = exampleState.agentRender.length - 1; i >= 0 && removed < -diff; i--) {
                 if (exampleState.agentRender[i]) {
-                    exampleState.simulator.freezeAgent(i);
+                    (exampleState.simulator as any).removeAgent(i);
                     delete exampleState.agentRender[i];
                     delete exampleState.goals[i];
                     removed++;

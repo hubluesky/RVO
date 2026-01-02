@@ -728,6 +728,26 @@ export class VisualizationEngine {
             return agentNo;
         };
 
+        // Add removeAgent method to remove agent from both simulator and spatial index
+        (simulator as any).removeAgent = (agentNo: number) => {
+            const agent = simulator.getAgent(agentNo);
+            if (!agent) return;
+
+            // Remove from spatial index
+            const handle = this.currentAgentHandles.get(agentNo);
+            if (handle !== undefined) {
+                agentIndex.remove(handle);
+                this.currentAgentHandles.delete(agentNo);
+            }
+
+            // Remove from simulator agents array
+            const agents = (simulator as any).agents;
+            if (agents && agents[agentNo]) {
+                delete agents[agentNo];
+                (simulator as any)._agentCount--;
+            }
+        };
+
         // Add helper to update all agents in spatial index
         (simulator as any).updateSpatialIndex = () => {
             for (const [agentNo, handle] of this.currentAgentHandles) {

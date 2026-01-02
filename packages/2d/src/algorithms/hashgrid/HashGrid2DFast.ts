@@ -430,6 +430,12 @@ export class HashGrid2DFast<TElement> implements ISpatialIndex2D<TElement> {
               continue;
             }
 
+            // 有效性检查
+            if (this.semantics.isValid && !this.semantics.isValid(element)) {
+              index = nextInCell[index];
+              continue;
+            }
+
             // 距离检查
             const dx = posX[index] - centerX;
             const dy = posY[index] - centerY;
@@ -484,6 +490,12 @@ export class HashGrid2DFast<TElement> implements ISpatialIndex2D<TElement> {
             const element = this.elements[index];
 
             if (filter && !filter.test(element)) {
+              index = this.nextInCell[index];
+              continue;
+            }
+
+            // 有效性检查
+            if (this.semantics.isValid && !this.semantics.isValid(element)) {
               index = this.nextInCell[index];
               continue;
             }
@@ -616,6 +628,9 @@ export class HashGrid2DFast<TElement> implements ISpatialIndex2D<TElement> {
       const element = this.elements[index];
 
       if (filter && !filter.test(element)) return;
+
+      // 有效性检查
+      if (this.semantics.isValid && !this.semantics.isValid(element)) return;
 
       const dx = this.posX[index] - center.x;
       const dy = this.posY[index] - center.y;

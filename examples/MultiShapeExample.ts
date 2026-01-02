@@ -279,17 +279,6 @@ export function setupMultiShapeExample(
             }
         }
 
-        // Unfreeze all agents
-        exampleState.simulator.forEachAgent((agentNo) => {
-            exampleState.simulator.unfreezeAgent(agentNo);
-            // Restore original color if changed
-            const render = exampleState.agentRender[agentNo];
-            if (render && render.oldColor) {
-                render.color = render.oldColor;
-                delete render.oldColor;
-            }
-        });
-
         console.log(`Target updated to: (${worldPosition.x.toFixed(0)}, ${worldPosition.y.toFixed(0)})`);
     };
 
@@ -376,12 +365,12 @@ export function setupMultiShapeExample(
             }
             console.log(`Added ${toAdd} agents, total: ${count}`);
         } else if (count < currentCount) {
-            // Remove agents (freeze them instead of deleting)
+            // Remove agents completely (remove from spatial index and simulator)
             let removed = 0;
             const toRemove = currentCount - count;
             for (let i = exampleState.agentRender.length - 1; i >= 0 && removed < toRemove; i--) {
                 if (exampleState.agentRender[i]) {
-                    exampleState.simulator.freezeAgent(exampleState.agentRender[i].id);
+                    (exampleState.simulator as any).removeAgent(exampleState.agentRender[i].id);
                     delete exampleState.agentRender[i];
                     delete exampleState.goals[i];
                     removed++;
