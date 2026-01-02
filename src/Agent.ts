@@ -3,7 +3,7 @@ import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
 import { Simulator } from "./Simulator";
 import { IVec2Like, Vec2 } from "../packages/core/src/primitives/Vector2";
-import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
+import { ISpatialIndex2D, SpatialHandle } from "../packages/core/src/interfaces/ISpatialIndex";
 import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 
 const __vecTemp1 = new Vec2();
@@ -35,6 +35,15 @@ export class Agent {
     avoidenceWeight: number = 0.5;
     isFreeze: boolean = false;
     userData: any;
+
+    /**
+     * 空间索引句柄
+     *
+     * 用于在空间索引中标识此 Agent。
+     * 由 Simulator 在 addAgent 时设置。
+     * -1 表示尚未插入空间索引。
+     */
+    spatialHandle: SpatialHandle = -1;
 
     private newVelocity: Vec2 = new Vec2();
 

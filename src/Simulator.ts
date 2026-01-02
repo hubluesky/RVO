@@ -12,8 +12,11 @@ export interface SimulatorConfig {
   /**
    * Agent 空间索引
    *
-   * 用户创建并管理的空间索引实例。
-   * 用户负责 Agent 的 insert/update/remove 操作。
+   * 用户创建并注入的空间索引实例。
+   * Simulator 会自动管理 Agent 的 insert/remove 操作。
+   *
+   * 重要: 空间索引可同时服务于多个系统(如道具、金币等)，
+   * Simulator 只负责管理自己创建的 Agent。
    */
   agentIndex: ISpatialIndex2D<Agent>;
 
@@ -151,12 +154,20 @@ export class Simulator {
         agent.maxNeighbors = maxNeighbors;
         this.agents.push(agent);
         this._agentCount++;
+
+        // 自动插入空间索引并保存 handle 到 Agent
+        agent.spatialHandle = this.agentIndex.insert(agent);
+
         return agent.id;
     }
 
     public delAgent(agentNo: number): void {
         const agent = this.agents[agentNo];
         if (agent == null) return;
+
+        // 自动从空间索引移除
+        this.agentIndex.remove(agent.spatialHandle);
+
         delete this.agents[agentNo];
         this._agentCount--;
     }
@@ -250,6 +261,14 @@ export class Simulator {
      * 不会清除空间索引。用户需要自行清除空间索引。
      */
     public clear(): void {
+        // 从空间索引中逐个移除所有 Agent (不能调用 agentIndex.clear，可能有其他对象)
+        for (const agent of this.agents) {
+            if (agent && agent.spatialHandle >= 0) {
+                this.agentIndex.remove(agent.spatialHandle);
+            }
+        }
+
+        // 清除内部数据
         this.agents.length = 0;
         this.obstacles.length = 0;
         this._agentCount = 0;
@@ -288,6 +307,8 @@ export class Simulator {
             const agent = this.agents[agentNo];
             if (agent.isFreeze) return;
             agent.update(timeStep);
+            // 自动同步到空间索引
+            this.agentIndex.update(agent.spatialHandle, agent);
         });
     }
 
