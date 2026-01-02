@@ -761,7 +761,7 @@
                         Agent 数量: <span id="agentCountValue">1000</span>
                     </label>
                     <input type="range" id="agentCountSlider"
-                           min="100" max="5000" step="100" value="1000"
+                           min="100" max="2000" step="100" value="1000"
                            class="slider-input"
                            oninput="onAgentCountChange(this.value)">
                 </div>
@@ -1247,14 +1247,19 @@
             document.getElementById('massAgentControls').style.display = show ? 'block' : 'none';
         }
 
+        // Track current active config for shared controls
+        let currentActiveConfig = massAgentConfig;
+
         window.runMassAgentExample = function(event) {
             setActiveButton(event?.target?.closest('.sidebar-btn'));
             showMassAgentControls(true);
+            currentActiveConfig = massAgentConfig;
 
             // Reset UI to match config
             document.getElementById('agentCountSlider').value = massAgentConfig.agentCount;
             document.getElementById('agentCountValue').textContent = massAgentConfig.agentCount;
             document.getElementById('trapsToggle').checked = massAgentConfig.trapsEnabled;
+            document.getElementById('trapsToggle').parentElement.style.display = '';
 
             engine.startVisualization('Mass Agent Example',
                 (simulator) => setupMassAgentExample(simulator, massAgentConfig));
@@ -1263,29 +1268,30 @@
 
         window.onAgentCountChange = function(value) {
             const count = parseInt(value);
-            massAgentConfig.agentCount = count;
+            currentActiveConfig.agentCount = count;
             document.getElementById('agentCountValue').textContent = count;
             engine.updateAgentCount(count);
         };
 
         window.onTrapsToggle = function(checked) {
-            massAgentConfig.trapsEnabled = checked;
+            currentActiveConfig.trapsEnabled = checked;
             engine.setTrapsEnabled(checked);
         };
 
         // ==================== Multi-Shape Example ====================
 
-        let multiShapeConfig = { agentCount: 30 };
+        let multiShapeConfig = { agentCount: 30, trapsEnabled: true };
 
         window.runMultiShapeExample = function(event) {
             setActiveButton(event?.target?.closest('.sidebar-btn'));
             showMassAgentControls(true);
+            currentActiveConfig = multiShapeConfig;
 
             // Reset UI to match config
             document.getElementById('agentCountSlider').value = multiShapeConfig.agentCount;
             document.getElementById('agentCountValue').textContent = multiShapeConfig.agentCount;
-            document.getElementById('trapsToggle').checked = false;
-            document.getElementById('trapsToggle').parentElement.style.display = 'none';
+            document.getElementById('trapsToggle').checked = multiShapeConfig.trapsEnabled;
+            document.getElementById('trapsToggle').parentElement.style.display = '';
 
             engine.startVisualization('Multi-Shape Example',
                 (simulator) => setupMultiShapeExample(simulator, multiShapeConfig));

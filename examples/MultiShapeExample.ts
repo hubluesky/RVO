@@ -2,14 +2,18 @@ import { Simulator, Vector2, ShapeType } from "../src/index";
 import {
     Layer,
     MultiShapeAgentRender,
-    ExtendedExampleSetupResult
+    ExtendedExampleSetupResult,
+    TrapDefinition,
+    TrapShapeType
 } from "./types";
+import { isAgentInTrap, getTrapBoundingRadius } from "./TrapGeometry";
 
 /**
  * Multi-Shape Example Configuration
  */
 export interface MultiShapeExampleConfig {
     agentCount: number;  // Total agent count
+    trapsEnabled: boolean;  // Enable trap detection
 }
 
 // ==================== Obstacle Helper Functions ====================
@@ -134,6 +138,60 @@ function generateRandomPosition(
     return new Vector2(Math.cos(angle) * (spawnRadius + offset), Math.sin(angle) * (spawnRadius + offset));
 }
 
+// ==================== Trap Creation ====================
+
+/**
+ * Create traps with various shapes for the multi-shape example
+ */
+function createTraps(): TrapDefinition[] {
+    return [
+        // Circle trap - right side
+        {
+            id: 0,
+            shape: TrapShapeType.Circle,
+            position: new Vector2(180, -100),
+            radius: 50,
+            color: "rgba(255, 0, 0, 0.2)",
+            trapColor: "#ff0000",
+            enabled: true
+        },
+        // Rotated rectangle trap - left side
+        {
+            id: 1,
+            shape: TrapShapeType.Rectangle,
+            position: new Vector2(-180, -80),
+            width: 80,
+            height: 45,
+            rotation: Math.PI / 5,  // 36 degrees
+            color: "rgba(255, 136, 0, 0.2)",
+            trapColor: "#ff8800",
+            enabled: true
+        },
+        // Sector trap - bottom center, pointing upward
+        {
+            id: 2,
+            shape: TrapShapeType.Sector,
+            position: new Vector2(0, 180),
+            radius: 60,
+            startAngle: -Math.PI * 3 / 4,  // -135 degrees
+            sweepAngle: Math.PI / 2,        // 90 degree sweep
+            color: "rgba(255, 0, 255, 0.2)",
+            trapColor: "#ff00ff",
+            enabled: true
+        },
+        // Another circle trap - bottom-right corner
+        {
+            id: 3,
+            shape: TrapShapeType.Circle,
+            position: new Vector2(180, 150),
+            radius: 40,
+            color: "rgba(0, 255, 255, 0.2)",
+            trapColor: "#00ffff",
+            enabled: true
+        }
+    ];
+}
+
 // ==================== Main Setup Function ====================
 
 /**
@@ -143,7 +201,7 @@ function generateRandomPosition(
  */
 export function setupMultiShapeExample(
     simulator: Simulator,
-    config: MultiShapeExampleConfig = { agentCount: 30 }
+    config: MultiShapeExampleConfig = { agentCount: 30, trapsEnabled: true }
 ): ExtendedExampleSetupResult {
     const goals: Vector2[] = [];
     const agentRender: MultiShapeAgentRender[] = [];
@@ -253,6 +311,12 @@ export function setupMultiShapeExample(
 
     console.log(`Multi-Shape Example: Created ${circleCount} circles, ${obbCount} OBBs, ${capsuleCount} capsules`);
 
+    // ==================== Create Traps ====================
+    const traps = createTraps();
+    for (const trap of traps) {
+        trap.enabled = config.trapsEnabled;
+    }
+
     // ==================== State for callbacks ====================
     interface ExampleState {
         simulator: Simulator;
@@ -260,6 +324,7 @@ export function setupMultiShapeExample(
         agentRender: MultiShapeAgentRender[];
         config: MultiShapeExampleConfig;
         obstacles: Vector2[][];
+        traps: TrapDefinition[];
     }
 
     const exampleState: ExampleState = {
@@ -267,7 +332,8 @@ export function setupMultiShapeExample(
         goals,
         agentRender,
         config,
-        obstacles
+        obstacles,
+        traps
     };
 
     // ==================== Click Handler ====================
@@ -382,11 +448,33 @@ export function setupMultiShapeExample(
         exampleState.config.agentCount = count;
     };
 
+    // ==================== Traps Toggle Handler ====================
+    const onTrapsToggle = (enabled: boolean): void => {
+        exampleState.config.trapsEnabled = enabled;
+        for (const trap of exampleState.traps) {
+            trap.enabled = enabled;
+        }
+
+        // Restore all agent colors when traps are disabled
+        if (!enabled) {
+            for (const render of exampleState.agentRender) {
+                if (render && render.oldColor) {
+                    render.color = render.oldColor;
+                    delete render.oldColor;
+                }
+            }
+        }
+
+        console.log(`Traps ${enabled ? 'enabled' : 'disabled'}`);
+    };
+
     return {
         goals,
         agentRender: agentRender as any[],
         obstacleRender,
+        traps,
         onClickHandler,
-        onAgentCountChange
+        onAgentCountChange,
+        onTrapsToggle
     };
 }
