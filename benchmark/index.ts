@@ -6,4 +6,5 @@ export { BenchmarkRunner, BenchmarkResult, BenchmarkSuite, BenchmarkFn } from '.
 export { runVector2Benchmark } from './Vector2Benchmark';
 export { runSpatialIndexBenchmark, runSpecializedBenchmarks } from './SpatialIndexBenchmark';
 export { runRVOSimulationBenchmark, runDoStepBreakdownBenchmark } from './RVOSimulationBenchmark';
+export { runShapeDistanceBenchmark, runCorrectnessTests, runPerformanceTests, runEdgeCaseTests } from './ShapeDistanceBenchmark';
 export { initBenchmark, runAllBenchmarks, runQuickBenchmark } from './main';

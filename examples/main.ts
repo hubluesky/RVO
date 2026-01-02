@@ -688,6 +688,46 @@ export class VisualizationEngine {
             return agentNo;
         };
 
+        // Wrap addOBBAgent to also add to spatial index
+        const originalAddOBBAgent = simulator.addOBBAgent.bind(simulator);
+        (simulator as any).addOBBAgent = function (
+            layer: number,
+            position: IVector2,
+            halfWidth: number,
+            halfHeight: number,
+            rotation: number,
+            maxSpeed: number,
+            timeHorizon?: number,
+            timeHorizonObst?: number,
+            maxNeighbors?: number
+        ) {
+            const agentNo = originalAddOBBAgent(layer, position, halfWidth, halfHeight, rotation, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
+            const agent = simulator.getAgent(agentNo);
+            const handle = agentIndex.insert(agent);
+            self.currentAgentHandles.set(agentNo, handle);
+            return agentNo;
+        };
+
+        // Wrap addCapsuleAgent to also add to spatial index
+        const originalAddCapsuleAgent = simulator.addCapsuleAgent.bind(simulator);
+        (simulator as any).addCapsuleAgent = function (
+            layer: number,
+            position: IVector2,
+            radius: number,
+            halfLength: number,
+            rotation: number,
+            maxSpeed: number,
+            timeHorizon?: number,
+            timeHorizonObst?: number,
+            maxNeighbors?: number
+        ) {
+            const agentNo = originalAddCapsuleAgent(layer, position, radius, halfLength, rotation, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
+            const agent = simulator.getAgent(agentNo);
+            const handle = agentIndex.insert(agent);
+            self.currentAgentHandles.set(agentNo, handle);
+            return agentNo;
+        };
+
         // Add helper to update all agents in spatial index
         (simulator as any).updateSpatialIndex = () => {
             for (const [agentNo, handle] of this.currentAgentHandles) {

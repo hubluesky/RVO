@@ -3,6 +3,7 @@ import { Obstacle } from '../../Obstacle';
 import { RVOMath } from '../../RVOMath';
 import { Vec2 } from '../../../packages/core/src/primitives/Vector2';
 import { IShape, ShapeType } from '../../shapes/IShape';
+import { ShapeSupport } from '../ShapeSupport';
 
 // 模块级临时变量（零GC，性能关键）
 const __relPos = new Vec2();
@@ -62,10 +63,21 @@ export class VOComputer {
     // 计算相对速度：agent.velocity - other.velocity
     Vec2.subtract(__relVel, agent.velocity, other.velocity);
 
-    // 获取等效半径（使用包围圆）
-    const radiusA = agent.getBoundingRadius();
-    const radiusB = other.getBoundingRadius();
-    const combinedRadius = radiusA + radiusB;
+    // 获取等效半径（使用方向性支撑函数）
+    const distSq = __relPos.lengthSqr();
+
+    let combinedRadius: number;
+    if (distSq > RVOMath.RVO_EPSILON) {
+      // 正常情况：使用方向性等效半径
+      combinedRadius = ShapeSupport.getCombinedEquivalentRadius(
+        agent.shape, agent.rotation,
+        other.shape, other.rotation,
+        __relPos
+      );
+    } else {
+      // 距离为0：方向未定义，使用包围圆作为后备
+      combinedRadius = agent.getBoundingRadius() + other.getBoundingRadius();
+    }
 
     const timeHorizon = agent.timeHorizon;
 
@@ -220,7 +232,6 @@ export class VOComputer {
     obstacle: Obstacle,
     orcaLines: Line[]
   ): void {
-    const radius = agent.getBoundingRadius();
     const invTimeHorizonObst = 1.0 / agent.timeHorizonObst;
 
     let obstacle1 = obstacle;
@@ -230,6 +241,15 @@ export class VOComputer {
     Vec2.subtract(__temp2, obstacle2.point, agent.position);
     const relativePosition1 = __temp1;
     const relativePosition2 = __temp2;
+
+    // 计算方向性半径：使用障碍物法向量（垂直于障碍物线段）
+    // 障碍物的direction是沿着线段方向，我们需要垂直方向来计算有效半径
+    const obstacleNormal = { x: -obstacle1.direction.y, y: obstacle1.direction.x };
+    const radius = ShapeSupport.getSupportDistance(
+      agent.shape,
+      agent.rotation,
+      obstacleNormal
+    );
 
     // 检查是否已被之前的ORCA线覆盖
     let alreadyCovered = false;

@@ -8,6 +8,7 @@ import { BenchmarkRunner } from './BenchmarkRunner';
 import { runVector2Benchmark } from './Vector2Benchmark';
 import { runSpatialIndexBenchmark, runSpecializedBenchmarks } from './SpatialIndexBenchmark';
 import { runRVOSimulationBenchmark, runDoStepBreakdownBenchmark } from './RVOSimulationBenchmark';
+import { runShapeDistanceBenchmark } from './ShapeDistanceBenchmark';
 
 // ============== 全局状态 ==============
 
@@ -54,6 +55,13 @@ async function runAllBenchmarks(): Promise<void> {
 
   try {
     // 等待一帧以更新 UI
+    await sleep(50);
+
+    // 0. 形状碰撞检测测试（新增）
+    log('\n>>> 运行形状碰撞检测测试...');
+    await sleep(10);
+    runShapeDistanceBenchmark(runner);
+
     await sleep(50);
 
     // 1. Vector2 测试

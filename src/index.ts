@@ -11,8 +11,8 @@ export * from "./adapters/ShapeSemantics";
 
 // Algorithms
 export { VOComputer } from "./algorithms/vo/VOComputer";
-export { ShapeCollisionMatrix } from "./algorithms/collision/ShapeCollisionMatrix";
-export { ShapeUtils, MTVResult } from "./algorithms/ShapeUtils";
+export { ShapeDistance } from "./algorithms/ShapeDistance";
+export { ShapeSupport, MTVResult } from "./algorithms/ShapeSupport";
 
 // Re-export interfaces
 export { ISpatialIndex2D, SpatialHandle, QueryCallback, SpatialIndexStats } from "../packages/core/src/interfaces/ISpatialIndex";
