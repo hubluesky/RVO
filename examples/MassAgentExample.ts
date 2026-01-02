@@ -316,7 +316,7 @@ export function setupMassAgentExample(
 
     for (let i = 0; i < config.agentCount; i++) {
         const position = generateRandomPosition(spawnRadius, obstacles);
-        const agentId = simulator.addAgent(
+        const agentId = simulator.addCircleAgent(
             Layer.Layer1,
             position,
             agentRadius,
@@ -399,7 +399,7 @@ export function setupMassAgentExample(
             // 添加Agent
             for (let i = 0; i < diff; i++) {
                 const position = generateRandomPosition(spawnRadius, obstacles);
-                const agentId = exampleState.simulator.addAgent(
+                const agentId = exampleState.simulator.addCircleAgent(
                     Layer.Layer1,
                     position,
                     agentRadius,
@@ -497,7 +497,7 @@ export function updateTrapDetection(
             (agentId: number) => {
                 // 获取Agent位置和半径进行精确形状检测
                 const agentPos = simulator.getAgentPosition(agentId);
-                const agentRadius = simulator.getAgentRadius(agentId);
+                const agentRadius = simulator.getAgentBoundingRadius(agentId);
 
                 // 精确形状检测（考虑Agent半径）
                 if (isAgentInTrap(agentPos, agentRadius, trap)) {

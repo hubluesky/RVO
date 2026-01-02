@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vector2, ShapeType } from "../src/index";
 
 /**
  * Spatial index type enumeration
@@ -30,6 +30,18 @@ export interface AgentRender {
     id: number;
     color: string;
     oldColor?: string;
+}
+
+/**
+ * Multi-shape agent rendering information
+ * Extends AgentRender with shape-specific properties
+ */
+export interface MultiShapeAgentRender extends AgentRender {
+    shapeType: ShapeType;
+    halfWidth?: number;   // OBB
+    halfHeight?: number;  // OBB
+    radius?: number;      // Circle/Capsule
+    halfLength?: number;  // Capsule
 }
 
 /**

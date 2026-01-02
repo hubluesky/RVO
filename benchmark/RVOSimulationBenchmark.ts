@@ -10,16 +10,16 @@
 import { Vec2, Vector2 } from '../packages/core/src/primitives/Vector2';
 import { HashGrid2D } from '../packages/2d/src/algorithms/hashgrid/HashGrid2D';
 import { KdTree2D } from '../packages/2d/src/algorithms/kdtree/KdTree2D';
-import { CircleSemantics } from '../packages/core/src/semantics/CircleSemantics';
 import { Simulator } from '../src/Simulator';
 import { Agent } from '../src/Agent';
+import { ShapeSemantics } from '../src/adapters/ShapeSemantics';
 import { RVOObstacleAdapter } from '../src/adapters/RVOObstacleAdapter';
 import { SpatialHandle } from '../packages/core/src/interfaces/ISpatialIndex';
 import { BenchmarkRunner } from './BenchmarkRunner';
 
 // ============== Agent 语义 ==============
 
-class AgentSemantics extends CircleSemantics<Agent> {
+class AgentSemantics extends ShapeSemantics<Agent> {
   isValid(agent: Agent): boolean {
     return !agent.isFreeze;
   }
@@ -87,7 +87,7 @@ function createCircleScenario(
     const x = centerX + Math.cos(angle) * circleRadius;
     const y = centerY + Math.sin(angle) * circleRadius;
 
-    const agentNo = simulator.addAgent(
+    const agentNo = simulator.addCircleAgent(
       1,
       { x, y },
       config.agentRadius,

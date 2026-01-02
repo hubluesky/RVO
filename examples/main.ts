@@ -1,6 +1,6 @@
 import {
     Agent,
-    CircleSemantics,
+    ShapeSemantics,
     HashGrid2D,
     HashGrid2DOptimized,
     HashGrid2DFast,
@@ -14,12 +14,14 @@ import {
     RVOObstacleAdapter,
     Simulator,
     Vector2,
-    FlowFieldVelocity
+    FlowFieldVelocity,
+    ShapeType
 } from "../src/index";
 import {
     Layer,
     SpatialIndexType,
     AgentRender,
+    MultiShapeAgentRender,
     SightRender,
     ExampleSetupResult,
     ExampleSetupFunc,
@@ -45,7 +47,7 @@ export * from "./types";
  * Agent semantics implementation for HashGrid2D spatial index
  * Extends CircleSemantics to add isValid check for frozen agents
  */
-export class AgentSemantics extends CircleSemantics<Agent> {
+export class AgentSemantics extends ShapeSemantics<Agent> {
     isValid(agent: Agent): boolean {
         return !agent.isFreeze;
     }
@@ -170,6 +172,80 @@ export function drawSector(
 }
 
 /**
+ * Draw an OBB (Oriented Bounding Box) shape
+ */
+export function drawOBB(
+    context: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number,
+    halfWidth: number,
+    halfHeight: number,
+    rotation: number,
+    color: string
+): void {
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(rotation);
+
+    context.beginPath();
+    context.rect(-halfWidth, -halfHeight, halfWidth * 2, halfHeight * 2);
+    context.strokeStyle = color;
+    context.stroke();
+
+    // Draw direction indicator (front arrow)
+    context.beginPath();
+    context.moveTo(halfWidth, 0);
+    context.lineTo(halfWidth + 5, 0);
+    context.lineTo(halfWidth + 2, -3);
+    context.moveTo(halfWidth + 5, 0);
+    context.lineTo(halfWidth + 2, 3);
+    context.stroke();
+
+    context.restore();
+}
+
+/**
+ * Draw a Capsule2D shape (two semicircles connected by lines)
+ */
+export function drawCapsule2D(
+    context: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number,
+    radius: number,
+    halfLength: number,
+    rotation: number,
+    color: string
+): void {
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(rotation);
+
+    context.strokeStyle = color;
+    context.beginPath();
+
+    // Top semicircle (at -halfLength)
+    context.arc(0, -halfLength, radius, Math.PI, 0, false);
+    // Right line
+    context.lineTo(radius, halfLength);
+    // Bottom semicircle (at +halfLength)
+    context.arc(0, halfLength, radius, 0, Math.PI, false);
+    // Left line (close path)
+    context.closePath();
+    context.stroke();
+
+    // Draw direction indicator (front arrow at top)
+    context.beginPath();
+    context.moveTo(0, -halfLength - radius);
+    context.lineTo(0, -halfLength - radius - 5);
+    context.lineTo(-3, -halfLength - radius - 2);
+    context.moveTo(0, -halfLength - radius - 5);
+    context.lineTo(3, -halfLength - radius - 2);
+    context.stroke();
+
+    context.restore();
+}
+
+/**
  * Render a single trap based on its shape type
  */
 export function renderTrap(
@@ -252,14 +328,29 @@ export function renderAgents(
     for (const render of agentRender) {
         if (!render) continue;  // 跳过被删除的agent
         const position = simulator.getAgentPosition(render.id);
-        const radius = simulator.getAgentRadius(render.id);
-        drawCircle(
-            context,
-            position.x + center.x,
-            position.y + center.y,
-            radius,
-            render.color
-        );
+        const x = position.x + center.x;
+        const y = position.y + center.y;
+
+        // Check if this is a multi-shape agent render
+        const multiRender = render as MultiShapeAgentRender;
+        if (multiRender.shapeType !== undefined) {
+            const rotation = simulator.getAgentRotation(render.id);
+            switch (multiRender.shapeType) {
+                case ShapeType.Circle:
+                    drawCircle(context, x, y, multiRender.radius!, render.color);
+                    break;
+                case ShapeType.OBB:
+                    drawOBB(context, x, y, multiRender.halfWidth!, multiRender.halfHeight!, rotation, render.color);
+                    break;
+                case ShapeType.Capsule2D:
+                    drawCapsule2D(context, x, y, multiRender.radius!, multiRender.halfLength!, rotation, render.color);
+                    break;
+            }
+        } else {
+            // Fallback to circle rendering for backward compatibility
+            const radius = simulator.getAgentBoundingRadius(render.id);
+            drawCircle(context, x, y, radius, render.color);
+        }
     }
 }
 
@@ -286,6 +377,58 @@ export function setPreferredVelocities(simulator: Simulator, goals: Vector2[]): 
 
         simulator.setAgentPrefVelocity(agentNo, __vecTemp);
     });
+}
+
+/**
+ * Update agent rotations based on velocity direction
+ * OBB and Capsule agents should face their movement direction
+ */
+export function updateAgentRotations(
+    simulator: Simulator,
+    agentRender: AgentRender[],
+    deltaTime: number
+): void {
+    const rotationSpeed = 8.0; // radians per second
+
+    for (const render of agentRender) {
+        if (!render) continue;
+
+        // Check if this is a multi-shape agent
+        const multiRender = render as MultiShapeAgentRender;
+        if (multiRender.shapeType === undefined) continue;
+        if (multiRender.shapeType === ShapeType.Circle) continue;
+
+        const velocity = simulator.getAgentVelocity(render.id);
+        const speed = Math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
+
+        // Only update rotation if moving
+        if (speed > 0.5) {
+            // Calculate target rotation from velocity
+            // For OBB: x-axis is forward, so use atan2(y, x)
+            // For Capsule: y-axis is forward (upward), so use atan2(y, x) - PI/2
+            let targetRotation: number;
+            if (multiRender.shapeType === ShapeType.Capsule2D) {
+                targetRotation = Math.atan2(velocity.y, velocity.x) + Math.PI / 2;
+            } else {
+                targetRotation = Math.atan2(velocity.y, velocity.x);
+            }
+
+            const currentRotation = simulator.getAgentRotation(render.id);
+
+            // Calculate shortest rotation delta
+            let deltaRotation = targetRotation - currentRotation;
+            while (deltaRotation > Math.PI) deltaRotation -= Math.PI * 2;
+            while (deltaRotation < -Math.PI) deltaRotation += Math.PI * 2;
+
+            // Limit rotation speed
+            const maxDelta = rotationSpeed * deltaTime;
+            if (Math.abs(deltaRotation) > maxDelta) {
+                deltaRotation = Math.sign(deltaRotation) * maxDelta;
+            }
+
+            simulator.setAgentRotation(render.id, currentRotation + deltaRotation);
+        }
+    }
 }
 
 /**
@@ -526,10 +669,10 @@ export class VisualizationEngine {
             [],
         ]);
 
-        // Wrap addAgent to also add to spatial index
-        const originalAddAgent = simulator.addAgent.bind(simulator);
+        // Wrap addCircleAgent to also add to spatial index
+        const originalAddCircleAgent = simulator.addCircleAgent.bind(simulator);
         const self = this;
-        (simulator as any).addAgent = function (
+        (simulator as any).addCircleAgent = function (
             layer: number,
             position: IVector2,
             radius: number,
@@ -538,7 +681,7 @@ export class VisualizationEngine {
             timeHorizonObst?: number,
             maxNeighbors?: number
         ) {
-            const agentNo = originalAddAgent(layer, position, radius, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
+            const agentNo = originalAddCircleAgent(layer, position, radius, maxSpeed, timeHorizon, timeHorizonObst, maxNeighbors);
             const agent = simulator.getAgent(agentNo);
             const handle = agentIndex.insert(agent);
             self.currentAgentHandles.set(agentNo, handle);
@@ -633,6 +776,9 @@ export class VisualizationEngine {
         (simulator as any).updateSpatialIndex();
         simulator.doStep(deltaTime);
 
+        // Update agent rotations for OBB/Capsule agents
+        updateAgentRotations(simulator, agentRender, deltaTime);
+
         // Update trap detection
         if (this.traps && this.traps.length > 0) {
             this.updateTrapDetection(simulator, agentRender);
@@ -704,7 +850,7 @@ export class VisualizationEngine {
             (simulator as any).queryNearAgent(trap.position, boundingRadius, (agentId: number) => {
                 // Get agent position and radius for precise shape test
                 const agentPos = simulator.getAgentPosition(agentId);
-                const agentRadius = simulator.getAgentRadius(agentId);
+                const agentRadius = simulator.getAgentBoundingRadius(agentId);
 
                 // Precise shape test (considering agent radius)
                 if (isAgentInTrap(agentPos, agentRadius, trap)) {

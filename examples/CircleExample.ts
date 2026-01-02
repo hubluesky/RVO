@@ -45,7 +45,7 @@ export function setupCircleExample(simulator: Simulator): ExampleSetupResult {
         position.multiply(distance).add(offset);
 
         // 创建代理
-        simulator.addAgent(layer, position, radius, speed, 1, 0, 10);
+        simulator.addCircleAgent(layer, position, radius, speed, 1, 0, 10);
     }
 
     return { goals, agentRender };

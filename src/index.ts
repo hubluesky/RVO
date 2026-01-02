@@ -1,8 +1,18 @@
+// Core RVO
 export * from "./Simulator";
 export * from "./Agent";
 export * from "./Obstacle";
 export * from "./RVOMath";
 export * from "./adapters/RVOObstacleAdapter";
+
+// Shapes
+export * from "./shapes/index";
+export * from "./adapters/ShapeSemantics";
+
+// Algorithms
+export { VOComputer } from "./algorithms/vo/VOComputer";
+export { ShapeCollisionMatrix } from "./algorithms/collision/ShapeCollisionMatrix";
+export { ShapeUtils, MTVResult } from "./algorithms/ShapeUtils";
 
 // Re-export interfaces
 export { ISpatialIndex2D, SpatialHandle, QueryCallback, SpatialIndexStats } from "../packages/core/src/interfaces/ISpatialIndex";

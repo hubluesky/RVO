@@ -32,7 +32,7 @@ export function setupBlockObstacleExample(simulator: Simulator): ExampleSetupRes
         position.multiply(distance).add(offset);
 
         // 速度略有变化
-        const agentId = simulator.addAgent(
+        const agentId = simulator.addCircleAgent(
             Layer.Layer1,
             position,
             radius,

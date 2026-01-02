@@ -18,7 +18,7 @@ export function setupStaticQueryAgentExample(simulator: Simulator): ExampleSetup
     const speed = 0; // 静止不动
 
     const addAgent = function (layer: Layer, position: Vector2, r: number) {
-        const id = simulator.addAgent(layer, position, r, speed);
+        const id = simulator.addCircleAgent(layer, position, r, speed);
         agentRender[id] = { id: id, color: "#888888" };
         return id;
     };

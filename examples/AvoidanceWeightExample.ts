@@ -23,14 +23,14 @@ export function setupAvoidenceWeightExample(simulator: Simulator): ExampleSetupR
     for (let i = 0; i < agentCount; ++i) {
         // 代理1: 右侧，避让权重 1.0
         const position1 = new Vector2(distance + i, heightOffset * i);
-        const id1 = simulator.addAgent(Layer.Layer1, position1, radius, speed);
-        simulator.setAgentAvoidenceWeight(id1, 1.0);  // 主动避让
+        const id1 = simulator.addCircleAgent(Layer.Layer1, position1, radius, speed);
+        simulator.setAgentAvoidanceWeight(id1, 1.0);  // 主动避让
         agentRender.push({ id: id1, color: "#ffff00" });  // 黄色
 
         // 代理2: 左侧，避让权重 0.0
         const position2 = new Vector2(-distance - i, heightOffset * i);
-        const id2 = simulator.addAgent(Layer.Layer1, position2, radius, speed);
-        simulator.setAgentAvoidenceWeight(id2, 0.0);  // 不避让
+        const id2 = simulator.addCircleAgent(Layer.Layer1, position2, radius, speed);
+        simulator.setAgentAvoidanceWeight(id2, 0.0);  // 不避让
         agentRender.push({ id: id2, color: "#00ffff" });  // 青色
 
         // 设置目标：交换位置

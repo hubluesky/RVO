@@ -33,7 +33,7 @@ export function setupCircleObstacleExample(simulator: Simulator): ExampleSetupRe
         position.multiply(distance).add(offset);
 
         // 每个代理的速度略有不同
-        const agentId = simulator.addAgent(
+        const agentId = simulator.addCircleAgent(
             Layer.Layer1,
             position,
             radius,

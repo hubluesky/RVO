@@ -746,6 +746,10 @@
                         <span class="icon">🚀</span>
                         <span class="label">Mass Agent (1000)</span>
                     </button>
+                    <button class="sidebar-btn" onclick="runMultiShapeExample(event)">
+                        <span class="icon">🔷</span>
+                        <span class="label">Multi-Shape</span>
+                    </button>
                 </nav>
             </section>
 
@@ -914,6 +918,7 @@
         import { setupQueryNearAgentExample } from './dist/examples/QueryNearAgentExample.js';
         import { setupStaticQueryAgentExample } from './dist/examples/StaticQueryAgentExample.js';
         import { setupMassAgentExample } from './dist/examples/MassAgentExample.js';
+        import { setupMultiShapeExample } from './dist/examples/MultiShapeExample.js';
 
         // ==================== Console Output Capture ====================
         const outputDiv = document.getElementById('output');
@@ -1001,7 +1006,8 @@
             'LayerExample': './examples/LayerExample.ts',
             'QueryNearAgentExample': './examples/QueryNearAgentExample.ts',
             'StaticQueryAgentExample': './examples/StaticQueryAgentExample.ts',
-            'MassAgentExample': './examples/MassAgentExample.ts'
+            'MassAgentExample': './examples/MassAgentExample.ts',
+            'MultiShapeExample': './examples/MultiShapeExample.ts'
         };
 
         let currentCodeContent = '';
@@ -1267,6 +1273,25 @@
             engine.setTrapsEnabled(checked);
         };
 
+        // ==================== Multi-Shape Example ====================
+
+        let multiShapeConfig = { agentCount: 30 };
+
+        window.runMultiShapeExample = function(event) {
+            setActiveButton(event?.target?.closest('.sidebar-btn'));
+            showMassAgentControls(true);
+
+            // Reset UI to match config
+            document.getElementById('agentCountSlider').value = multiShapeConfig.agentCount;
+            document.getElementById('agentCountValue').textContent = multiShapeConfig.agentCount;
+            document.getElementById('trapsToggle').checked = false;
+            document.getElementById('trapsToggle').parentElement.style.display = 'none';
+
+            engine.startVisualization('Multi-Shape Example',
+                (simulator) => setupMultiShapeExample(simulator, multiShapeConfig));
+            loadAndDisplayCode('MultiShapeExample', 'Multi-Shape Example');
+        };
+
         // Canvas click handler for Mass Agent example
         canvas.addEventListener('click', function(event) {
             if (!engine.hasClickHandler()) return;
@@ -1285,10 +1310,14 @@
         const originalSetActiveButton = setActiveButton;
         setActiveButton = function(button) {
             originalSetActiveButton(button);
-            // Hide mass agent controls if not mass agent example
+            // Hide mass agent controls if not mass agent or multi-shape example
             const label = button?.querySelector('.label')?.textContent || '';
-            if (!label.includes('Mass Agent')) {
+            if (!label.includes('Mass Agent') && !label.includes('Multi-Shape')) {
                 showMassAgentControls(false);
+            }
+            // Restore trap toggle visibility when switching away from Multi-Shape
+            if (!label.includes('Multi-Shape')) {
+                document.getElementById('trapsToggle').parentElement.style.display = '';
             }
         };
 

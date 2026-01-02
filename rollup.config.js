@@ -62,7 +62,8 @@ export default [{
     "LayerExample",
     "QueryNearAgentExample",
     "StaticQueryAgentExample",
-    "MassAgentExample"
+    "MassAgentExample",
+    "MultiShapeExample"
 ]),
 // Benchmark configs
 {

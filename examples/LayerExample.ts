@@ -20,8 +20,8 @@ export function setupLayerExample(simulator: Simulator): ExampleSetupResult {
 
     // 创建1个高速代理（Layer1）
     const position1 = new Vector2(distance, 0);
-    const id1 = simulator.addAgent(Layer.Layer1, position1, radius, speed);
-    simulator.setAgentAvoidenceWeight(id1, 1.0);
+    const id1 = simulator.addCircleAgent(Layer.Layer1, position1, radius, speed);
+    simulator.setAgentAvoidanceWeight(id1, 1.0);
     agentRender.push({ id: id1, color: "#ffff00" });
 
     // 目标是对面

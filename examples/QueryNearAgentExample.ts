@@ -21,7 +21,7 @@ export function setupQueryNearAgentExample(simulator: Simulator): ExampleSetupRe
     const distance = 170;
 
     const addAgent = function (layer: Layer, position: Vector2, r: number = radius) {
-        return simulator.addAgent(layer, position, r, speed);
+        return simulator.addCircleAgent(layer, position, r, speed);
     };
 
     // 创建 5x5 网格的代理（两侧）

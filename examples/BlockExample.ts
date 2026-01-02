@@ -19,7 +19,7 @@ export function setupBlockExample(simulator: Simulator): ExampleSetupResult {
     const distance = 170;
 
     const addAgent = function (layer: Layer, position: Vector2) {
-        return simulator.addAgent(layer, position, radius, speed, 1, 0.1, 10);
+        return simulator.addCircleAgent(layer, position, radius, speed, 1, 0.1, 10);
     };
 
     // 创建 5x5 的代理网格（四个象限）
