@@ -1,39 +1,59 @@
-// Core RVO
-export * from "./Simulator";
-export * from "./Agent";
-export * from "./Obstacle";
-export * from "./RVOMath";
-export * from "./adapters/RVOObstacleAdapter";
+// Spatial Index - Primitives
+export * from './spatial/primitives/Vector2';
+export * from './spatial/primitives/AABB2D';
+export * from './spatial/primitives/Ray2D';
+export * from './spatial/primitives/Circle2D';
 
-// Shapes
-export * from "./shapes/index";
-export * from "./adapters/ShapeSemantics";
+// Spatial Index - Algorithms
+export * from './spatial/algorithms/ISpatialIndex';
+export * from './spatial/algorithms/HashGrid2D';
+export * from './spatial/algorithms/KdTree2D';
+export * from './spatial/algorithms/BinaryMinHeap';
+export * from './spatial/algorithms/BinarySpaceTree2D';
+export * from './spatial/algorithms/ISplitStrategy';
+export * from './spatial/algorithms/AxisAlignedSplit';
+export * from './spatial/algorithms/LineSplit';
+export * from './spatial/algorithms/SpatialQueries2D';
 
-// Algorithms
-export { VOComputer } from "./algorithms/vo/VOComputer";
-export { ShapeDistance } from "./algorithms/ShapeDistance";
-export { ShapeSupport, MTVResult } from "./algorithms/ShapeSupport";
+// Spatial Index - Semantics
+export * from './spatial/semantics/IElementSemantics';
+export * from './spatial/semantics/ILineSegmentSemantics';
+export * from './spatial/semantics/CircleSemantics';
+export * from './spatial/semantics/LineSegmentSemantics';
 
-// Re-export interfaces
-export { ISpatialIndex2D, SpatialHandle, QueryCallback, SpatialIndexStats } from "../packages/core/src/interfaces/ISpatialIndex";
-export { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
-export { IVisibilityIndex } from "../packages/core/src/interfaces/IVisibilityIndex";
-export { IElementSemantics } from "../packages/core/src/interfaces/IElementSemantics";
-export { IFilter } from "../packages/core/src/interfaces/IFilter";
+// Spatial Index - Filters
+export * from './spatial/filters/IFilter';
+export * from './spatial/filters/CompositeFilter';
+export * from './spatial/filters/ExcludeFilter';
+export * from './spatial/filters/LayerMaskFilter';
+export * from './spatial/filters/PredicateFilter';
 
-// Re-export primitives
-export { Vec2, IVec2Like, v2, EPSILON } from "../packages/core/src/primitives/Vector2";
-export { AABB2D } from "../packages/core/src/primitives/AABB2D";
+// Spatial Index - RVO Interfaces
+export * from './spatial/IRVOObstacleIndex';
+export * from './spatial/IVisibilityIndex';
 
-// Re-export semantics
-export { CircleSemantics } from "../packages/core/src/semantics/CircleSemantics";
+// Simulation
+export * from './simulation/Simulator';
+export * from './simulation/Agent';
+export * from './simulation/Obstacle';
+export * from './simulation/RVOObstacleAdapter';
+export * from './simulation/ShapeSemantics';
 
-// Re-export spatial index implementations
-export { HashGrid2D, HashGrid2DConfig } from "../packages/2d/src/algorithms/hashgrid/HashGrid2D";
-export { KdTree2D, KdTree2DConfig } from "../packages/2d/src/algorithms/kdtree/KdTree2D";
-export { BinarySpaceTree2D } from "../packages/2d/src/algorithms/bsptree/BinarySpaceTree2D";
-export { AxisAlignedSplit } from "../packages/2d/src/algorithms/bsptree/strategies/AxisAlignedSplit";
+// Collision - Shapes
+export * from './collision/shapes/IShape';
+export * from './collision/shapes/Circle';
+export * from './collision/shapes/OBB';
+export * from './collision/shapes/Capsule2D';
 
-// Re-export flow field pathfinding
-export { FlowFieldMap } from "./flowfield/FlowFieldMap";
-export { FlowFieldVelocity } from "./flowfield/FlowFieldVelocity";
+// Collision - Algorithms
+export * from './collision/ShapeDistance';
+export * from './collision/ShapeSupport';
+export * from './collision/VOComputer';
+
+// Pathfinding
+export * from './pathfinding/FlowFieldMap';
+export * from './pathfinding/FlowFieldVelocity';
+
+// Utils
+export * from './utils/RVOMath';
+export * from './utils/Line';

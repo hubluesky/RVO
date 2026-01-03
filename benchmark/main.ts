@@ -142,7 +142,7 @@ async function runQuickBenchmark(): Promise<void> {
     const v2 = { x: 1, y: 2 };
     const out = { x: 0, y: 0 };
 
-    const { Vec2 } = await import('../packages/core/src/primitives/Vector2');
+    const { Vec2 } = await import('rvo');
 
     runner.bench('Vec2.add (静态方法, 10万次)', () => {
       Vec2.add(out, v1, v2);
@@ -160,9 +160,7 @@ async function runQuickBenchmark(): Promise<void> {
     // 简化的空间索引测试
     runner.suite('空间索引快速测试');
 
-    const { HashGrid2D } = await import('../packages/2d/src/algorithms/hashgrid/HashGrid2D');
-    const { KdTree2D } = await import('../packages/2d/src/algorithms/kdtree/KdTree2D');
-    const { CircleSemantics } = await import('../packages/core/src/semantics/CircleSemantics');
+    const { HashGrid2D, KdTree2D, CircleSemantics } = await import('rvo');
 
     interface MockAgent { position: { x: number; y: number }; radius: number; }
 

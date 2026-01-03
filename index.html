@@ -905,16 +905,16 @@
         import { createVisualizationEngine, SpatialIndexType } from './dist/examples/main.js?v=9';
 
         // Import example setup functions
-        import { setupCircleExample } from './dist/examples/CircleExample.js';
-        import { setupBlockExample } from './dist/examples/BlockExample.js';
-        import { setupCircleObstacleExample } from './dist/examples/CircleObstacleExample.js';
-        import { setupBlockObstacleExample } from './dist/examples/BlockObstacleExample.js';
-        import { setupAvoidenceWeightExample } from './dist/examples/AvoidanceWeightExample.js';
-        import { setupLayerExample } from './dist/examples/LayerExample.js';
-        import { setupQueryNearAgentExample } from './dist/examples/QueryNearAgentExample.js';
-        import { setupStaticQueryAgentExample } from './dist/examples/StaticQueryAgentExample.js';
-        import { setupMassAgentExample } from './dist/examples/MassAgentExample.js';
-        import { setupMultiShapeExample } from './dist/examples/MultiShapeExample.js';
+        import { setupCircleExample } from './dist/examples/basic/CircleExample.js';
+        import { setupBlockExample } from './dist/examples/basic/BlockExample.js';
+        import { setupCircleObstacleExample } from './dist/examples/obstacles/CircleObstacleExample.js';
+        import { setupBlockObstacleExample } from './dist/examples/obstacles/BlockObstacleExample.js';
+        import { setupAvoidenceWeightExample } from './dist/examples/features/AvoidanceWeightExample.js';
+        import { setupLayerExample } from './dist/examples/features/LayerExample.js';
+        import { setupQueryNearAgentExample } from './dist/examples/features/QueryNearAgentExample.js';
+        import { setupStaticQueryAgentExample } from './dist/examples/features/StaticQueryAgentExample.js';
+        import { setupMassAgentExample } from './dist/examples/advanced/MassAgentExample.js';
+        import { setupMultiShapeExample } from './dist/examples/advanced/MultiShapeExample.js';
 
         // ==================== Console Output Capture ====================
         const outputDiv = document.getElementById('output');
@@ -994,16 +994,16 @@
 
         // ==================== Code Display ====================
         const exampleCodeMap = {
-            'CircleExample': './examples/CircleExample.ts',
-            'BlockExample': './examples/BlockExample.ts',
-            'CircleObstacleExample': './examples/CircleObstacleExample.ts',
-            'BlockObstacleExample': './examples/BlockObstacleExample.ts',
-            'AvoidanceWeightExample': './examples/AvoidanceWeightExample.ts',
-            'LayerExample': './examples/LayerExample.ts',
-            'QueryNearAgentExample': './examples/QueryNearAgentExample.ts',
-            'StaticQueryAgentExample': './examples/StaticQueryAgentExample.ts',
-            'MassAgentExample': './examples/MassAgentExample.ts',
-            'MultiShapeExample': './examples/MultiShapeExample.ts'
+            'CircleExample': './examples/basic/CircleExample.ts',
+            'BlockExample': './examples/basic/BlockExample.ts',
+            'CircleObstacleExample': './examples/obstacles/CircleObstacleExample.ts',
+            'BlockObstacleExample': './examples/obstacles/BlockObstacleExample.ts',
+            'AvoidanceWeightExample': './examples/features/AvoidanceWeightExample.ts',
+            'LayerExample': './examples/features/LayerExample.ts',
+            'QueryNearAgentExample': './examples/features/QueryNearAgentExample.ts',
+            'StaticQueryAgentExample': './examples/features/StaticQueryAgentExample.ts',
+            'MassAgentExample': './examples/advanced/MassAgentExample.ts',
+            'MultiShapeExample': './examples/advanced/MultiShapeExample.ts'
         };
 
         let currentCodeContent = '';

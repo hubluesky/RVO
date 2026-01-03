@@ -7,12 +7,7 @@
  * 3. 模拟 RVO 实际使用场景
  */
 
-import { Vec2, IVec2Like } from '../packages/core/src/primitives/Vector2';
-import { AABB2D } from '../packages/core/src/primitives/AABB2D';
-import { HashGrid2D } from '../packages/2d/src/algorithms/hashgrid/HashGrid2D';
-import { KdTree2D } from '../packages/2d/src/algorithms/kdtree/KdTree2D';
-import { CircleSemantics } from '../packages/core/src/semantics/CircleSemantics';
-import { ISpatialIndex2D, SpatialHandle } from '../packages/core/src/interfaces/ISpatialIndex';
+import { Vec2, IVec2Like, AABB2D, HashGrid2D, KdTree2D, CircleSemantics, ISpatialIndex2D, SpatialHandle } from 'rvo';
 import { BenchmarkRunner } from './BenchmarkRunner';
 
 // ============== 测试数据生成 ==============

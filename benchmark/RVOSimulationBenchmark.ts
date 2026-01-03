@@ -7,14 +7,7 @@
  * 3. 测试有无障碍物的性能差异
  */
 
-import { Vec2 } from '../packages/core/src/primitives/Vector2';
-import { HashGrid2D } from '../packages/2d/src/algorithms/hashgrid/HashGrid2D';
-import { KdTree2D } from '../packages/2d/src/algorithms/kdtree/KdTree2D';
-import { Simulator } from '../src/Simulator';
-import { Agent } from '../src/Agent';
-import { ShapeSemantics } from '../src/adapters/ShapeSemantics';
-import { RVOObstacleAdapter } from '../src/adapters/RVOObstacleAdapter';
-import { SpatialHandle } from '../packages/core/src/interfaces/ISpatialIndex';
+import { Vec2, HashGrid2D, KdTree2D, SpatialHandle, Simulator, Agent, ShapeSemantics, RVOObstacleAdapter } from 'rvo';
 import { BenchmarkRunner } from './BenchmarkRunner';
 
 // ============== Agent 语义 ==============

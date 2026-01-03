@@ -8,12 +8,7 @@
  */
 
 import { BenchmarkRunner } from './BenchmarkRunner';
-import { ShapeDistance } from '../src/algorithms/ShapeDistance';
-import { ShapeSupport } from '../src/algorithms/ShapeSupport';
-import { CircleShape } from '../src/shapes/Circle';
-import { OBBShape } from '../src/shapes/OBB';
-import { Capsule2DShape } from '../src/shapes/Capsule2D';
-import { Vec2 } from '../packages/core/src/primitives/Vector2';
+import { ShapeDistance, ShapeSupport, CircleShape, OBBShape, Capsule2DShape, Vec2 } from 'rvo';
 
 // ==================== 测试数据 ====================
 

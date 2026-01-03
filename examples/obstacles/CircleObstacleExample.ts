@@ -1,0 +1,57 @@
+import { Simulator, Vec2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "../shared/types";
+
+/**
+ * Circle Obstacle Example - 圆形障碍示例
+ *
+ * 20个代理绕过一个大的圆形障碍物
+ * - 圆形障碍半径: 200 单位
+ * - 代理从外围向中心移动，需要绕过障碍物
+ */
+
+export function setupCircleObstacleExample(simulator: Simulator): ExampleSetupResult {
+    const goals: Vec2[] = [];
+    const radius = 10;
+    const agentRender: AgentRender[] = [];
+    const obstacleRender: Vec2[][] = [];
+    const speed = 50.0;
+    const agentCount = 20;
+    const distance = 280;
+
+    // 创建圆形排列的代理
+    for (let i = 0; i < agentCount; ++i) {
+        const position = new Vec2(
+            Math.cos(i * 2 * Math.PI / agentCount),
+            Math.sin(i * 2 * Math.PI / agentCount)
+        );
+
+        // 目标是对面的位置
+        goals.push(position.clone().multiply(-distance));
+
+        // 添加随机偏移
+        const offset = new Vec2(Math.random(), Math.random());
+        position.multiply(distance).add(offset);
+
+        // 每个代理的速度略有不同
+        const agentId = simulator.addCircleAgent(
+            Layer.Layer1,
+            position,
+            radius,
+            speed + Math.random() * 8
+        );
+
+        agentRender.push({ id: agentId, color: "#ffff00" });
+    }
+
+    // 创建圆形障碍物
+    // 中心位置: (30, 0), 半径: 200, 顶点数: 100
+    const vertices = Simulator.createCircleObstacleVertices(
+        new Vec2(30, 0),
+        200,
+        100
+    );
+    simulator.addObstacle(Layer.Layer1, vertices);
+    obstacleRender.push(vertices);
+
+    return { goals, agentRender, obstacleRender };
+}

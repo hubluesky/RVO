@@ -1,25 +1,41 @@
 {
-  "name": "rvo",
-  "version": "0.0.1",
-  "description": "rvo h5",
-  "main": "index.js",
+  "name": "rvo2-ts",
+  "version": "0.1.0",
+  "description": "RVO2 collision avoidance library with spatial indexing",
   "type": "module",
-  "directories": {
-    "test": "test"
+  "main": "dist/rvo.js",
+  "module": "dist/rvo.js",
+  "types": "dist/rvo.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/rvo.d.ts",
+      "import": "./dist/rvo.js"
+    }
   },
+  "files": ["dist"],
   "scripts": {
     "build": "rollup --config",
     "watch": "rollup --config -w"
   },
+  "keywords": [
+    "rvo",
+    "rvo2",
+    "collision-avoidance",
+    "spatial-index",
+    "pathfinding"
+  ],
   "repository": {
     "type": "git",
     "url": ""
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
-    "rollup": "^3.20.2",
-    "rollup-plugin-dts": "^5.3.0",
-    "rollup-plugin-typescript2": "^0.34.1"
+    "@rollup/plugin-alias": "^5.1.0",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "rollup": "^4.18.0",
+    "rollup-plugin-dts": "^6.1.1",
+    "tslib": "^2.6.3",
+    "typescript": "^5.5.2"
   }
 }

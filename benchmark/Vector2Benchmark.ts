@@ -7,7 +7,7 @@
  * 3. 测量内存分配情况
  */
 
-import { Vec2 } from '../packages/core/src/primitives/Vector2';
+import { Vec2 } from 'rvo';
 import { BenchmarkRunner } from './BenchmarkRunner';
 
 // ============== 模拟旧版 Vector2 实现（用于对比） ==============

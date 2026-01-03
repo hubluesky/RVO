@@ -1,0 +1,45 @@
+import { Simulator, Vec2 } from "rvo";
+import { Layer, AgentRender, ExampleSetupResult } from "../shared/types";
+
+/**
+ * Avoidance Weight Example - 避让权重示例
+ *
+ * 演示不同避让权重的效果
+ * - 黄色代理: 避让权重 1.0 (主动避让)
+ * - 青色代理: 避让权重 0.0 (不避让，直线前进)
+ */
+
+export function setupAvoidenceWeightExample(simulator: Simulator): ExampleSetupResult {
+    const goals: Vec2[] = [];
+    const radius = 20;
+    const agentRender: AgentRender[] = [];
+    const obstacleRender: Vec2[][] = [];
+    const speed = 50.0;
+    const agentCount = 3;  // 3对代理
+    const distance = 280;
+    const heightOffset = 100;
+
+    // 创建3对代理，每对在不同高度
+    for (let i = 0; i < agentCount; ++i) {
+        // 代理1: 右侧，避让权重 1.0
+        const position1 = new Vec2(distance + i, heightOffset * i);
+        const id1 = simulator.addCircleAgent(Layer.Layer1, position1, radius, speed);
+        simulator.getAgent(id1).avoidanceWeight = 1.0;  // 主动避让
+        agentRender.push({ id: id1, color: "#ffff00" });  // 黄色
+
+        // 代理2: 左侧，避让权重 0.0
+        const position2 = new Vec2(-distance - i, heightOffset * i);
+        const id2 = simulator.addCircleAgent(Layer.Layer1, position2, radius, speed);
+        simulator.getAgent(id2).avoidanceWeight = 0.0;  // 不避让
+        agentRender.push({ id: id2, color: "#00ffff" });  // 青色
+
+        // 设置目标：交换位置
+        goals[id1] = position2;
+        goals[id2] = position1;
+
+        // 可视化路径线
+        obstacleRender.push([position1, position2]);
+    }
+
+    return { goals, agentRender, obstacleRender };
+}
