@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from '../../../../core/src/primitives/Vector2';
+import { IVec2Like, Vec2 } from '../../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../../core/src/primitives/AABB2D';
 import { Ray2D } from '../../../../core/src/primitives/Ray2D';
 import { IElementSemantics } from '../../../../core/src/interfaces/IElementSemantics';
@@ -106,6 +106,9 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   private handleCounter = 0;
   private needsRebuild = false;
 
+  /** 缓存的最大叶子大小，避免每次查询重复计算 */
+  private readonly maxLeafSize: number;
+
   /**
    * 创建一个新的 KdTree2D
    * @param semantics - 用于提取空间信息的元素语义
@@ -113,8 +116,10 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
    */
   constructor(
     private readonly semantics: IElementSemantics<TElement, AABB2D>,
-    private readonly config: KdTree2DConfig = {}
-  ) {}
+    config?: KdTree2DConfig
+  ) {
+    this.maxLeafSize = config?.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
+  }
 
   // === ISpatialIndex2D 实现 ===
 
@@ -209,8 +214,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     }
 
     // 递归重建树
-    const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
-    this.buildRecursive(0, this.elements.length, 0, maxLeafSize);
+    this.buildRecursive(0, this.elements.length, 0, this.maxLeafSize);
     this.needsRebuild = false;
   }
 
@@ -252,7 +256,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   querySphere(
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
@@ -279,7 +283,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       // 计算精确距离
       const position = this.semantics.getPosition?.(element)
         ?? this.getBoundsCenter(element);
-      const distSq = Vector2.squaredDistance(center, position);
+      const distSq = Vec2.squaredDistance(center, position);
 
       // 使用合并半径检测相交
       const elementRadius = this.semantics.getRadius(element);
@@ -298,7 +302,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   queryKNearest(
-    point: IVector2,
+    point: IVec2Like,
     k: number,
     maxDistance: number,
     callback: QueryCallback<TElement>,
@@ -324,7 +328,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       // 计算距离
       const position = this.semantics.getPosition?.(element)
         ?? this.getBoundsCenter(element);
-      const distSq = Vector2.squaredDistance(point, position);
+      const distSq = Vec2.squaredDistance(point, position);
 
       if (heap.size() < k) {
         heap.push({ element, distSq });
@@ -395,8 +399,8 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   querySector(
-    origin: IVector2,
-    direction: IVector2,
+    origin: IVec2Like,
+    direction: IVec2Like,
     radius: number,
     halfAngle: number,
     callback: QueryCallback<TElement>,
@@ -432,7 +436,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   queryOrientedBox(
-    center: IVector2,
+    center: IVec2Like,
     halfWidth: number,
     halfHeight: number,
     rotation: number,
@@ -564,14 +568,13 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
     callback: QueryCallback<TElement>
   ): void | boolean {
     const node = this.nodes[nodeIndex];
-    const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
 
     // 检查节点 AABB 是否与查询边界相交
     if (!this.nodeIntersectsBounds(node, bounds)) {
       return;
     }
 
-    if (node.end - node.begin <= maxLeafSize) {
+    if (node.end - node.begin <= this.maxLeafSize) {
       // 叶子节点 - 测试所有元素
       for (let i = node.begin; i < node.end; i++) {
         const result = callback(this.elements[i]);
@@ -592,12 +595,11 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
    */
   private querySphereRecursive(
     nodeIndex: number,
-    center: IVector2,
+    center: IVec2Like,
     radiusSq: number,
     callback: QueryCallback<TElement>
   ): void | boolean {
     const node = this.nodes[nodeIndex];
-    const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
 
     // 计算 AABB 到球心的距离
     const distSq = this.computeAABBDistanceSq(node, center);
@@ -605,7 +607,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
       return; // 节点 AABB 距离球体太远
     }
 
-    if (node.end - node.begin <= maxLeafSize) {
+    if (node.end - node.begin <= this.maxLeafSize) {
       // 叶子节点 - 测试所有元素
       for (let i = node.begin; i < node.end; i++) {
         const result = callback(this.elements[i]);
@@ -663,7 +665,7 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
    * 计算点到 AABB 的平方距离
    * 如果点在 AABB 内则返回 0
    */
-  private computeAABBDistanceSq(node: KdTreeNode, point: IVector2): number {
+  private computeAABBDistanceSq(node: KdTreeNode, point: IVec2Like): number {
     const dx = Math.max(0, Math.max(node.minX - point.x, point.x - node.maxX));
     const dy = Math.max(0, Math.max(node.minY - point.y, point.y - node.maxY));
     return dx * dx + dy * dy;
@@ -682,9 +684,9 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
   /**
    * 获取元素边界的中心
    */
-  private getBoundsCenter(element: TElement): Vector2 {
+  private getBoundsCenter(element: TElement): Vec2 {
     const bounds = this.semantics.getBounds(element);
-    return new Vector2(
+    return new Vec2(
       (bounds.minX + bounds.maxX) * 0.5,
       (bounds.minY + bounds.maxY) * 0.5
     );
@@ -695,9 +697,8 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
    */
   private computeMaxDepth(nodeIndex: number): number {
     const node = this.nodes[nodeIndex];
-    const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
 
-    if (node.end - node.begin <= maxLeafSize) {
+    if (node.end - node.begin <= this.maxLeafSize) {
       return 1;
     }
 
@@ -717,9 +718,8 @@ export class KdTree2D<TElement> implements ISpatialIndex2D<TElement> {
 
     const traverse = (nodeIndex: number) => {
       const node = this.nodes[nodeIndex];
-      const maxLeafSize = this.config.maxLeafSize ?? KdTree2D.DEFAULT_MAX_LEAF_SIZE;
 
-      if (node.end - node.begin <= maxLeafSize) {
+      if (node.end - node.begin <= this.maxLeafSize) {
         totalLeaves++;
         totalElements += node.end - node.begin;
       } else {

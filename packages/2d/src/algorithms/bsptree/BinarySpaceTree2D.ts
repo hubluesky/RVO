@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from '../../../../core/src/primitives/Vector2';
+import { IVec2Like, Vec2 } from '../../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../../core/src/primitives/AABB2D';
 import { Ray2D } from '../../../../core/src/primitives/Ray2D';
 import { IElementSemantics } from '../../../../core/src/interfaces/IElementSemantics';
@@ -382,7 +382,7 @@ export class BinarySpaceTree2D<TElement>
    * 查询球形范围内的元素
    */
   querySphere(
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
@@ -396,7 +396,7 @@ export class BinarySpaceTree2D<TElement>
 
   private querySphereRecursive(
     nodeIndex: number,
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     radiusSq: number,
     callback: QueryCallback<TElement>,
@@ -421,7 +421,7 @@ export class BinarySpaceTree2D<TElement>
         if (this.semantics.isValid && !this.semantics.isValid(element)) continue;
 
         const pos = this.semantics.getPosition?.(element) ?? this.getBoundsCenter(element);
-        const d = Vector2.squaredDistance(center, pos);
+        const d = Vec2.squaredDistance(center, pos);
 
         // 使用合并半径检测：元素半径 + 查询半径
         const elementRadius = this.semantics.getRadius(element);
@@ -476,7 +476,7 @@ export class BinarySpaceTree2D<TElement>
    * 查询 K 最近邻
    */
   queryKNearest(
-    point: IVector2,
+    point: IVec2Like,
     k: number,
     maxDistance: number,
     callback: QueryCallback<TElement>,
@@ -506,7 +506,7 @@ export class BinarySpaceTree2D<TElement>
 
   private queryKNearestRecursive(
     nodeIndex: number,
-    point: IVector2,
+    point: IVec2Like,
     k: number,
     maxDistSq: number,
     heap: BinaryMinHeap<{ element: TElement; distSq: number }>,
@@ -530,7 +530,7 @@ export class BinarySpaceTree2D<TElement>
         if (this.semantics.isValid && !this.semantics.isValid(element)) continue;
 
         const pos = this.semantics.getPosition?.(element) ?? this.getBoundsCenter(element);
-        const d = Vector2.squaredDistance(point, pos);
+        const d = Vec2.squaredDistance(point, pos);
 
         if (d <= maxDistSq) {
           if (heap.size() < k) {
@@ -611,8 +611,8 @@ export class BinarySpaceTree2D<TElement>
    * 查询扇形区域内的元素
    */
   querySector(
-    origin: IVector2,
-    direction: IVector2,
+    origin: IVec2Like,
+    direction: IVec2Like,
     radius: number,
     halfAngle: number,
     callback: QueryCallback<TElement>,
@@ -651,7 +651,7 @@ export class BinarySpaceTree2D<TElement>
    * 查询旋转矩形区域内的元素
    */
   queryOrientedBox(
-    center: IVector2,
+    center: IVec2Like,
     halfWidth: number,
     halfHeight: number,
     rotation: number,
@@ -695,7 +695,7 @@ export class BinarySpaceTree2D<TElement>
    * 检查两点之间是否有障碍物阻挡。
    * 主要用于 BSP-Tree (线段分割) 模式。
    */
-  queryVisibility(q1: IVector2, q2: IVector2, radius: number): boolean {
+  queryVisibility(q1: IVec2Like, q2: IVec2Like, radius: number): boolean {
     if (this.needsRebuild) this.rebuild();
     if (this.elements.length === 0) return true;
 
@@ -703,8 +703,8 @@ export class BinarySpaceTree2D<TElement>
   }
 
   private queryVisibilityRecursive(
-    q1: IVector2,
-    q2: IVector2,
+    q1: IVec2Like,
+    q2: IVec2Like,
     radius: number,
     nodeIndex: number
   ): boolean {
@@ -748,7 +748,7 @@ export class BinarySpaceTree2D<TElement>
     // q1 在左侧，q2 在右侧
     // 检查分割线段是否阻挡视线
     if (node.splitPlane.type === 'line' && node.splitPlane.lineStart && node.splitPlane.lineEnd) {
-      const invLengthQ = 1.0 / Vector2.squaredDistance(q1, q2);
+      const invLengthQ = 1.0 / Vec2.squaredDistance(q1, q2);
       const point1LeftOfQ = this.leftOf(q1, q2, node.splitPlane.lineStart);
       const point2LeftOfQ = this.leftOf(q1, q2, node.splitPlane.lineEnd);
 
@@ -791,7 +791,7 @@ export class BinarySpaceTree2D<TElement>
     }
   }
 
-  private computeAABBDistanceSq(node: BspTreeNode, point: IVector2): number {
+  private computeAABBDistanceSq(node: BspTreeNode, point: IVec2Like): number {
     const dx = Math.max(0, Math.max(node.minX - point.x, point.x - node.maxX));
     const dy = Math.max(0, Math.max(node.minY - point.y, point.y - node.maxY));
     return dx * dx + dy * dy;
@@ -802,7 +802,7 @@ export class BinarySpaceTree2D<TElement>
       node.minY <= bounds.maxY && node.maxY >= bounds.minY;
   }
 
-  private getBoundsCenter(element: TElement): IVector2 {
+  private getBoundsCenter(element: TElement): IVec2Like {
     const bounds = this.semantics.getBounds(element);
     return {
       x: (bounds.minX + bounds.maxX) * 0.5,
@@ -810,7 +810,7 @@ export class BinarySpaceTree2D<TElement>
     };
   }
 
-  private leftOf(a: IVector2, b: IVector2, c: IVector2): number {
+  private leftOf(a: IVec2Like, b: IVec2Like, c: IVec2Like): number {
     return (a.x - c.x) * (b.y - a.y) - (a.y - c.y) * (b.x - a.x);
   }
 

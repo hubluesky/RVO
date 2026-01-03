@@ -1,4 +1,4 @@
-import { IVector2 } from '../../../core/src/primitives/Vector2';
+import { IVec2Like } from '../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../core/src/primitives/AABB2D';
 import { Ray2D } from '../../../core/src/primitives/Ray2D';
 import { ISpatialIndex2D } from '../../../core/src/interfaces/ISpatialIndex';
@@ -69,7 +69,7 @@ export class SpatialQueries2D {
    */
   static overlapSphere<TElement>(
     index: ISpatialIndex2D<TElement>,
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     options?: QueryOptions<TElement>
   ): TElement[] {
@@ -116,7 +116,7 @@ export class SpatialQueries2D {
    */
   static overlapSphereNonAlloc<TElement>(
     index: ISpatialIndex2D<TElement>,
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     results: TElement[],
     options?: QueryOptions<TElement>
@@ -183,7 +183,7 @@ export class SpatialQueries2D {
    */
   static getKNearest<TElement>(
     index: ISpatialIndex2D<TElement>,
-    point: IVector2,
+    point: IVec2Like,
     k: number,
     options?: QueryOptions<TElement>
   ): Array<{ element: TElement; distance: number }> {
@@ -217,7 +217,7 @@ export class SpatialQueries2D {
    */
   static getNearest<TElement>(
     index: ISpatialIndex2D<TElement>,
-    point: IVector2,
+    point: IVec2Like,
     options?: QueryOptions<TElement>
   ): { element: TElement; distance: number } | null {
     const results = this.getKNearest(index, point, 1, options);
@@ -321,7 +321,7 @@ export class SpatialQueries2D {
    */
   static countInSphere<TElement>(
     index: ISpatialIndex2D<TElement>,
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     options?: QueryOptions<TElement>
   ): number {
@@ -372,7 +372,7 @@ export class SpatialQueries2D {
    */
   static checkSphere<TElement>(
     index: ISpatialIndex2D<TElement>,
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     options?: QueryOptions<TElement>
   ): boolean {

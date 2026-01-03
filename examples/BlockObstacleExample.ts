@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
@@ -9,17 +9,17 @@ import { Layer, AgentRender, ExampleSetupResult } from "./types";
  */
 
 export function setupBlockObstacleExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 10;
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const speed = 50.0;
     const agentCount = 2;
     const distance = 280;
 
     // 创建2个代理（对角位置）
     for (let i = 0; i < agentCount; ++i) {
-        const position = new Vector2(
+        const position = new Vec2(
             Math.cos(i * 2 * Math.PI / agentCount),
             Math.sin(i * 2 * Math.PI / agentCount)
         );
@@ -28,7 +28,7 @@ export function setupBlockObstacleExample(simulator: Simulator): ExampleSetupRes
         goals.push(position.clone().multiply(-distance));
 
         // 添加随机偏移
-        const offset = new Vector2(Math.random(), Math.random());
+        const offset = new Vec2(Math.random(), Math.random());
         position.multiply(distance).add(offset);
 
         // 速度略有变化
@@ -44,11 +44,11 @@ export function setupBlockObstacleExample(simulator: Simulator): ExampleSetupRes
 
     // 创建中心方形障碍物
     const ow = 50, oh = 50, ox = 0, oy = 0;
-    const obstacle1: Vector2[] = [];
-    obstacle1.push(new Vector2(-ow + ox, -oh + oy));
-    obstacle1.push(new Vector2(+ow + ox, -oh + oy));
-    obstacle1.push(new Vector2(+ow + ox, +oh + oy));
-    obstacle1.push(new Vector2(-ow + ox, +oh + oy));
+    const obstacle1: Vec2[] = [];
+    obstacle1.push(new Vec2(-ow + ox, -oh + oy));
+    obstacle1.push(new Vec2(+ow + ox, -oh + oy));
+    obstacle1.push(new Vec2(+ow + ox, +oh + oy));
+    obstacle1.push(new Vec2(-ow + ox, +oh + oy));
     simulator.addObstacle(Layer.Layer1, obstacle1);
     obstacleRender.push(obstacle1);
 

@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
@@ -10,15 +10,15 @@ import { Layer, AgentRender, ExampleSetupResult } from "./types";
  */
 
 export function setupBlockExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 5;
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const speed = 100;
     const scale = 25;
     const distance = 170;
 
-    const addAgent = function (layer: Layer, position: Vector2) {
+    const addAgent = function (layer: Layer, position: Vec2) {
         return simulator.addCircleAgent(layer, position, radius, speed, 1, 0.1, 10);
     };
 
@@ -27,19 +27,19 @@ export function setupBlockExample(simulator: Simulator): ExampleSetupResult {
     for (let i = 0; i < count; ++i) {
         for (let j = 0; j < count; ++j) {
             // 第一象限 (右上)
-            const position1 = new Vector2(distance + i * scale, distance + j * scale);
+            const position1 = new Vec2(distance + i * scale, distance + j * scale);
             const id1 = addAgent(Layer.Layer1, position1);
 
             // 第二象限 (左上)
-            const position2 = new Vector2(-distance - i * scale, distance + j * scale);
+            const position2 = new Vec2(-distance - i * scale, distance + j * scale);
             const id2 = addAgent(Layer.Layer1, position2);
 
             // 第三象限 (右下)
-            const position3 = new Vector2(distance + i * scale, -distance - j * scale);
+            const position3 = new Vec2(distance + i * scale, -distance - j * scale);
             const id3 = addAgent(Layer.Layer1, position3);
 
             // 第四象限 (左下)
-            const position4 = new Vector2(-distance - i * scale, -distance - j * scale);
+            const position4 = new Vec2(-distance - i * scale, -distance - j * scale);
             const id4 = addAgent(Layer.Layer1, position4);
 
             // 设置目标：对角交换
@@ -66,11 +66,11 @@ export function setupBlockExample(simulator: Simulator): ExampleSetupResult {
     ];
 
     obstacles.forEach(({ ox, oy }) => {
-        const obstacle: Vector2[] = [];
-        obstacle.push(new Vector2(-ow + ox, -oh + oy));
-        obstacle.push(new Vector2(+ow + ox, -oh + oy));
-        obstacle.push(new Vector2(+ow + ox, +oh + oy));
-        obstacle.push(new Vector2(-ow + ox, +oh + oy));
+        const obstacle: Vec2[] = [];
+        obstacle.push(new Vec2(-ow + ox, -oh + oy));
+        obstacle.push(new Vec2(+ow + ox, -oh + oy));
+        obstacle.push(new Vec2(+ow + ox, +oh + oy));
+        obstacle.push(new Vec2(-ow + ox, +oh + oy));
         simulator.addObstacle(Layer.Layer3, obstacle);
         obstacleRender.push(obstacle);
     });

@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from "../../packages/core/src/primitives/Vector2";
+import { IVec2Like, Vec2 } from "../../packages/core/src/primitives/Vector2";
 
 /**
  * FlowFieldMap - 流场网格地图
@@ -43,7 +43,7 @@ export class FlowFieldMap {
     /**
      * 世界坐标转网格坐标
      */
-    public positionToCoord(position: IVector2): { col: number; row: number } {
+    public positionToCoord(position: IVec2Like): { col: number; row: number } {
         return {
             col: Math.floor((position.x - this.colOffset) / this.cellSize),
             row: Math.floor((position.y - this.rowOffset) / this.cellSize)
@@ -53,8 +53,8 @@ export class FlowFieldMap {
     /**
      * 网格坐标转世界坐标（返回单元格中心）
      */
-    public coordToPosition(col: number, row: number, out?: Vector2): Vector2 {
-        const result = out || new Vector2();
+    public coordToPosition(col: number, row: number, out?: Vec2): Vec2 {
+        const result = out || new Vec2();
         result.x = col * this.cellSize + this.colOffset + this.cellSize * 0.5;
         result.y = row * this.cellSize + this.rowOffset + this.cellSize * 0.5;
         return result;
@@ -162,7 +162,7 @@ export class FlowFieldMap {
      * @param vertices 多边形顶点（世界坐标）
      * @param add true添加障碍物，false移除障碍物
      */
-    public rasterizePolygon(vertices: readonly IVector2[], add: boolean = true): void {
+    public rasterizePolygon(vertices: readonly IVec2Like[], add: boolean = true): void {
         if (vertices.length < 3) return;
 
         // 计算多边形的边界框
@@ -204,7 +204,7 @@ export class FlowFieldMap {
     /**
      * 检查圆形是否与多边形相交
      */
-    private cellIntersectsPolygon(center: Vector2, radius: number, vertices: readonly IVector2[]): boolean {
+    private cellIntersectsPolygon(center: Vec2, radius: number, vertices: readonly IVec2Like[]): boolean {
         // 首先检查圆心是否在多边形内
         if (this.pointInPolygon(center, vertices)) {
             return true;
@@ -225,7 +225,7 @@ export class FlowFieldMap {
     /**
      * 点是否在多边形内（射线法）
      */
-    private pointInPolygon(point: IVector2, vertices: readonly IVector2[]): boolean {
+    private pointInPolygon(point: IVec2Like, vertices: readonly IVec2Like[]): boolean {
         let inside = false;
         const n = vertices.length;
 
@@ -245,7 +245,7 @@ export class FlowFieldMap {
     /**
      * 点到线段的距离平方
      */
-    private distSqPointLineSegment(point: IVector2, a: IVector2, b: IVector2): number {
+    private distSqPointLineSegment(point: IVec2Like, a: IVec2Like, b: IVec2Like): number {
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const lenSq = dx * dx + dy * dy;

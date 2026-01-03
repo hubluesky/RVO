@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 import { AABB2D } from '../primitives/AABB2D';
 import { IElementSemantics } from '../interfaces/IElementSemantics';
 
@@ -26,7 +26,7 @@ import { IElementSemantics } from '../interfaces/IElementSemantics';
  * const index = new KdTree2D(semantics);
  * ```
  */
-export class CircleSemantics<TElement extends { position: IVector2; radius: number }>
+export class CircleSemantics<TElement extends { position: IVec2Like; radius: number }>
   implements IElementSemantics<TElement, AABB2D> {
 
   /**
@@ -43,7 +43,7 @@ export class CircleSemantics<TElement extends { position: IVector2; radius: numb
    * @param element - 具有 position 的元素
    * @returns 元素的位置
    */
-  getPosition(element: TElement): IVector2 {
+  getPosition(element: TElement): IVec2Like {
     return element.position;
   }
 

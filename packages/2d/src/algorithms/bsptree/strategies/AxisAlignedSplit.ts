@@ -1,4 +1,4 @@
-import { IVector2 } from '../../../../../core/src/primitives/Vector2';
+import { IVec2Like } from '../../../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../../../core/src/primitives/AABB2D';
 import { IElementSemantics } from '../../../../../core/src/interfaces/IElementSemantics';
 import {
@@ -149,7 +149,7 @@ export class AxisAlignedSplit<TElement>
    * @param plane - 分割平面
    * @returns 有符号距离
    */
-  signedDistance(point: IVector2, plane: SplitPlane): number {
+  signedDistance(point: IVec2Like, plane: SplitPlane): number {
     if (plane.type !== 'axis-aligned' || !plane.axis || plane.value === undefined) {
       return 0;
     }
@@ -165,7 +165,7 @@ export class AxisAlignedSplit<TElement>
    * @param plane - 分割平面
    * @returns 平方距离
    */
-  distanceSq(point: IVector2, plane: SplitPlane): number {
+  distanceSq(point: IVec2Like, plane: SplitPlane): number {
     const d = this.signedDistance(point, plane);
     return d * d;
   }

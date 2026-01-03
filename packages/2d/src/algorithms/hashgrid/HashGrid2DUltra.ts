@@ -1,4 +1,4 @@
-import { IVector2 } from '../../../../core/src/primitives/Vector2';
+import { IVec2Like } from '../../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../../core/src/primitives/AABB2D';
 import { Ray2D } from '../../../../core/src/primitives/Ray2D';
 import { IElementSemantics } from '../../../../core/src/interfaces/IElementSemantics';
@@ -190,7 +190,7 @@ export class HashGrid2DUltra<TElement> implements ISpatialIndex2D<TElement> {
   /**
    * 获取元素位置
    */
-  private getElementPosition(element: TElement): IVector2 {
+  private getElementPosition(element: TElement): IVec2Like {
     if (this.semantics.getPosition) {
       return this.semantics.getPosition(element);
     }
@@ -412,7 +412,7 @@ export class HashGrid2DUltra<TElement> implements ISpatialIndex2D<TElement> {
    * 3. 内联计算 → 避免函数调用
    */
   querySphere(
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
@@ -576,8 +576,8 @@ export class HashGrid2DUltra<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   querySector(
-    origin: IVector2,
-    direction: IVector2,
+    origin: IVec2Like,
+    direction: IVec2Like,
     radius: number,
     halfAngle: number,
     callback: QueryCallback<TElement>,
@@ -608,7 +608,7 @@ export class HashGrid2DUltra<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   queryOrientedBox(
-    center: IVector2,
+    center: IVec2Like,
     halfWidth: number,
     halfHeight: number,
     rotation: number,
@@ -629,7 +629,7 @@ export class HashGrid2DUltra<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   queryKNearest(
-    center: IVector2,
+    center: IVec2Like,
     k: number,
     maxDistance: number,
     callback: QueryCallback<TElement>,

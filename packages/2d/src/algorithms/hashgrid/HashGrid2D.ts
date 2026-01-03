@@ -1,4 +1,4 @@
-import { IVector2 } from '../../../../core/src/primitives/Vector2';
+import { IVec2Like } from '../../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../../core/src/primitives/AABB2D';
 import { Ray2D } from '../../../../core/src/primitives/Ray2D';
 import { IElementSemantics } from '../../../../core/src/interfaces/IElementSemantics';
@@ -155,7 +155,7 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
   /**
    * 从元素获取世界位置
    */
-  private getElementPosition(element: TElement): IVector2 {
+  private getElementPosition(element: TElement): IVec2Like {
     if (this.semantics.getPosition) {
       return this.semantics.getPosition(element);
     }
@@ -385,7 +385,7 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
   private visitedHandles = new Set<SpatialHandle>();
 
   querySphere(
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
@@ -449,7 +449,7 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
   }
 
   queryKNearest(
-    point: IVector2,
+    point: IVec2Like,
     k: number,
     maxDistance: number,
     callback: QueryCallback<TElement>,
@@ -691,8 +691,8 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
    * @returns 找到的元素数量
    */
   querySector(
-    origin: IVector2,
-    direction: IVector2,
+    origin: IVec2Like,
+    direction: IVec2Like,
     radius: number,
     halfAngle: number,
     callback: QueryCallback<TElement>,
@@ -739,7 +739,7 @@ export class HashGrid2D<TElement> implements ISpatialIndex2D<TElement> {
    * @returns 找到的元素数量
    */
   queryOrientedBox(
-    center: IVector2,
+    center: IVec2Like,
     halfWidth: number,
     halfHeight: number,
     rotation: number,

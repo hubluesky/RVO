@@ -7,7 +7,7 @@
  * 3. 测试有无障碍物的性能差异
  */
 
-import { Vec2, Vector2 } from '../packages/core/src/primitives/Vector2';
+import { Vec2 } from '../packages/core/src/primitives/Vector2';
 import { HashGrid2D } from '../packages/2d/src/algorithms/hashgrid/HashGrid2D';
 import { KdTree2D } from '../packages/2d/src/algorithms/kdtree/KdTree2D';
 import { Simulator } from '../src/Simulator';
@@ -53,7 +53,7 @@ const DEFAULT_CONFIG: SimulationConfig = {
 
 interface SimulationSetup {
   simulator: Simulator;
-  goals: Vector2[];
+  goals: Vec2[];
   agentHandles: Map<Agent, SpatialHandle>;
   updateSpatialIndex: () => void;
 }
@@ -74,7 +74,7 @@ function createCircleScenario(
   // 初始化层级
   simulator.initLayerMatrix([[1], [1]]);
 
-  const goals: Vector2[] = [];
+  const goals: Vec2[] = [];
   const agentHandles = new Map<Agent, SpatialHandle>();
 
   // 创建圆形分布的 agents
@@ -102,7 +102,7 @@ function createCircleScenario(
     agentHandles.set(agent, handle);
 
     // 目标是对面位置
-    goals[agentNo] = new Vector2(
+    goals[agentNo] = new Vec2(
       centerX - Math.cos(angle) * circleRadius,
       centerY - Math.sin(angle) * circleRadius
     );
@@ -146,23 +146,22 @@ function createCircleScenario(
 
 // ============== Benchmark 实现 ==============
 
-const __tempVec = new Vector2();
+const __tempVec = new Vec2();
 
-function setPreferredVelocities(simulator: Simulator, goals: Vector2[]): void {
+function setPreferredVelocities(simulator: Simulator, goals: Vec2[]): void {
   simulator.forEachAgent((agentNo) => {
     if (goals[agentNo] == null) return;
-    const position = simulator.getAgentPosition(agentNo);
-    Vector2.subtract(__tempVec, goals[agentNo], position);
+    const agent = simulator.getAgent(agentNo);
+    Vec2.subtract(__tempVec, goals[agentNo], agent.position);
 
     const distSq = __tempVec.lengthSqr();
     if (distSq > 0.0001) {
-      const maxSpeed = simulator.getAgentMaxSpeed(agentNo);
       const dist = Math.sqrt(distSq);
-      __tempVec.x *= maxSpeed / dist;
-      __tempVec.y *= maxSpeed / dist;
+      __tempVec.x *= agent.maxSpeed / dist;
+      __tempVec.y *= agent.maxSpeed / dist;
     }
 
-    simulator.setAgentPrefVelocity(agentNo, __tempVec);
+    agent.prefVelocity.set(__tempVec);
   });
 }
 

@@ -1,7 +1,7 @@
 import { Agent, ISimulator } from "./Agent";
 import { Obstacle } from "./Obstacle";
 import { RVOMath } from "./RVOMath";
-import { IVec2Like, Vec2, IVector2, Vector2 } from "../packages/core/src/primitives/Vector2";
+import { IVec2Like, Vec2 } from "../packages/core/src/primitives/Vector2";
 import { ISpatialIndex2D } from "../packages/core/src/interfaces/ISpatialIndex";
 import { IRVOObstacleIndex } from "../packages/core/src/interfaces/IRVOObstacleIndex";
 import { IShape } from "./shapes/IShape";
@@ -114,7 +114,7 @@ export class Simulator implements ISimulator {
    */
   public addCircleAgent(
     layer: number,
-    position: IVector2,
+    position: IVec2Like,
     radius: number,
     maxSpeed: number = 2,
     timeHorizon: number = 1,
@@ -130,7 +130,7 @@ export class Simulator implements ISimulator {
    */
   public addOBBAgent(
     layer: number,
-    position: IVector2,
+    position: IVec2Like,
     halfWidth: number,
     halfHeight: number,
     rotation: number = 0,
@@ -148,7 +148,7 @@ export class Simulator implements ISimulator {
    */
   public addCapsuleAgent(
     layer: number,
-    position: IVector2,
+    position: IVec2Like,
     radius: number,
     halfLength: number,
     rotation: number = 0,
@@ -166,7 +166,7 @@ export class Simulator implements ISimulator {
    */
   public addAgent(
     layer: number,
-    position: IVector2,
+    position: IVec2Like,
     shape: IShape,
     rotation: number = 0,
     maxSpeed: number = 2,
@@ -182,7 +182,7 @@ export class Simulator implements ISimulator {
    */
   private addAgentWithShape(
     layer: number,
-    position: IVector2,
+    position: IVec2Like,
     shape: IShape,
     rotation: number,
     maxSpeed: number,
@@ -221,7 +221,7 @@ export class Simulator implements ISimulator {
   /**
    * 添加多边形障碍物
    */
-  public addObstacle(layer: number, vertices: readonly IVector2[]): number {
+  public addObstacle(layer: number, vertices: readonly IVec2Like[]): number {
     console.assert(this.layerMasks[layer] != null, "layer " + layer + " is not defined");
     console.assert(vertices.length >= 2);
     if (vertices.length < 2)
@@ -262,11 +262,11 @@ export class Simulator implements ISimulator {
   /**
    * 创建圆形障碍物顶点
    */
-  public static createCircleObstacleVertices(center: IVector2, radius: number, segments: number): Vector2[] {
-    const vertices: Vector2[] = [];
+  public static createCircleObstacleVertices(center: IVec2Like, radius: number, segments: number): Vec2[] {
+    const vertices: Vec2[] = [];
     for (let i = 0; i < segments; i++) {
       const angle = (i * 2 * Math.PI) / segments;
-      vertices.push(new Vector2(
+      vertices.push(new Vec2(
         center.x + radius * Math.cos(angle),
         center.y + radius * Math.sin(angle)
       ));
@@ -343,144 +343,43 @@ export class Simulator implements ISimulator {
     });
   }
 
-  // === Getters ===
+  // === Agent 访问 ===
 
+  /**
+   * 获取 Agent 实例
+   * 直接访问 Agent 属性：sim.getAgent(0).maxSpeed = 10
+   */
   public getAgent(agentNo: number): Agent {
     return this.agents[agentNo];
   }
 
-  public getAgentLayer(agentNo: number): number {
-    return this.agents[agentNo].layer;
+  /**
+   * 冻结 Agent（停止移动）
+   */
+  public freezeAgent(agentNo: number): void {
+    const agent = this.agents[agentNo];
+    agent.isFreeze = true;
+    agent.velocity.reset();
   }
 
-  public getAgentMaxNeighbors(agentNo: number): number {
-    return this.agents[agentNo].maxNeighbors;
+  /**
+   * 解冻 Agent
+   */
+  public unfreezeAgent(agentNo: number): void {
+    this.agents[agentNo].isFreeze = false;
   }
 
-  public getAgentMaxSpeed(agentNo: number): number {
-    return this.agents[agentNo].maxSpeed;
-  }
+  // === Obstacle 访问 ===
 
-  public getAgentPosition(agentNo: number): IVector2 {
-    return this.agents[agentNo].position;
-  }
-
-  public getAgentPrefVelocity(agentNo: number): IVector2 {
-    return this.agents[agentNo].prefVelocity;
-  }
-
-  public getAgentBoundingRadius(agentNo: number): number {
-    return this.agents[agentNo].getBoundingRadius();
-  }
-
-  public getAgentShape(agentNo: number): IShape {
-    return this.agents[agentNo].shape;
-  }
-
-  public getAgentRotation(agentNo: number): number {
-    return this.agents[agentNo].rotation;
-  }
-
-  public getAgentTimeHorizon(agentNo: number): number {
-    return this.agents[agentNo].timeHorizon;
-  }
-
-  public getAgentTimeHorizonObst(agentNo: number): number {
-    return this.agents[agentNo].timeHorizonObst;
-  }
-
-  public getAgentVelocity(agentNo: number): IVector2 {
-    return this.agents[agentNo].velocity;
+  public getObstacle(vertexNo: number): Obstacle {
+    return this.obstacles[vertexNo];
   }
 
   public getNumObstacleVertices(): number {
     return this.obstacles.length;
   }
 
-  public getObstacleLayer(vertexNo: number): number {
-    return this.obstacles[vertexNo].layer;
-  }
-
-  public setObstacleLayer(vertexNo: number, layer: number) {
-    this.obstacles[vertexNo].layer = layer;
-  }
-
-  public getObstacleVertex(vertexNo: number): IVector2 {
-    return this.obstacles[vertexNo].point;
-  }
-
-  public getNextObstacleVertexNo(vertexNo: number): number {
-    return this.obstacles[vertexNo].next.id;
-  }
-
-  public getPrevObstacleVertexNo(vertexNo: number): number {
-    return this.obstacles[vertexNo].previous.id;
-  }
-
-  public queryVisibility(point1: IVector2, point2: IVector2, radius: number): boolean {
+  public queryVisibility(point1: IVec2Like, point2: IVec2Like, radius: number): boolean {
     return this.obstacleIndex.queryVisibility(point1, point2, radius);
-  }
-
-  // === Setters ===
-
-  public setAgentAvoidanceWeight(agentNo: number, weight: number): void {
-    this.agents[agentNo].avoidanceWeight = weight;
-  }
-
-  public getAgentAvoidanceWeight(agentNo: number): number {
-    return this.agents[agentNo].avoidanceWeight;
-  }
-
-  public freezeAgent(agentNo: number): void {
-    this.agents[agentNo].isFreeze = true;
-    this.agents[agentNo].velocity.reset();
-  }
-
-  public unfreezeAgent(agentNo: number): void {
-    this.agents[agentNo].isFreeze = false;
-  }
-
-  public setAgentUserData<T>(agentNo: number, userData: T): void {
-    this.agents[agentNo].userData = userData;
-  }
-
-  public getAgentUserData<T>(agentNo: number): T {
-    return this.agents[agentNo].userData;
-  }
-
-  public setAgentLayer(agentNo: number, layer: number): void {
-    this.agents[agentNo].layer = layer;
-  }
-
-  public setAgentMaxNeighbors(agentNo: number, maxNeighbors: number): void {
-    this.agents[agentNo].maxNeighbors = maxNeighbors;
-  }
-
-  public setAgentMaxSpeed(agentNo: number, maxSpeed: number): void {
-    this.agents[agentNo].maxSpeed = maxSpeed;
-  }
-
-  public setAgentPosition(agentNo: number, position: IVector2): void {
-    this.agents[agentNo].position.set(position);
-  }
-
-  public setAgentPrefVelocity(agentNo: number, prefVelocity: IVector2): void {
-    this.agents[agentNo].prefVelocity.set(prefVelocity);
-  }
-
-  public setAgentRotation(agentNo: number, rotation: number): void {
-    this.agents[agentNo].rotation = rotation;
-  }
-
-  public setAgentTimeHorizon(agentNo: number, timeHorizon: number): void {
-    this.agents[agentNo].timeHorizon = timeHorizon;
-  }
-
-  public setAgentTimeHorizonObst(agentNo: number, timeHorizonObst: number): void {
-    this.agents[agentNo].timeHorizonObst = timeHorizonObst;
-  }
-
-  public setAgentVelocity(agentNo: number, velocity: IVector2): void {
-    this.agents[agentNo].velocity.set(velocity);
   }
 }

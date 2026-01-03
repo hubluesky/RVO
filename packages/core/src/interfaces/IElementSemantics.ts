@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 
 /**
  * 元素语义接口
@@ -64,7 +64,7 @@ export interface IElementSemantics<TElement, TBounds> {
    * @param element - 要提取位置的元素
    * @returns 元素的中心位置，或undefined以使用边界中心
    */
-  getPosition?(element: TElement): IVector2;
+  getPosition?(element: TElement): IVec2Like;
 
   /**
    * 检查元素是否仍然有效

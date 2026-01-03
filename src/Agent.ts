@@ -15,10 +15,6 @@ const __vecTemp4 = new Vec2();
 const __vecTemp5 = new Vec2();
 const __vecTemp6 = new Vec2();
 
-class KeyValuePair<TKey, TValue> {
-  constructor(readonly key: TKey, readonly value: TValue) {}
-}
-
 /**
  * Simulator 接口（用于 Agent）
  * 避免循环依赖
@@ -53,22 +49,45 @@ export class Agent implements IAgentVO {
   public maxNeighbors: number = 0;
   public avoidanceWeight: number = 0.5;
 
-  // === 邻居和ORCA线（预分配避免GC）===
-  private readonly _agentNeighbors: Array<KeyValuePair<number, Agent>> = [];
-  private readonly obstacleNeighbors: Array<KeyValuePair<number, Obstacle>> = [];
+  // === 邻居和ORCA线（并行数组，零GC）===
+  private readonly _agentNeighborDistSq: number[] = [];
+  private readonly _agentNeighborAgents: Agent[] = [];
+  private _agentNeighborCount: number = 0;
+
+  private readonly _obstacleNeighborDistSq: number[] = [];
+  private readonly _obstacleNeighborObstacles: Obstacle[] = [];
+  private _obstacleNeighborCount: number = 0;
+
   private readonly orcaLines: Array<Line> = [];
 
   /**
-   * 获取当前帧的Agent邻居列表
-   * 用于碰撞分离等后处理
+   * 获取当前帧的Agent邻居数量
    */
-  public get agentNeighbors(): readonly Agent[] {
-    // 返回邻居Agent数组（缓存以避免重复创建）
-    const result: Agent[] = [];
-    for (let i = 0; i < this._agentNeighbors.length; i++) {
-      result.push(this._agentNeighbors[i].value);
+  public get agentNeighborCount(): number {
+    return this._agentNeighborCount;
+  }
+
+  /**
+   * 获取Agent邻居到预分配数组（零GC）
+   * @param out 预分配的输出数组
+   * @returns 实际邻居数量
+   */
+  public getAgentNeighbors(out: Agent[]): number {
+    const count = Math.min(out.length, this._agentNeighborCount);
+    for (let i = 0; i < count; i++) {
+      out[i] = this._agentNeighborAgents[i];
     }
-    return result;
+    return this._agentNeighborCount;
+  }
+
+  /**
+   * 遍历Agent邻居（零GC）
+   * @param callback 对每个邻居调用的回调函数
+   */
+  public forEachAgentNeighbor(callback: (neighbor: Agent, distSq: number) => void): void {
+    for (let i = 0; i < this._agentNeighborCount; i++) {
+      callback(this._agentNeighborAgents[i], this._agentNeighborDistSq[i]);
+    }
   }
 
   // === 其他 ===
@@ -113,7 +132,7 @@ export class Agent implements IAgentVO {
     layerMasks: readonly number[]
   ): void {
     // 障碍物邻居
-    this.obstacleNeighbors.length = 0;
+    this._obstacleNeighborCount = 0;
     const boundingRadius = this.getBoundingRadius();
     const obstacleRangeSq = RVOMath.sqr(this.timeHorizonObst * this.maxSpeed + boundingRadius);
     obstacleIndex.queryObstacleNeighbors(
@@ -125,7 +144,7 @@ export class Agent implements IAgentVO {
     );
 
     // 代理邻居
-    this._agentNeighbors.length = 0;
+    this._agentNeighborCount = 0;
     if (this.maxNeighbors > 0) {
       let rangeSq = RVOMath.sqr(this.timeHorizon * this.maxSpeed + boundingRadius);
       const radius = Math.sqrt(rangeSq);
@@ -144,7 +163,7 @@ export class Agent implements IAgentVO {
   }
 
   /**
-   * 插入代理邻居
+   * 插入代理邻居（使用并行数组，零GC）
    */
   private insertAgentNeighbor(agent: Agent, rangeSq: number): number {
     const distSq = Vec2.squaredDistance(this.position, agent.position);
@@ -152,25 +171,30 @@ export class Agent implements IAgentVO {
     const radiusSq = RVOMath.sqr(combinedRadius);
     if (distSq - radiusSq >= rangeSq) return rangeSq;
 
-    if (this._agentNeighbors.length < this.maxNeighbors) {
-      this._agentNeighbors.push(new KeyValuePair(distSq, agent));
+    // 扩展数组（如果需要）
+    if (this._agentNeighborCount < this.maxNeighbors) {
+      this._agentNeighborCount++;
     }
 
-    let i = this._agentNeighbors.length - 1;
-    while (i !== 0 && distSq < this._agentNeighbors[i - 1].key) {
-      this._agentNeighbors[i] = this._agentNeighbors[i - 1];
+    // 插入排序（保持按距离升序）
+    let i = this._agentNeighborCount - 1;
+    while (i !== 0 && distSq < this._agentNeighborDistSq[i - 1]) {
+      this._agentNeighborDistSq[i] = this._agentNeighborDistSq[i - 1];
+      this._agentNeighborAgents[i] = this._agentNeighborAgents[i - 1];
       --i;
     }
-    this._agentNeighbors[i] = new KeyValuePair(distSq, agent);
+    this._agentNeighborDistSq[i] = distSq;
+    this._agentNeighborAgents[i] = agent;
 
-    if (this._agentNeighbors.length === this.maxNeighbors) {
-      rangeSq = this._agentNeighbors[this._agentNeighbors.length - 1].key;
+    // 更新搜索范围
+    if (this._agentNeighborCount === this.maxNeighbors) {
+      rangeSq = this._agentNeighborDistSq[this._agentNeighborCount - 1];
     }
     return rangeSq;
   }
 
   /**
-   * 插入障碍物邻居
+   * 插入障碍物邻居（使用并行数组，零GC）
    */
   private insertObstacleNeighbor(
     obstacle: Obstacle,
@@ -188,14 +212,18 @@ export class Agent implements IAgentVO {
     );
 
     if (distSq < rangeSq) {
-      this.obstacleNeighbors.push(new KeyValuePair(distSq, obstacle));
+      // 扩展数组
+      const count = this._obstacleNeighborCount++;
 
-      let i = this.obstacleNeighbors.length - 1;
-      while (i !== 0 && distSq < this.obstacleNeighbors[i - 1].key) {
-        this.obstacleNeighbors[i] = this.obstacleNeighbors[i - 1];
+      // 插入排序（保持按距离升序）
+      let i = count;
+      while (i !== 0 && distSq < this._obstacleNeighborDistSq[i - 1]) {
+        this._obstacleNeighborDistSq[i] = this._obstacleNeighborDistSq[i - 1];
+        this._obstacleNeighborObstacles[i] = this._obstacleNeighborObstacles[i - 1];
         --i;
       }
-      this.obstacleNeighbors[i] = new KeyValuePair(distSq, obstacle);
+      this._obstacleNeighborDistSq[i] = distSq;
+      this._obstacleNeighborObstacles[i] = obstacle;
     }
   }
 
@@ -218,10 +246,10 @@ export class Agent implements IAgentVO {
     const voComputer = this.simulator.getVOComputer();
 
     // 障碍物ORCA线
-    for (let i = 0; i < this.obstacleNeighbors.length; ++i) {
+    for (let i = 0; i < this._obstacleNeighborCount; ++i) {
       voComputer.computeObstacleORCALines(
         this,
-        this.obstacleNeighbors[i].value,
+        this._obstacleNeighborObstacles[i],
         this.orcaLines
       );
     }
@@ -229,10 +257,10 @@ export class Agent implements IAgentVO {
     const numObstLines = this.orcaLines.length;
 
     // 代理ORCA线
-    for (let i = 0; i < this._agentNeighbors.length; ++i) {
+    for (let i = 0; i < this._agentNeighborCount; ++i) {
       voComputer.computeAgentORCALine(
         this,
-        this._agentNeighbors[i].value,
+        this._agentNeighborAgents[i],
         timeStep,
         this.orcaLines
       );

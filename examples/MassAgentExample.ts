@@ -1,4 +1,4 @@
-import { Simulator, Vector2, FlowFieldMap, FlowFieldVelocity } from "../src/index";
+import { Simulator, Vec2, FlowFieldMap, FlowFieldVelocity } from "../src/index";
 import {
     Layer,
     AgentRender,
@@ -28,7 +28,7 @@ interface MassAgentExampleState {
     flowFieldMap: FlowFieldMap;
     flowFieldVelocity: FlowFieldVelocity;
     traps: TrapDefinition[];
-    goals: Vector2[];
+    goals: Vec2[];
     agentRender: AgentRender[];
     config: MassAgentExampleConfig;
 }
@@ -48,11 +48,11 @@ export function getMassAgentExampleState(): MassAgentExampleState | null {
  * 创建旋转矩形
  */
 function createRotatedRectangle(
-    center: Vector2,
+    center: Vec2,
     width: number,
     height: number,
     rotation: number
-): Vector2[] {
+): Vec2[] {
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
     const hw = width / 2;
@@ -65,7 +65,7 @@ function createRotatedRectangle(
         { x: -hw, y: +hh }
     ];
 
-    return corners.map(c => new Vector2(
+    return corners.map(c => new Vec2(
         center.x + c.x * cos - c.y * sin,
         center.y + c.x * sin + c.y * cos
     ));
@@ -75,15 +75,15 @@ function createRotatedRectangle(
  * 创建正多边形
  */
 function createRegularPolygon(
-    center: Vector2,
+    center: Vec2,
     radius: number,
     sides: number,
     rotation: number
-): Vector2[] {
-    const vertices: Vector2[] = [];
+): Vec2[] {
+    const vertices: Vec2[] = [];
     for (let i = 0; i < sides; i++) {
         const angle = rotation + (i / sides) * Math.PI * 2;
-        vertices.push(new Vector2(
+        vertices.push(new Vec2(
             center.x + radius * Math.cos(angle),
             center.y + radius * Math.sin(angle)
         ));
@@ -95,55 +95,55 @@ function createRegularPolygon(
  * 创建L形障碍物
  */
 function createLShape(
-    position: Vector2,
+    position: Vec2,
     width: number,
     height: number,
     thickness: number
-): Vector2[] {
+): Vec2[] {
     return [
-        new Vector2(position.x, position.y),
-        new Vector2(position.x + width, position.y),
-        new Vector2(position.x + width, position.y + thickness),
-        new Vector2(position.x + thickness, position.y + thickness),
-        new Vector2(position.x + thickness, position.y + height),
-        new Vector2(position.x, position.y + height)
+        new Vec2(position.x, position.y),
+        new Vec2(position.x + width, position.y),
+        new Vec2(position.x + width, position.y + thickness),
+        new Vec2(position.x + thickness, position.y + thickness),
+        new Vec2(position.x + thickness, position.y + height),
+        new Vec2(position.x, position.y + height)
     ];
 }
 
 /**
  * 创建所有障碍物
  */
-function createObstacles(): Vector2[][] {
-    const obstacles: Vector2[][] = [];
+function createObstacles(): Vec2[][] {
+    const obstacles: Vec2[][] = [];
 
     // 1. 大矩形（旋转15度）- 位置(-150, 100)
     obstacles.push(createRotatedRectangle(
-        new Vector2(-150, 100), 80, 40, Math.PI / 12
+        new Vec2(-150, 100), 80, 40, Math.PI / 12
     ));
 
     // 2. 小正方形 - 位置(100, -80)
     obstacles.push(createRotatedRectangle(
-        new Vector2(100, -80), 50, 50, 0
+        new Vec2(100, -80), 50, 50, 0
     ));
 
     // 3. 六边形 - 位置(0, -150)
     obstacles.push(createRegularPolygon(
-        new Vector2(0, -150), 45, 6, Math.PI / 6
+        new Vec2(0, -150), 45, 6, Math.PI / 6
     ));
 
     // 4. L形障碍 - 位置(150, 30)
     obstacles.push(createLShape(
-        new Vector2(150, 30), 70, 60, 20
+        new Vec2(150, 30), 70, 60, 20
     ));
 
     // 5. 三角形 - 位置(-100, -100)
     obstacles.push(createRegularPolygon(
-        new Vector2(-100, -100), 40, 3, -Math.PI / 2
+        new Vec2(-100, -100), 40, 3, -Math.PI / 2
     ));
 
     // 6. 八边形（旋转22.5度）- 位置(50, 160)
     obstacles.push(createRegularPolygon(
-        new Vector2(50, 160), 40, 8, Math.PI / 8
+        new Vec2(50, 160), 40, 8, Math.PI / 8
     ));
 
     return obstacles;
@@ -160,7 +160,7 @@ function createTraps(): TrapDefinition[] {
         {
             id: 0,
             shape: TrapShapeType.Circle,
-            position: new Vector2(-180, 180),
+            position: new Vec2(-180, 180),
             radius: 60,
             color: "rgba(255, 0, 0, 0.2)",
             trapColor: "#ff0000",
@@ -170,7 +170,7 @@ function createTraps(): TrapDefinition[] {
         {
             id: 1,
             shape: TrapShapeType.Rectangle,
-            position: new Vector2(200, -150),
+            position: new Vec2(200, -150),
             width: 100,
             height: 50,
             rotation: Math.PI / 6,  // 30度
@@ -182,7 +182,7 @@ function createTraps(): TrapDefinition[] {
         {
             id: 2,
             shape: TrapShapeType.Sector,
-            position: new Vector2(80, 80),
+            position: new Vec2(80, 80),
             radius: 70,
             startAngle: -Math.PI / 4,       // -45度
             sweepAngle: Math.PI / 2,        // 90度张角
@@ -194,7 +194,7 @@ function createTraps(): TrapDefinition[] {
         {
             id: 3,
             shape: TrapShapeType.Circle,
-            position: new Vector2(-100, -180),
+            position: new Vec2(-100, -180),
             radius: 45,
             color: "rgba(0, 255, 255, 0.2)",
             trapColor: "#00ffff",
@@ -208,7 +208,7 @@ function createTraps(): TrapDefinition[] {
 /**
  * 检查位置是否在障碍物内
  */
-function isPositionInObstacles(position: Vector2, obstacles: Vector2[][]): boolean {
+function isPositionInObstacles(position: Vec2, obstacles: Vec2[][]): boolean {
     for (const obstacle of obstacles) {
         if (pointInPolygon(position, obstacle)) {
             return true;
@@ -220,7 +220,7 @@ function isPositionInObstacles(position: Vector2, obstacles: Vector2[][]): boole
 /**
  * 点是否在多边形内（射线法）
  */
-function pointInPolygon(point: Vector2, vertices: Vector2[]): boolean {
+function pointInPolygon(point: Vec2, vertices: Vec2[]): boolean {
     let inside = false;
     const n = vertices.length;
 
@@ -242,13 +242,13 @@ function pointInPolygon(point: Vector2, vertices: Vector2[]): boolean {
  */
 function generateRandomPosition(
     spawnRadius: number,
-    obstacles: Vector2[][],
+    obstacles: Vec2[][],
     maxAttempts: number = 100
-): Vector2 {
+): Vec2 {
     for (let i = 0; i < maxAttempts; i++) {
         const angle = Math.random() * Math.PI * 2;
         const dist = Math.random() * spawnRadius;
-        const position = new Vector2(
+        const position = new Vec2(
             Math.cos(angle) * dist,
             Math.sin(angle) * dist
         );
@@ -260,7 +260,7 @@ function generateRandomPosition(
 
     // 如果找不到合适位置，返回边缘位置
     const angle = Math.random() * Math.PI * 2;
-    return new Vector2(
+    return new Vec2(
         Math.cos(angle) * spawnRadius,
         Math.sin(angle) * spawnRadius
     );
@@ -275,9 +275,9 @@ export function setupMassAgentExample(
     simulator: Simulator,
     config: MassAgentExampleConfig = { agentCount: 1600, trapsEnabled: true }
 ): ExtendedExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const sightRender: SightRender[] = [];
 
     const agentRadius = 4;
@@ -307,7 +307,7 @@ export function setupMassAgentExample(
 
     // ==================== 初始化流场（默认目标为中心） ====================
 
-    const defaultTarget = new Vector2(0, 0);
+    const defaultTarget = new Vec2(0, 0);
     flowFieldVelocity.updateTarget(defaultTarget);
 
     // ==================== 创建Agents ====================
@@ -359,7 +359,7 @@ export function setupMassAgentExample(
     /**
      * 点击处理：更新所有Agent的目标
      */
-    const onClickHandler = (worldPosition: Vector2): void => {
+    const onClickHandler = (worldPosition: Vec2): void => {
         if (!exampleState) return;
 
         // 更新流场目标
@@ -396,7 +396,7 @@ export function setupMassAgentExample(
                     1, 1.5, 10
                 );
 
-                exampleState.goals[agentId] = exampleState.goals[0]?.clone() || new Vector2(0, 0);
+                exampleState.goals[agentId] = exampleState.goals[0]?.clone() || new Vec2(0, 0);
                 exampleState.agentRender[agentId] = {
                     id: agentId,
                     color: agentColors[agentId % agentColors.length]
@@ -485,11 +485,10 @@ export function updateTrapDetection(
             boundingRadius,
             (agentId: number) => {
                 // 获取Agent位置和半径进行精确形状检测
-                const agentPos = simulator.getAgentPosition(agentId);
-                const agentRadius = simulator.getAgentBoundingRadius(agentId);
+                const agent = simulator.getAgent(agentId);
 
                 // 精确形状检测（考虑Agent半径）
-                if (isAgentInTrap(agentPos, agentRadius, trap)) {
+                if (isAgentInTrap(agent.position, agent.getBoundingRadius(), trap)) {
                     agentsInTraps.add(agentId);
 
                     const render = agentRender[agentId];

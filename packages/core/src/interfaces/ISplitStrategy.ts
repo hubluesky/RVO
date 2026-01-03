@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 
 /**
  * 分割平面描述
@@ -18,10 +18,10 @@ export interface SplitPlane {
   readonly value?: number;
 
   /** 线段分割时的起点 */
-  readonly lineStart?: IVector2;
+  readonly lineStart?: IVec2Like;
 
   /** 线段分割时的终点 */
-  readonly lineEnd?: IVector2;
+  readonly lineEnd?: IVec2Like;
 
   /** 分割平面关联的元素索引 (用于 BSP 树) */
   readonly elementIndex?: number;
@@ -120,7 +120,7 @@ export interface ISplitStrategy<TElement, TBounds> {
    * @param plane - 分割平面
    * @returns 有符号距离
    */
-  signedDistance(point: IVector2, plane: SplitPlane): number;
+  signedDistance(point: IVec2Like, plane: SplitPlane): number;
 
   /**
    * 计算点到分割面的平方距离
@@ -131,5 +131,5 @@ export interface ISplitStrategy<TElement, TBounds> {
    * @param plane - 分割平面
    * @returns 平方距离 (始终为正)
    */
-  distanceSq?(point: IVector2, plane: SplitPlane): number;
+  distanceSq?(point: IVec2Like, plane: SplitPlane): number;
 }

@@ -1,14 +1,11 @@
-import { Simulator, Vector2, ShapeType } from "../src/index";
+import { Simulator, Vec2, ShapeType } from "../src/index";
 
 /**
  * Spatial index type enumeration
  */
 export enum SpatialIndexType {
     HashGrid = 'HashGrid2D',
-    HashGridOptimized = 'HashGrid2DOptimized',
-    HashGridFast = 'HashGrid2DFast',
     HashGridUltra = 'HashGrid2DUltra',
-    HashGridPro = 'HashGrid2DPro',
     KdTree = 'KdTree2D',
     BinarySpaceTree = 'BinarySpaceTree2D'
 }
@@ -48,7 +45,7 @@ export interface MultiShapeAgentRender extends AgentRender {
  * Sight/Query range rendering information
  */
 export interface SightRender {
-    position: Vector2;
+    position: Vec2;
     radius: number;
     color: string;
 }
@@ -57,9 +54,9 @@ export interface SightRender {
  * Example setup function return type
  */
 export interface ExampleSetupResult {
-    goals: Vector2[];
+    goals: Vec2[];
     agentRender: AgentRender[];
-    obstacleRender?: Vector2[][];
+    obstacleRender?: Vec2[][];
     sightRender?: SightRender[];
 }
 
@@ -73,9 +70,9 @@ export type ExampleSetupFunc = (simulator: Simulator) => ExampleSetupResult;
  */
 export interface VisualizationState {
     simulator: Simulator;
-    goals: Vector2[];
+    goals: Vec2[];
     agentRender: AgentRender[];
-    obstacleRender: Vector2[][] | null;
+    obstacleRender: Vec2[][] | null;
     sightRender: SightRender[] | null;
     lastTime: number;
     startTime: number;
@@ -105,7 +102,7 @@ export enum TrapShapeType {
  */
 export interface TrapDefinitionBase {
     id: number;
-    position: Vector2;
+    position: Vec2;
     color: string;           // Trap area color (for rendering)
     trapColor: string;       // Agent color when inside trap
     enabled: boolean;
@@ -158,7 +155,7 @@ export interface MassAgentExampleConfig {
 export interface ExtendedExampleSetupResult extends ExampleSetupResult {
     traps?: TrapDefinition[];
     flowFieldVelocity?: any;  // FlowFieldVelocity instance
-    onClickHandler?: (worldPosition: Vector2) => void;
+    onClickHandler?: (worldPosition: Vec2) => void;
     onAgentCountChange?: (count: number) => void;
     onTrapsToggle?: (enabled: boolean) => void;
 }

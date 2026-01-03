@@ -2,18 +2,15 @@ import {
     Agent,
     ShapeSemantics,
     HashGrid2D,
-    HashGrid2DOptimized,
-    HashGrid2DFast,
     HashGrid2DUltra,
-    HashGrid2DPro,
     KdTree2D,
     BinarySpaceTree2D,
     AxisAlignedSplit,
-    IVector2,
+    IVec2Like,
     ISpatialIndex2D,
     RVOObstacleAdapter,
     Simulator,
-    Vector2,
+    Vec2,
     FlowFieldVelocity,
     ShapeType
 } from "../src/index";
@@ -76,8 +73,8 @@ export function drawCircle(
  */
 export function drawPath(
     context: CanvasRenderingContext2D,
-    path: Vector2[],
-    offset: Vector2,
+    path: Vec2[],
+    offset: Vec2,
     color: string = "#ffff00"
 ): void {
     context.strokeStyle = color;
@@ -288,10 +285,10 @@ export function renderTrap(
  */
 export function renderAgents(
     context: CanvasRenderingContext2D,
-    center: Vector2,
+    center: Vec2,
     simulator: Simulator,
     agentRender: AgentRender[],
-    obstacleRender: Vector2[][] | null,
+    obstacleRender: Vec2[][] | null,
     sightRender: SightRender[] | null,
     traps?: TrapDefinition[] | null
 ): void {
@@ -327,29 +324,27 @@ export function renderAgents(
     // Render agents
     for (const render of agentRender) {
         if (!render) continue;  // 跳过被删除的agent
-        const position = simulator.getAgentPosition(render.id);
-        const x = position.x + center.x;
-        const y = position.y + center.y;
+        const agent = simulator.getAgent(render.id);
+        const x = agent.position.x + center.x;
+        const y = agent.position.y + center.y;
 
         // Check if this is a multi-shape agent render
         const multiRender = render as MultiShapeAgentRender;
         if (multiRender.shapeType !== undefined) {
-            const rotation = simulator.getAgentRotation(render.id);
             switch (multiRender.shapeType) {
                 case ShapeType.Circle:
                     drawCircle(context, x, y, multiRender.radius!, render.color);
                     break;
                 case ShapeType.OBB:
-                    drawOBB(context, x, y, multiRender.halfWidth!, multiRender.halfHeight!, rotation, render.color);
+                    drawOBB(context, x, y, multiRender.halfWidth!, multiRender.halfHeight!, agent.rotation, render.color);
                     break;
                 case ShapeType.Capsule2D:
-                    drawCapsule2D(context, x, y, multiRender.radius!, multiRender.halfLength!, rotation, render.color);
+                    drawCapsule2D(context, x, y, multiRender.radius!, multiRender.halfLength!, agent.rotation, render.color);
                     break;
             }
         } else {
             // Fallback to circle rendering for backward compatibility
-            const radius = simulator.getAgentBoundingRadius(render.id);
-            drawCircle(context, x, y, radius, render.color);
+            drawCircle(context, x, y, agent.getBoundingRadius(), render.color);
         }
     }
 }
@@ -359,23 +354,22 @@ export function renderAgents(
 /**
  * Set preferred velocities for all agents toward their goals
  */
-const __vecTemp = new Vector2();
-export function setPreferredVelocities(simulator: Simulator, goals: Vector2[]): void {
+const __vecTemp = new Vec2();
+export function setPreferredVelocities(simulator: Simulator, goals: Vec2[]): void {
     simulator.forEachAgent((agentNo) => {
         if (goals[agentNo] == null) return;
-        const position = simulator.getAgentPosition(agentNo);
-        Vector2.subtract(__vecTemp, goals[agentNo], position);
+        const agent = simulator.getAgent(agentNo);
+        Vec2.subtract(__vecTemp, goals[agentNo], agent.position);
 
         // Normalize direction and scale to maxSpeed
         const distSq = __vecTemp.lengthSqr();
         if (distSq > 0.0001) {
-            const maxSpeed = simulator.getAgentMaxSpeed(agentNo);
             const dist = Math.sqrt(distSq);
-            __vecTemp.x *= maxSpeed / dist;
-            __vecTemp.y *= maxSpeed / dist;
+            __vecTemp.x *= agent.maxSpeed / dist;
+            __vecTemp.y *= agent.maxSpeed / dist;
         }
 
-        simulator.setAgentPrefVelocity(agentNo, __vecTemp);
+        agent.prefVelocity.set(__vecTemp);
     });
 }
 
@@ -398,8 +392,8 @@ export function updateAgentRotations(
         if (multiRender.shapeType === undefined) continue;
         if (multiRender.shapeType === ShapeType.Circle) continue;
 
-        const velocity = simulator.getAgentVelocity(render.id);
-        const speed = Math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
+        const agent = simulator.getAgent(render.id);
+        const speed = Math.sqrt(agent.velocity.x * agent.velocity.x + agent.velocity.y * agent.velocity.y);
 
         // Only update rotation if moving
         if (speed > 0.5) {
@@ -408,15 +402,13 @@ export function updateAgentRotations(
             // For Capsule: y-axis is forward (upward), so use atan2(y, x) - PI/2
             let targetRotation: number;
             if (multiRender.shapeType === ShapeType.Capsule2D) {
-                targetRotation = Math.atan2(velocity.y, velocity.x) + Math.PI / 2;
+                targetRotation = Math.atan2(agent.velocity.y, agent.velocity.x) + Math.PI / 2;
             } else {
-                targetRotation = Math.atan2(velocity.y, velocity.x);
+                targetRotation = Math.atan2(agent.velocity.y, agent.velocity.x);
             }
 
-            const currentRotation = simulator.getAgentRotation(render.id);
-
             // Calculate shortest rotation delta
-            let deltaRotation = targetRotation - currentRotation;
+            let deltaRotation = targetRotation - agent.rotation;
             while (deltaRotation > Math.PI) deltaRotation -= Math.PI * 2;
             while (deltaRotation < -Math.PI) deltaRotation += Math.PI * 2;
 
@@ -426,7 +418,7 @@ export function updateAgentRotations(
                 deltaRotation = Math.sign(deltaRotation) * maxDelta;
             }
 
-            simulator.setAgentRotation(render.id, currentRotation + deltaRotation);
+            agent.rotation = agent.rotation + deltaRotation;
         }
     }
 }
@@ -434,48 +426,47 @@ export function updateAgentRotations(
 /**
  * Set preferred velocities using flow field for pathfinding
  */
-const __flowVecTemp = new Vector2();
+const __flowVecTemp = new Vec2();
 export function setPreferredVelocitiesWithFlowField(
     simulator: Simulator,
-    goals: Vector2[],
+    goals: Vec2[],
     flowFieldVelocity: FlowFieldVelocity | null
 ): void {
     simulator.forEachAgent((agentNo) => {
         if (goals[agentNo] == null) return;
 
-        const position = simulator.getAgentPosition(agentNo);
-        const maxSpeed = simulator.getAgentMaxSpeed(agentNo);
+        const agent = simulator.getAgent(agentNo);
 
         // 如果有流场，尝试使用流场速度
         if (flowFieldVelocity) {
-            const velocity = flowFieldVelocity.getVelocityAtPosition(position);
+            const velocity = flowFieldVelocity.getVelocityAtPosition(agent.position);
 
             if (velocity && (velocity.x !== 0 || velocity.y !== 0)) {
                 // 如果不在直线通视范围内，使用流场速度
-                if (!flowFieldVelocity.hasLineOfSight(position)) {
-                    __flowVecTemp.set(velocity.x * maxSpeed, velocity.y * maxSpeed);
+                if (!flowFieldVelocity.hasLineOfSight(agent.position)) {
+                    __flowVecTemp.set(velocity.x * agent.maxSpeed, velocity.y * agent.maxSpeed);
                     // 归一化（流场速度可能不是单位向量）
                     const len = __flowVecTemp.length();
                     if (len > 0.001) {
-                        __flowVecTemp.x = __flowVecTemp.x / len * maxSpeed;
-                        __flowVecTemp.y = __flowVecTemp.y / len * maxSpeed;
+                        __flowVecTemp.x = __flowVecTemp.x / len * agent.maxSpeed;
+                        __flowVecTemp.y = __flowVecTemp.y / len * agent.maxSpeed;
                     }
-                    simulator.setAgentPrefVelocity(agentNo, __flowVecTemp);
+                    agent.prefVelocity.set(__flowVecTemp);
                     return;
                 }
             }
         }
 
         // 直接指向目标（直线通视或无流场）
-        Vector2.subtract(__flowVecTemp, goals[agentNo], position);
+        Vec2.subtract(__flowVecTemp, goals[agentNo], agent.position);
         const distSq = __flowVecTemp.lengthSqr();
         if (distSq > 0.0001) {
             const dist = Math.sqrt(distSq);
-            __flowVecTemp.x *= maxSpeed / dist;
-            __flowVecTemp.y *= maxSpeed / dist;
+            __flowVecTemp.x *= agent.maxSpeed / dist;
+            __flowVecTemp.y *= agent.maxSpeed / dist;
         }
 
-        simulator.setAgentPrefVelocity(agentNo, __flowVecTemp);
+        agent.prefVelocity.set(__flowVecTemp);
     });
 }
 
@@ -484,26 +475,26 @@ export function setPreferredVelocitiesWithFlowField(
  */
 export function reachedGoal(
     simulator: Simulator,
-    goals: Vector2[],
+    goals: Vec2[],
     agentRender: AgentRender[],
     deltaTime: number
 ): boolean {
-    const vec2Temp = new Vector2();
+    const vec2Temp = new Vec2();
     let result = true;
 
     simulator.forEachAgent((agentNo) => {
         const goalPosition = goals[agentNo];
         if (goalPosition == null) return;
 
-        const position = simulator.getAgentPosition(agentNo);
-        Vector2.subtract(vec2Temp, position, goalPosition);
+        const agent = simulator.getAgent(agentNo);
+        Vec2.subtract(vec2Temp, agent.position, goalPosition);
         const direction = vec2Temp;
-        const moveOffset = deltaTime * simulator.getAgentMaxSpeed(agentNo);
+        const moveOffset = deltaTime * agent.maxSpeed;
 
         if (direction.lengthSqr() > moveOffset * moveOffset) {
             result = false;
         } else {
-            simulator.setAgentPosition(agentNo, goalPosition);
+            agent.position.set(goalPosition);
             simulator.freezeAgent(agentNo);
             if (agentRender[agentNo]) {
                 agentRender[agentNo].color = "#ff0000";
@@ -522,7 +513,7 @@ export function reachedGoal(
 export class VisualizationEngine {
     private canvas: HTMLCanvasElement;
     private ctx: CanvasRenderingContext2D;
-    private center: Vector2;
+    private center: Vec2;
     private frameInfoElement: HTMLElement | null;
 
     private animationId: number | null = null;
@@ -551,7 +542,7 @@ export class VisualizationEngine {
     // Flow field and trap support
     private flowFieldVelocity: FlowFieldVelocity | null = null;
     private traps: TrapDefinition[] | null = null;
-    private clickHandler: ((pos: Vector2) => void) | null = null;
+    private clickHandler: ((pos: Vec2) => void) | null = null;
     private onAgentCountChange: ((count: number) => void) | null = null;
     private onTrapsToggle: ((enabled: boolean) => void) | null = null;
     private trappedAgents: Map<number, string> = new Map();
@@ -559,7 +550,7 @@ export class VisualizationEngine {
     constructor(config: VisualizationConfig) {
         this.canvas = config.canvas;
         this.ctx = config.canvas.getContext('2d')!;
-        this.center = new Vector2(config.canvas.width / 2, config.canvas.height / 2);
+        this.center = new Vec2(config.canvas.width / 2, config.canvas.height / 2);
         this.frameInfoElement = config.frameInfoElement || null;
         this.onComplete = config.onComplete;
         this.onFrame = config.onFrame;
@@ -581,24 +572,6 @@ export class VisualizationEngine {
             case SpatialIndexType.BinarySpaceTree:
                 agentIndex = new BinarySpaceTree2D(agentSemantics, new AxisAlignedSplit(agentSemantics));
                 console.log('Using BinarySpaceTree2D spatial index');
-                break;
-            case SpatialIndexType.HashGridOptimized:
-                // 对于高密度场景，cellSize 应该基于 Agent 密度而非查询半径
-                const densityCellSize = 25;
-                agentIndex = new HashGrid2DOptimized(agentSemantics, { cellSize: densityCellSize });
-                console.log(`Using HashGrid2DOptimized (cellSize=${densityCellSize})`);
-                break;
-            case SpatialIndexType.HashGridFast:
-                // 高性能版本：使用 Int32Array 直接索引替代 Map
-                // 消除 Map.get() 开销，极大提升 cache 局部性
-                agentIndex = new HashGrid2DFast(agentSemantics, {
-                    cellSize: 25,
-                    gridCols: 64,
-                    gridRows: 64,
-                    originX: -500,
-                    originY: -500
-                });
-                console.log('Using HashGrid2DFast (TypedArray direct indexing)');
                 break;
             case SpatialIndexType.HashGridUltra:
                 // Ultra 性能版本：借鉴 KDTree 的排序思想
@@ -622,28 +595,6 @@ export class VisualizationEngine {
                         initialCapacity: 2048
                     });
                     console.log(`Using HashGrid2DUltra (cellSize=${optimalCellSize}, grid=${gridSize}×${gridSize})`);
-                }
-                break;
-            case SpatialIndexType.HashGridPro:
-                // Pro 版本：原地重排 + 零复制
-                // 核心优化：
-                // 1. 原地 cycle sort，不复制数据到 sorted 数组
-                // 2. 内存带宽减少 50%
-                // 3. O(n) 计数排序 + 惰性重建
-                {
-                    const optimalCellSize = HashGrid2DPro.calculateOptimalCellSize(0.5, 90, 4);
-                    const worldSize = 800;
-                    const gridSize = HashGrid2DPro.calculateGridSize(worldSize, optimalCellSize);
-
-                    agentIndex = new HashGrid2DPro(agentSemantics, {
-                        cellSize: optimalCellSize,
-                        gridCols: gridSize,
-                        gridRows: gridSize,
-                        originX: -worldSize / 2,
-                        originY: -worldSize / 2,
-                        initialCapacity: 2048
-                    });
-                    console.log(`Using HashGrid2DPro (cellSize=${optimalCellSize}, grid=${gridSize}×${gridSize})`);
                 }
                 break;
             case SpatialIndexType.HashGrid:
@@ -953,7 +904,7 @@ export class VisualizationEngine {
     /**
      * Get canvas center
      */
-    getCenter(): Vector2 {
+    getCenter(): Vec2 {
         return this.center;
     }
 
@@ -967,7 +918,7 @@ export class VisualizationEngine {
         const worldX = canvasX - this.center.x;
         const worldY = canvasY - this.center.y;
 
-        this.clickHandler(new Vector2(worldX, worldY));
+        this.clickHandler(new Vec2(worldX, worldY));
     }
 
     /**
@@ -1009,7 +960,7 @@ export class VisualizationEngine {
     /**
      * Get current click handler
      */
-    getClickHandler(): ((pos: Vector2) => void) | null {
+    getClickHandler(): ((pos: Vec2) => void) | null {
         return this.clickHandler;
     }
 }

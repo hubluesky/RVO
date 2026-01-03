@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
@@ -10,10 +10,10 @@ import { Layer, AgentRender, ExampleSetupResult } from "./types";
  */
 
 export function setupAvoidenceWeightExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 20;
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const speed = 50.0;
     const agentCount = 3;  // 3对代理
     const distance = 280;
@@ -22,15 +22,15 @@ export function setupAvoidenceWeightExample(simulator: Simulator): ExampleSetupR
     // 创建3对代理，每对在不同高度
     for (let i = 0; i < agentCount; ++i) {
         // 代理1: 右侧，避让权重 1.0
-        const position1 = new Vector2(distance + i, heightOffset * i);
+        const position1 = new Vec2(distance + i, heightOffset * i);
         const id1 = simulator.addCircleAgent(Layer.Layer1, position1, radius, speed);
-        simulator.setAgentAvoidanceWeight(id1, 1.0);  // 主动避让
+        simulator.getAgent(id1).avoidanceWeight = 1.0;  // 主动避让
         agentRender.push({ id: id1, color: "#ffff00" });  // 黄色
 
         // 代理2: 左侧，避让权重 0.0
-        const position2 = new Vector2(-distance - i, heightOffset * i);
+        const position2 = new Vec2(-distance - i, heightOffset * i);
         const id2 = simulator.addCircleAgent(Layer.Layer1, position2, radius, speed);
-        simulator.setAgentAvoidanceWeight(id2, 0.0);  // 不避让
+        simulator.getAgent(id2).avoidanceWeight = 0.0;  // 不避让
         agentRender.push({ id: id2, color: "#00ffff" });  // 青色
 
         // 设置目标：交换位置

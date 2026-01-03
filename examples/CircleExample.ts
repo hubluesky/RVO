@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
@@ -10,7 +10,7 @@ import { Layer, AgentRender, ExampleSetupResult } from "./types";
  */
 
 export function setupCircleExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 5;
     const agentRender: AgentRender[] = [];
     const speed = 50.0;
@@ -19,7 +19,7 @@ export function setupCircleExample(simulator: Simulator): ExampleSetupResult {
 
     for (let i = 0; i < agentCount; ++i) {
         // 圆形排列的位置
-        const position = new Vector2(
+        const position = new Vec2(
             Math.cos(i * 2 * Math.PI / agentCount),
             Math.sin(i * 2 * Math.PI / agentCount)
         );
@@ -41,7 +41,7 @@ export function setupCircleExample(simulator: Simulator): ExampleSetupResult {
         }
 
         // 添加随机偏移
-        const offset = new Vector2(Math.random(), Math.random());
+        const offset = new Vec2(Math.random(), Math.random());
         position.multiply(distance).add(offset);
 
         // 创建代理

@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from "../../packages/core/src/primitives/Vector2";
+import { IVec2Like, Vec2 } from "../../packages/core/src/primitives/Vector2";
 import { FlowFieldMap } from "./FlowFieldMap";
 
 /**
@@ -7,7 +7,7 @@ import { FlowFieldMap } from "./FlowFieldMap";
 enum GridIndex { Center, Up, Down, Left, Right }
 
 /** 方向偏移量 */
-const gridIndexOffset: readonly IVector2[] = [
+const gridIndexOffset: readonly IVec2Like[] = [
     { x: 0, y: 0 },   // Center
     { x: 0, y: +1 },  // Up
     { x: 0, y: -1 },  // Down
@@ -24,7 +24,7 @@ gridIndexNeighbors[GridIndex.Left] = [GridIndex.Left, GridIndex.Up, GridIndex.Do
 gridIndexNeighbors[GridIndex.Right] = [GridIndex.Right, GridIndex.Up, GridIndex.Down];
 
 /** 8方向邻域偏移 */
-const gridIndex8Neighbors: readonly IVector2[] = [
+const gridIndex8Neighbors: readonly IVec2Like[] = [
     { x: -1, y: -1 }, { x: 0, y: -1 }, { x: +1, y: -1 },
     { x: -1, y: 0 },                   { x: +1, y: 0 },
     { x: -1, y: +1 }, { x: 0, y: +1 }, { x: +1, y: +1 }
@@ -55,7 +55,7 @@ export class FlowFieldVelocity {
     /** 热力图（距离场） */
     public readonly heatMap: number[];
     /** 速度图（方向场） */
-    public readonly velocityMap: Vector2[];
+    public readonly velocityMap: Vec2[];
 
     /** 当前目标列 */
     private targetCol: number = -1;
@@ -75,14 +75,14 @@ export class FlowFieldVelocity {
         this.linearSightMap = new Array(length).fill(false);
         this.velocityMap = new Array(length);
         for (let i = 0; i < length; i++) {
-            this.velocityMap[i] = new Vector2(0, 0);
+            this.velocityMap[i] = new Vec2(0, 0);
         }
     }
 
     /**
      * 获取指定网格坐标的速度向量
      */
-    public getVelocity(col: number, row: number): Vector2 | null {
+    public getVelocity(col: number, row: number): Vec2 | null {
         if (!this.map.isCoordValid(col, row)) return null;
         return this.velocityMap[this.map.coordToIndex(col, row)];
     }
@@ -90,7 +90,7 @@ export class FlowFieldVelocity {
     /**
      * 获取指定世界坐标的速度向量
      */
-    public getVelocityAtPosition(position: IVector2): Vector2 | null {
+    public getVelocityAtPosition(position: IVec2Like): Vec2 | null {
         const coord = this.map.positionToCoord(position);
         return this.getVelocity(coord.col, coord.row);
     }
@@ -98,7 +98,7 @@ export class FlowFieldVelocity {
     /**
      * 检查指定位置是否有直线通视到目标
      */
-    public hasLineOfSight(position: IVector2): boolean {
+    public hasLineOfSight(position: IVec2Like): boolean {
         const coord = this.map.positionToCoord(position);
         if (!this.map.isCoordValid(coord.col, coord.row)) return false;
         return this.linearSightMap[this.map.coordToIndex(coord.col, coord.row)];
@@ -107,7 +107,7 @@ export class FlowFieldVelocity {
     /**
      * 获取指定位置的热力值（距离）
      */
-    public getHeat(position: IVector2): number {
+    public getHeat(position: IVec2Like): number {
         const coord = this.map.positionToCoord(position);
         if (!this.map.isCoordValid(coord.col, coord.row)) return Infinity;
         return this.heatMap[this.map.coordToIndex(coord.col, coord.row)];
@@ -116,7 +116,7 @@ export class FlowFieldVelocity {
     /**
      * 更新目标位置（世界坐标）
      */
-    public updateTarget(targetPosition: IVector2): void {
+    public updateTarget(targetPosition: IVec2Like): void {
         const coord = this.map.positionToCoord(targetPosition);
         this.updateTargetCoord(coord.col, coord.row);
     }
@@ -261,8 +261,8 @@ export class FlowFieldVelocity {
     /**
      * 获取双线性插值的速度（更平滑的移动）
      */
-    public getBilinearVelocity(position: IVector2, out?: Vector2): Vector2 | null {
-        const result = out || new Vector2();
+    public getBilinearVelocity(position: IVec2Like, out?: Vec2): Vec2 | null {
+        const result = out || new Vec2();
         const coord = this.map.positionToCoord(position);
 
         if (!this.map.isCoordValid(coord.col, coord.row)) return null;

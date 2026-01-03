@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from '../../../../../core/src/primitives/Vector2';
+import { IVec2Like, Vec2 } from '../../../../../core/src/primitives/Vector2';
 import { AABB2D } from '../../../../../core/src/primitives/AABB2D';
 import {
   ISplitStrategy,
@@ -20,7 +20,7 @@ export type LineSplitElementFactory<TElement> = (
   /** 原始元素 */
   original: TElement,
   /** 分割点 */
-  splitPoint: IVector2,
+  splitPoint: IVec2Like,
   /** 是否是左侧部分 */
   isLeftPart: boolean
 ) => TElement;
@@ -249,7 +249,7 @@ export class LineSplit<TElement>
    * @param plane - 分割平面
    * @returns 有符号距离
    */
-  signedDistance(point: IVector2, plane: SplitPlane): number {
+  signedDistance(point: IVec2Like, plane: SplitPlane): number {
     if (plane.type !== 'line' || !plane.lineStart || !plane.lineEnd) {
       return 0;
     }
@@ -264,7 +264,7 @@ export class LineSplit<TElement>
    * @param plane - 分割平面
    * @returns 平方距离
    */
-  distanceSq(point: IVector2, plane: SplitPlane): number {
+  distanceSq(point: IVec2Like, plane: SplitPlane): number {
     if (plane.type !== 'line' || !plane.lineStart || !plane.lineEnd) {
       return 0;
     }
@@ -291,7 +291,7 @@ export class LineSplit<TElement>
    * @param c - 要检测的点
    * @returns 有符号距离 (叉积值)
    */
-  private leftOf(a: IVector2, b: IVector2, c: IVector2): number {
+  private leftOf(a: IVec2Like, b: IVec2Like, c: IVec2Like): number {
     return (a.x - c.x) * (b.y - a.y) - (a.y - c.y) * (b.x - a.x);
   }
 
@@ -305,9 +305,9 @@ export class LineSplit<TElement>
    * @returns 交点
    */
   private computeIntersection(
-    a1: IVector2, a2: IVector2,
-    b1: IVector2, b2: IVector2
-  ): IVector2 {
+    a1: IVec2Like, a2: IVec2Like,
+    b1: IVec2Like, b2: IVec2Like
+  ): IVec2Like {
     // a2 - a1
     const a2sa1x = a2.x - a1.x;
     const a2sa1y = a2.y - a1.y;
@@ -322,7 +322,7 @@ export class LineSplit<TElement>
     const t = (a2sa1x * b1sa1y - a2sa1y * b1sa1x) /
               (a2sa1x * b1sb2y - a2sa1y * b1sb2x);
 
-    return new Vector2(
+    return new Vec2(
       b1.x + t * (b2.x - b1.x),
       b1.y + t * (b2.y - b1.y)
     );

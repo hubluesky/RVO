@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
@@ -10,17 +10,17 @@ import { Layer, AgentRender, ExampleSetupResult } from "./types";
  */
 
 export function setupCircleObstacleExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 10;
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const speed = 50.0;
     const agentCount = 20;
     const distance = 280;
 
     // 创建圆形排列的代理
     for (let i = 0; i < agentCount; ++i) {
-        const position = new Vector2(
+        const position = new Vec2(
             Math.cos(i * 2 * Math.PI / agentCount),
             Math.sin(i * 2 * Math.PI / agentCount)
         );
@@ -29,7 +29,7 @@ export function setupCircleObstacleExample(simulator: Simulator): ExampleSetupRe
         goals.push(position.clone().multiply(-distance));
 
         // 添加随机偏移
-        const offset = new Vector2(Math.random(), Math.random());
+        const offset = new Vec2(Math.random(), Math.random());
         position.multiply(distance).add(offset);
 
         // 每个代理的速度略有不同
@@ -46,7 +46,7 @@ export function setupCircleObstacleExample(simulator: Simulator): ExampleSetupRe
     // 创建圆形障碍物
     // 中心位置: (30, 0), 半径: 200, 顶点数: 100
     const vertices = Simulator.createCircleObstacleVertices(
-        new Vector2(30, 0),
+        new Vec2(30, 0),
         200,
         100
     );

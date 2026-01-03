@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 import { AABB2D } from '../primitives/AABB2D';
 import { ILineSegmentSemantics, LineSegment } from '../interfaces/ILineSegmentSemantics';
 
@@ -33,8 +33,8 @@ import { ILineSegmentSemantics, LineSegment } from '../interfaces/ILineSegmentSe
  * ```
  */
 export class LineSegmentSemantics<TElement extends {
-  start: IVector2;
-  end: IVector2;
+  start: IVec2Like;
+  end: IVec2Like;
 }> implements ILineSegmentSemantics<TElement> {
 
   /**
@@ -58,7 +58,7 @@ export class LineSegmentSemantics<TElement extends {
    * @param element - 具有 start 和 end 的元素
    * @returns 线段的中心点
    */
-  getPosition(element: TElement): IVector2 {
+  getPosition(element: TElement): IVec2Like {
     return {
       x: (element.start.x + element.end.x) * 0.5,
       y: (element.start.y + element.end.y) * 0.5
@@ -84,7 +84,7 @@ export class LineSegmentSemantics<TElement extends {
    * @param element - 元素
    * @returns 归一化的方向向量
    */
-  getDirection(element: TElement): IVector2 {
+  getDirection(element: TElement): IVec2Like {
     const dx = element.end.x - element.start.x;
     const dy = element.end.y - element.start.y;
     const len = Math.sqrt(dx * dx + dy * dy);
@@ -117,8 +117,8 @@ export class LineSegmentSemantics<TElement extends {
  * @template TElement - 元素类型
  */
 export class MutableLineSegmentSemantics<TElement extends {
-  start: IVector2;
-  end: IVector2;
+  start: IVec2Like;
+  end: IVec2Like;
 }> implements ILineSegmentSemantics<TElement> {
 
   // 可重用对象 (零 GC)
@@ -139,7 +139,7 @@ export class MutableLineSegmentSemantics<TElement extends {
     return this.reusableAABB;
   }
 
-  getPosition(element: TElement): IVector2 {
+  getPosition(element: TElement): IVec2Like {
     this.reusablePosition.x = (element.start.x + element.end.x) * 0.5;
     this.reusablePosition.y = (element.start.y + element.end.y) * 0.5;
     return this.reusablePosition;
@@ -152,7 +152,7 @@ export class MutableLineSegmentSemantics<TElement extends {
     };
   }
 
-  getDirection(element: TElement): IVector2 {
+  getDirection(element: TElement): IVec2Like {
     const dx = element.end.x - element.start.x;
     const dy = element.end.y - element.start.y;
     const len = Math.sqrt(dx * dx + dy * dy);

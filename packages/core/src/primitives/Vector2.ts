@@ -851,16 +851,3 @@ export function v2(x?: number | IVec2Like, y?: number): Vec2 {
   return new Vec2(x as any, y);
 }
 
-// === 向后兼容性别名 ===
-
-/**
- * @en Alias for Vec2 (for backward compatibility)
- * @zh Vec2 的别名（向后兼容）
- */
-export { Vec2 as Vector2 };
-
-/**
- * @en Alias for IVec2Like (for backward compatibility)
- * @zh IVec2Like 的别名（向后兼容）
- */
-export type IVector2 = IVec2Like;

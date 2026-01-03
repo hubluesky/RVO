@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, SightRender, ExampleSetupResult } from "./types";
 
 /**
@@ -11,16 +11,16 @@ import { Layer, AgentRender, SightRender, ExampleSetupResult } from "./types";
  */
 
 export function setupQueryNearAgentExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 8;
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const sightRender: SightRender[] = [];
     const speed = 20.0;
     const scale = 40;
     const distance = 170;
 
-    const addAgent = function (layer: Layer, position: Vector2, r: number = radius) {
+    const addAgent = function (layer: Layer, position: Vec2, r: number = radius) {
         return simulator.addCircleAgent(layer, position, r, speed);
     };
 
@@ -29,11 +29,11 @@ export function setupQueryNearAgentExample(simulator: Simulator): ExampleSetupRe
     for (let i = 0; i < count; ++i) {
         for (let j = 0; j < count; ++j) {
             // 右侧代理
-            const position1 = new Vector2(distance + i * scale, j * scale);
+            const position1 = new Vec2(distance + i * scale, j * scale);
             const id1 = addAgent(Layer.Layer1, position1);
 
             // 左侧代理
-            const position2 = new Vector2(-distance - i * scale, j * scale);
+            const position2 = new Vec2(-distance - i * scale, j * scale);
             const id2 = addAgent(Layer.Layer1, position2);
 
             // 交换位置
@@ -48,12 +48,12 @@ export function setupQueryNearAgentExample(simulator: Simulator): ExampleSetupRe
 
     // 添加2个查询范围
     sightRender.push({
-        position: new Vector2(0, 0),
+        position: new Vec2(0, 0),
         radius: 80,
         color: "#eeee00"  // 黄色查询圆
     });
     sightRender.push({
-        position: new Vector2(20, 130),
+        position: new Vec2(20, 130),
         radius: 50,
         color: "#eeee00"  // 黄色查询圆
     });

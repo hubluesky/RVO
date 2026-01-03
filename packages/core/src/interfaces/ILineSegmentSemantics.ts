@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 import { AABB2D } from '../primitives/AABB2D';
 import { IElementSemantics } from './IElementSemantics';
 
@@ -7,9 +7,9 @@ import { IElementSemantics } from './IElementSemantics';
  */
 export interface LineSegment {
   /** 线段起点 */
-  readonly start: IVector2;
+  readonly start: IVec2Like;
   /** 线段终点 */
-  readonly end: IVector2;
+  readonly end: IVec2Like;
 }
 
 /**
@@ -24,8 +24,8 @@ export interface LineSegment {
  * ```typescript
  * // 简单线段
  * interface Wall {
- *   start: IVector2;
- *   end: IVector2;
+ *   start: IVec2Like;
+ *   end: IVec2Like;
  * }
  * const wallSemantics = new LineSegmentSemantics<Wall>();
  *
@@ -56,7 +56,7 @@ export interface ILineSegmentSemantics<TElement>
    * @param element - 元素
    * @returns 归一化的方向向量
    */
-  getDirection?(element: TElement): IVector2;
+  getDirection?(element: TElement): IVec2Like;
 
   /**
    * 获取下一个连接的线段元素 (可选)

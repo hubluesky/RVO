@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 import { AABB2D } from '../primitives/AABB2D';
 import { Ray2D } from '../primitives/Ray2D';
 import { IFilter } from './IFilter';
@@ -239,7 +239,7 @@ export interface ISpatialIndex2D<TElement> {
    * ```
    */
   querySphere(
-    center: IVector2,
+    center: IVec2Like,
     radius: number,
     callback: QueryCallback<TElement>,
     filter?: IFilter<TElement>
@@ -267,7 +267,7 @@ export interface ISpatialIndex2D<TElement> {
    * ```
    */
   queryKNearest(
-    point: IVector2,
+    point: IVec2Like,
     k: number,
     maxDistance: number,
     callback: QueryCallback<TElement>,
@@ -327,8 +327,8 @@ export interface ISpatialIndex2D<TElement> {
    * ```
    */
   querySector?(
-    origin: IVector2,
-    direction: IVector2,
+    origin: IVec2Like,
+    direction: IVec2Like,
     radius: number,
     halfAngle: number,
     callback: QueryCallback<TElement>,
@@ -357,7 +357,7 @@ export interface ISpatialIndex2D<TElement> {
    * ```
    */
   queryOrientedBox?(
-    center: IVector2,
+    center: IVec2Like,
     halfWidth: number,
     halfHeight: number,
     rotation: number,

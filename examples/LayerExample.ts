@@ -1,4 +1,4 @@
-import { Simulator, Vector2 } from "../src/index";
+import { Simulator, Vec2 } from "../src/index";
 import { Layer, AgentRender, ExampleSetupResult } from "./types";
 
 /**
@@ -11,29 +11,29 @@ import { Layer, AgentRender, ExampleSetupResult } from "./types";
  */
 
 export function setupLayerExample(simulator: Simulator): ExampleSetupResult {
-    const goals: Vector2[] = [];
+    const goals: Vec2[] = [];
     const radius = 20;
     const agentRender: AgentRender[] = [];
-    const obstacleRender: Vector2[][] = [];
+    const obstacleRender: Vec2[][] = [];
     const speed = 500.0;  // 很快的速度
     const distance = 280;
 
     // 创建1个高速代理（Layer1）
-    const position1 = new Vector2(distance, 0);
+    const position1 = new Vec2(distance, 0);
     const id1 = simulator.addCircleAgent(Layer.Layer1, position1, radius, speed);
-    simulator.setAgentAvoidanceWeight(id1, 1.0);
+    simulator.getAgent(id1).avoidanceWeight = 1.0;
     agentRender.push({ id: id1, color: "#ffff00" });
 
     // 目标是对面
-    goals[id1] = new Vector2(-distance, 0);
+    goals[id1] = new Vec2(-distance, 0);
 
     // 创建中心障碍物（Layer4 - 与 Layer1 不冲突）
     const ow = 50, oh = 50, ox = 0, oy = 0;
-    const obstacle1: Vector2[] = [];
-    obstacle1.push(new Vector2(-ow + ox, -oh + oy));
-    obstacle1.push(new Vector2(+ow + ox, -oh + oy));
-    obstacle1.push(new Vector2(+ow + ox, +oh + oy));
-    obstacle1.push(new Vector2(-ow + ox, +oh + oy));
+    const obstacle1: Vec2[] = [];
+    obstacle1.push(new Vec2(-ow + ox, -oh + oy));
+    obstacle1.push(new Vec2(+ow + ox, -oh + oy));
+    obstacle1.push(new Vec2(+ow + ox, +oh + oy));
+    obstacle1.push(new Vec2(-ow + ox, +oh + oy));
     simulator.addObstacle(Layer.Layer4, obstacle1);
     obstacleRender.push(obstacle1);
 

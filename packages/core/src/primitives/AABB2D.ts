@@ -1,4 +1,4 @@
-import { IVector2, Vector2 } from './Vector2';
+import { IVec2Like, Vec2 } from './Vector2';
 
 /**
  * 二维轴对齐包围盒
@@ -55,7 +55,7 @@ export class AABB2D {
    * const aabb = AABB2D.fromCenterExtents(new Vector2(5, 5), new Vector2(5, 5));
    * ```
    */
-  static fromCenterExtents(center: IVector2, extents: IVector2): AABB2D {
+  static fromCenterExtents(center: IVec2Like, extents: IVec2Like): AABB2D {
     return new AABB2D(
       center.x - extents.x,
       center.y - extents.y,
@@ -70,7 +70,7 @@ export class AABB2D {
    * @param size - 各维度的完整尺寸
    * @returns 新的 AABB
    */
-  static fromCenterSize(center: IVector2, size: IVector2): AABB2D {
+  static fromCenterSize(center: IVec2Like, size: IVec2Like): AABB2D {
     const halfWidth = size.x * 0.5;
     const halfHeight = size.y * 0.5;
     return new AABB2D(
@@ -87,7 +87,7 @@ export class AABB2D {
    * @param radius - 圆半径
    * @returns 新的 AABB
    */
-  static fromCircle(center: IVector2, radius: number): AABB2D {
+  static fromCircle(center: IVec2Like, radius: number): AABB2D {
     return new AABB2D(
       center.x - radius,
       center.y - radius,
@@ -101,7 +101,7 @@ export class AABB2D {
    * @param points - 点数组
    * @returns 新的 AABB，如果点数组为空则返回 null
    */
-  static fromPoints(points: readonly IVector2[]): AABB2D | null {
+  static fromPoints(points: readonly IVec2Like[]): AABB2D | null {
     if (points.length === 0) {
       return null;
     }
@@ -137,7 +137,7 @@ export class AABB2D {
    * @param point - 要测试的点
    * @returns 如果点在内部或边界上则返回 true
    */
-  contains(point: IVector2): boolean {
+  contains(point: IVec2Like): boolean {
     return point.x >= this.minX &&
            point.x <= this.maxX &&
            point.y >= this.minY &&
@@ -162,7 +162,7 @@ export class AABB2D {
    * @param radius - 圆半径
    * @returns 如果 AABB 和圆形重叠则返回 true
    */
-  intersectsCircle(center: IVector2, radius: number): boolean {
+  intersectsCircle(center: IVec2Like, radius: number): boolean {
     const distSq = this.distanceSqToPoint(center);
     return distSq <= radius * radius;
   }
@@ -183,7 +183,7 @@ export class AABB2D {
    * const inside = aabb.distanceSqToPoint(new Vector2(5, 5)); // 0
    * ```
    */
-  distanceSqToPoint(point: IVector2): number {
+  distanceSqToPoint(point: IVec2Like): number {
     // 计算各轴的距离
     const dx = Math.max(0, Math.max(this.minX - point.x, point.x - this.maxX));
     const dy = Math.max(0, Math.max(this.minY - point.y, point.y - this.maxY));
@@ -195,7 +195,7 @@ export class AABB2D {
    * @param point - 要测量距离的点
    * @returns 距离（如果点在内部则为 0）
    */
-  distanceToPoint(point: IVector2): number {
+  distanceToPoint(point: IVec2Like): number {
     return Math.sqrt(this.distanceSqToPoint(point));
   }
 
@@ -204,8 +204,8 @@ export class AABB2D {
    * @param point - 参考点
    * @returns 最近的点
    */
-  closestPoint(point: IVector2): Vector2 {
-    return new Vector2(
+  closestPoint(point: IVec2Like): Vec2 {
+    return new Vec2(
       Math.max(this.minX, Math.min(this.maxX, point.x)),
       Math.max(this.minY, Math.min(this.maxY, point.y))
     );
@@ -216,8 +216,8 @@ export class AABB2D {
   /**
    * 获取此 AABB 的中心点
    */
-  get center(): Vector2 {
-    return new Vector2(
+  get center(): Vec2 {
+    return new Vec2(
       (this.minX + this.maxX) * 0.5,
       (this.minY + this.maxY) * 0.5
     );
@@ -226,8 +226,8 @@ export class AABB2D {
   /**
    * 获取此 AABB 的范围（半尺寸）
    */
-  get extents(): Vector2 {
-    return new Vector2(
+  get extents(): Vec2 {
+    return new Vec2(
       (this.maxX - this.minX) * 0.5,
       (this.maxY - this.minY) * 0.5
     );
@@ -236,8 +236,8 @@ export class AABB2D {
   /**
    * 获取此 AABB 的完整尺寸
    */
-  get size(): Vector2 {
-    return new Vector2(
+  get size(): Vec2 {
+    return new Vec2(
       this.maxX - this.minX,
       this.maxY - this.minY
     );
@@ -267,15 +267,15 @@ export class AABB2D {
   /**
    * 获取最小角点
    */
-  get min(): Vector2 {
-    return new Vector2(this.minX, this.minY);
+  get min(): Vec2 {
+    return new Vec2(this.minX, this.minY);
   }
 
   /**
    * 获取最大角点
    */
-  get max(): Vector2 {
-    return new Vector2(this.maxX, this.maxY);
+  get max(): Vec2 {
+    return new Vec2(this.maxX, this.maxY);
   }
 
   // === 变换方法 ===
@@ -338,7 +338,7 @@ export class AABB2D {
    * @param offset - 平移偏移量
    * @returns 平移后的新 AABB
    */
-  translate(offset: IVector2): AABB2D {
+  translate(offset: IVec2Like): AABB2D {
     return new AABB2D(
       this.minX + offset.x,
       this.minY + offset.y,

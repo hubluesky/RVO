@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 import { IVisibilityIndex } from './IVisibilityIndex';
 
 /**
@@ -33,7 +33,7 @@ export interface IRVOObstacleIndex<TObstacle> extends IVisibilityIndex {
    * @param callback - 障碍物邻居回调
    */
   queryObstacleNeighbors(
-    position: IVector2,
+    position: IVec2Like,
     rangeSq: number,
     callback: (obstacle: TObstacle, distSq: number) => void
   ): void;

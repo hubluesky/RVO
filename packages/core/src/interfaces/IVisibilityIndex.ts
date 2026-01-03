@@ -1,4 +1,4 @@
-import { IVector2 } from '../primitives/Vector2';
+import { IVec2Like } from '../primitives/Vector2';
 
 /**
  * 可见性查询接口
@@ -32,7 +32,7 @@ export interface IVisibilityIndex {
    * @param radius - 查询半径 (线段与障碍物的最小距离)
    * @returns 如果两点之间没有障碍物阻挡返回 true
    */
-  queryVisibility(q1: IVector2, q2: IVector2, radius: number): boolean;
+  queryVisibility(q1: IVec2Like, q2: IVec2Like, radius: number): boolean;
 }
 
 /**
