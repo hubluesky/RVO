@@ -1,11 +1,11 @@
-import { Agent, Simulator, Vec2, FlowFieldVelocity } from "rvo";
+import { Simulator, Vec2, FlowFieldVelocity } from "rvo";
 
 /**
  * Set preferred velocities for all agents toward their goals
  */
 const __vecTemp = new Vec2();
 export function setPreferredVelocities(simulator: Simulator, goals: Vec2[]): void {
-    simulator.forEachAgent((agentNo) => {
+    simulator.forEachAgent((agentNo: number) => {
         if (goals[agentNo] == null) return;
         const agent = simulator.getAgent(agentNo);
         Vec2.subtract(__vecTemp, goals[agentNo], agent.position);
@@ -31,7 +31,7 @@ export function setPreferredVelocitiesWithFlowField(
     goals: Vec2[],
     flowFieldVelocity: FlowFieldVelocity | null
 ): void {
-    simulator.forEachAgent((agentNo) => {
+    simulator.forEachAgent((agentNo: number) => {
         if (goals[agentNo] == null) return;
 
         const agent = simulator.getAgent(agentNo);

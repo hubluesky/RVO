@@ -13,7 +13,7 @@ export function reachedGoal(
     const vec2Temp = new Vec2();
     let result = true;
 
-    simulator.forEachAgent((agentNo) => {
+    simulator.forEachAgent((agentNo: number) => {
         const goalPosition = goals[agentNo];
         if (goalPosition == null) return;
 

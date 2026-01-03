@@ -122,7 +122,7 @@ function createCircleScenario(
 
   // 更新函数
   const updateSpatialIndex = () => {
-    simulator.forEachAgent((agentNo) => {
+    simulator.forEachAgent((agentNo: number) => {
       const agent = simulator.getAgent(agentNo);
       const handle = agentHandles.get(agent);
       if (handle !== undefined) {
@@ -142,7 +142,7 @@ function createCircleScenario(
 const __tempVec = new Vec2();
 
 function setPreferredVelocities(simulator: Simulator, goals: Vec2[]): void {
-  simulator.forEachAgent((agentNo) => {
+  simulator.forEachAgent((agentNo: number) => {
     if (goals[agentNo] == null) return;
     const agent = simulator.getAgent(agentNo);
     Vec2.subtract(__tempVec, goals[agentNo], agent.position);

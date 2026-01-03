@@ -14,7 +14,8 @@ const aliasPlugin = alias({
         { find: '@simulation', replacement: path.resolve(__dirname, 'src/simulation') },
         { find: '@collision', replacement: path.resolve(__dirname, 'src/collision') },
         { find: '@pathfinding', replacement: path.resolve(__dirname, 'src/pathfinding') },
-        { find: '@utils', replacement: path.resolve(__dirname, 'src/utils') }
+        { find: '@utils', replacement: path.resolve(__dirname, 'src/utils') },
+        { find: 'rvo', replacement: path.resolve(__dirname, 'src/index.ts') }
     ]
 });
 
@@ -33,8 +34,7 @@ export default [
             typescript({
                 tsconfig: './tsconfig.json',
                 compilerOptions: {
-                    declaration: false,
-                    paths: {}
+                    declaration: false
                 },
                 include: ['./src/**/*']
             })
@@ -88,8 +88,7 @@ export default [
             typescript({
                 tsconfig: './tsconfig.json',
                 compilerOptions: {
-                    declaration: false,
-                    paths: {}
+                    declaration: false
                 },
                 include: ['./benchmark/**/*', './src/**/*']
             })
@@ -115,8 +114,7 @@ function createExampleConfigs(examples) {
                 typescript({
                     tsconfig: './tsconfig.json',
                     compilerOptions: {
-                        declaration: false,
-                        paths: {}
+                        declaration: false
                     }
                 })
             ]
