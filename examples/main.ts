@@ -2,7 +2,6 @@ import {
     Agent,
     ShapeSemantics,
     HashGrid2D,
-    HashGrid2DUltra,
     KdTree2D,
     BinarySpaceTree2D,
     AxisAlignedSplit,
@@ -573,8 +572,9 @@ export class VisualizationEngine {
                 agentIndex = new BinarySpaceTree2D(agentSemantics, new AxisAlignedSplit(agentSemantics));
                 console.log('Using BinarySpaceTree2D spatial index');
                 break;
-            case SpatialIndexType.HashGridUltra:
-                // Ultra 性能版本：借鉴 KDTree 的排序思想
+            case SpatialIndexType.HashGrid:
+            default:
+                // 高性能版本：借鉴 KDTree 的排序思想
                 // 核心优化：
                 // 1. 大 cellSize (>= queryRadius) → 每次只检查 1-4 个单元格
                 // 2. 按单元格排序存储 → cache 友好的内存访问
@@ -582,11 +582,11 @@ export class VisualizationEngine {
                 // 4. 完全基于 TypedArray → 零 Map 操作
                 {
                     // 计算最优 cellSize: queryRadius = timeHorizon × maxSpeed + agentRadius = 0.5 × 90 + 4 = 49
-                    const optimalCellSize = HashGrid2DUltra.calculateOptimalCellSize(0.5, 90, 4);
+                    const optimalCellSize = HashGrid2D.calculateOptimalCellSize(0.5, 90, 4);
                     const worldSize = 800;  // 场景大小
-                    const gridSize = HashGrid2DUltra.calculateGridSize(worldSize, optimalCellSize);
+                    const gridSize = HashGrid2D.calculateGridSize(worldSize, optimalCellSize);
 
-                    agentIndex = new HashGrid2DUltra(agentSemantics, {
+                    agentIndex = new HashGrid2D(agentSemantics, {
                         cellSize: optimalCellSize,  // ~54
                         gridCols: gridSize,
                         gridRows: gridSize,
@@ -594,13 +594,8 @@ export class VisualizationEngine {
                         originY: -worldSize / 2,
                         initialCapacity: 2048
                     });
-                    console.log(`Using HashGrid2DUltra (cellSize=${optimalCellSize}, grid=${gridSize}×${gridSize})`);
+                    console.log(`Using HashGrid2D (cellSize=${optimalCellSize}, grid=${gridSize}×${gridSize})`);
                 }
-                break;
-            case SpatialIndexType.HashGrid:
-            default:
-                agentIndex = new HashGrid2D(agentSemantics, { cellSize: 100 });
-                console.log('Using HashGrid2D spatial index (cellSize=100)');
                 break;
         }
 

@@ -5,7 +5,6 @@ import { Simulator, Vec2, ShapeType } from "../src/index";
  */
 export enum SpatialIndexType {
     HashGrid = 'HashGrid2D',
-    HashGridUltra = 'HashGrid2DUltra',
     KdTree = 'KdTree2D',
     BinarySpaceTree = 'BinarySpaceTree2D'
 }
